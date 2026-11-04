@@ -114,7 +114,7 @@ svg{flex:none}
 .role.admin{background:var(--redbg);border-color:rgba(255,45,45,.3);color:#ff8a8a}
 
 /* attention strip */
-.attn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.attn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 @media(max-width:760px){.attn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{padding:15px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;gap:4px;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i)*60ms);transition:border-color .2s}
 a.stat:hover{border-color:var(--line2)}
@@ -334,6 +334,7 @@ const TOOLS = [
   { id: 'ambassadors', name: 'Brand Ambassadors', desc: 'Review ambassador applications.', perm: 'ambassadors.view', href: 'ambassadors.html#admin', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'star' },
   { id: 'vote', name: 'TORQ VOTE', desc: 'Run award voting, live results and winner reveals.', perm: 'vote.view', href: 'vote.html#/admin', tone: 'var(--green)', tint: 'var(--greenbg)', icon: 'trophy' },
   { id: 'checkin', name: 'Check-In', desc: 'Scan showcase passes, check cars in, set VIP parking and the schedule.', perm: 'checkin.scan', href: 'checkin.html#/team/scan', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'qr' },
+  { id: 'careers', name: 'Careers', desc: 'Review job applications and post open roles for TeamTORQ.', perm: 'careers.view', href: 'careers.html#admin', tone: 'var(--red2)', tint: 'var(--redbg)', icon: 'brief' },
 ];
 const LINKS = [
   { name: 'Vehicle submission form', url: 'https://torqvehiclesubmission.netlify.app/', icon: 'car' },
@@ -341,6 +342,7 @@ const LINKS = [
   { name: 'Ambassador application', url: 'https://torqambassador.netlify.app/', icon: 'star' },
   { name: 'TORQ VOTE (public)', url: 'https://vote.torqevents.com/', icon: 'trophy' },
   { name: 'Showcase check-in pass', url: 'https://checkin.torqevents.com/', icon: 'qr' },
+  { name: 'TORQ Careers', url: 'https://careers.torqevents.com/', icon: 'brief' },
   { name: 'torqevents.com', url: 'https://torqevents.com/', icon: 'globe' },
   { name: 'Instagram @thetorqevents', url: 'https://instagram.com/thetorqevents', icon: 'camera' },
 ];
@@ -355,6 +357,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I = {
+  brief: sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>'),
   qr: sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/>'),
   car: sv('<path d="M5 17h14M3 13l2-5a3 3 0 012.8-2h8.4A3 3 0 0119 8l2 5v4h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'),
   handshake: sv('<path d="M11 17l2 2a1.5 1.5 0 002-2"/><path d="M14 14l2.5 2.5a1.5 1.5 0 002-2L15 11"/><path d="M3 7l3-3 5 2 3-2 7 4-3 6"/><path d="M3 7l1 7 4 4a1.5 1.5 0 002-2"/><path d="M11 6l-3 3a1.5 1.5 0 002 2l3-2"/>'),
@@ -403,10 +406,11 @@ const PERMS = [
   { group: 'Brand Ambassadors', icon: 'star', items: [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']] },
   { group: 'TORQ VOTE', icon: 'trophy', items: [['vote.view', 'See vote results'], ['vote.manage', 'Run votes (events, awards, cars)']] },
   { group: 'Check-In', icon: 'qr', items: [['checkin.scan', 'Scan & check in cars']] },
+  { group: 'Careers', icon: 'brief', items: [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']] },
   { group: 'Team', icon: 'user', items: [['team.view', 'See the team directory']] },
 ];
 const PERM_KEYS = PERMS.flatMap(g => g.items.map(i => i[0]));
-const MEMBER_DEFAULT = ['submissions.view', 'submissions.review', 'sponsors.view', 'sponsors.review', 'ambassadors.view', 'ambassadors.review', 'vote.view', 'checkin.scan', 'team.view'];
+const MEMBER_DEFAULT = ['submissions.view', 'submissions.review', 'sponsors.view', 'sponsors.review', 'ambassadors.view', 'ambassadors.review', 'vote.view', 'checkin.scan', 'careers.view', 'careers.review', 'team.view'];
 const defaultPerm = (u, k) => u.is_super || u.isSuper || u.role === 'admin' || MEMBER_DEFAULT.includes(k);
 const roleLabel = u => (u.is_super || u.isSuper) ? 'Super admin' : u.role === 'admin' ? 'Admin' : 'Team member';
 const can = k => !!(ME && ME.perms && ME.perms[k]);
@@ -420,7 +424,7 @@ async function loadMe(session) {
   me.isAdmin = me.isSuper || me.role === 'admin';
   const p = await sb.rpc('torq_my_perms');
   me.permsReady = !p.error;
-  me.perms = me.permsReady && p.data ? p.data : Object.fromEntries(PERM_KEYS.map(k => [k, defaultPerm(me, k)]));
+  me.perms = Object.fromEntries(PERM_KEYS.map(k => [k, me.permsReady && p.data && (k in p.data) ? !!p.data[k] : defaultPerm(me, k)]));
   return me;
 }
 
@@ -531,7 +535,7 @@ async function safe(p) { try { const r = await p; return r.error ? null : r; } c
 const countPending = t => safe(sb.from(t).select('id', { count: 'exact', head: true }).eq('status', 'pending'));
 
 async function loadData(quiet) {
-  const [pSub, pSpo, pAmb, liveVotes, events, subs, recSub, recSpo, recAmb, team] = await Promise.all([
+  const [pSub, pSpo, pAmb, liveVotes, events, subs, recSub, recSpo, recAmb, team, pCar] = await Promise.all([
     countPending('submissions'), countPending('sponsor_inquiries'), countPending('ambassador_applications'),
     safe(sb.from('vote_events').select('id', { count: 'exact', head: true }).eq('status', 'live')),
     safe(sb.from('events').select('id,name,event_date,location,active,created_at').order('created_at', { ascending: false }).limit(4)),
@@ -540,10 +544,11 @@ async function loadData(quiet) {
     safe(sb.from('sponsor_inquiries').select('id,company_name,contact_name_title,status,submitted_at').order('submitted_at', { ascending: false }).limit(6)),
     safe(sb.from('ambassador_applications').select('id,full_name,instagram_handle,status,submitted_at').order('submitted_at', { ascending: false }).limit(6)),
     safe(sb.from('team_profiles').select('id,name,email,role').order('created_at')),
+    can('careers.view') ? safe(sb.from('careers_applications').select('id', { count: 'exact', head: true }).eq('status', 'new')) : null,
   ]);
   if (!$('#attn')) return;
   const n = r => r ? (r.count ?? 0) : null;
-  const counts = { submissions: n(pSub), sponsors: n(pSpo), ambassadors: n(pAmb), vote: n(liveVotes) };
+  const counts = { submissions: n(pSub), sponsors: n(pSpo), ambassadors: n(pAmb), vote: n(liveVotes), careers: n(pCar) };
 
   // needs-attention strip
   const stats = [
@@ -551,6 +556,7 @@ async function loadData(quiet) {
     { k: 'sponsors', label: 'Sponsor inquiries waiting', href: TOOLS[1].href },
     { k: 'ambassadors', label: 'Ambassador apps waiting', href: TOOLS[2].href },
     { k: 'vote', label: 'Votes live right now', href: TOOLS[3].href, live: true },
+    { k: 'careers', label: 'New job applications', href: 'careers.html#admin' },
   ];
   const vis = stats.filter(s => can(TOOLS.find(x => x.id === s.k).perm));
   $('#attn').style.gridTemplateColumns = vis.length > 1 ? '' : '1fr';
@@ -561,7 +567,7 @@ async function loadData(quiet) {
   // tile badges
   for (const t of TOOLS) {
     const el = $('#c-' + t.id), v = counts[t.id]; if (!el) continue;
-    el.innerHTML = v == null ? '' : t.id === 'vote' ? (v ? `<span class="count live">${v} live</span>` : '') : v ? `<span class="count">${v} pending</span>` : `<span class="count zero">all caught up</span>`;
+    el.innerHTML = v == null ? '' : t.id === 'vote' ? (v ? `<span class="count live">${v} live</span>` : '') : v ? `<span class="count">${v} ${t.id === 'careers' ? 'new' : 'pending'}</span>` : `<span class="count zero">all caught up</span>`;
   }
 
   // events with submission breakdown
