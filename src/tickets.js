@@ -84,7 +84,7 @@ export async function event({ request, env }) {
   if (!e) return json({ error: 'No upcoming show yet.' }, 404);
   const types = await typesWithStock(env, e.id);
   const offers = await env.DB.prepare('SELECT COUNT(*) n FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL)').bind(e.id).first();
-  return json({ event: publicEvent(e), types: types.filter(x => x.active).map(publicType), perks: offers ? offers.n : 0, pay: payMode(env, request) });
+  return json({ event: publicEvent(e), types: types.filter(x => x.active).map(publicType), perks: offers ? offers.n : 0, pay: payMode(env, request), stripe_pk: env.STRIPE_PUBLISHABLE_KEY || null });
 }
 
 export async function promo({ request, env }) {
@@ -146,9 +146,14 @@ export async function checkout({ request, env }) {
       const c = await stripe(env, 'coupons', { amount_off: discount, currency: 'usd', duration: 'once', max_redemptions: 1, name: `Code ${pr.code}` });
       params.discounts = [{ coupon: c.id }];
     }
-    const sess = await stripe(env, 'checkout/sessions', params);
+    // On-site checkout: Stripe's payment form is embedded in our checkout sheet, so buyers never leave the page.
+    const embedded = !!(p.embedded && env.STRIPE_PUBLISHABLE_KEY);
+    if (embedded) { delete params.success_url; delete params.cancel_url; params.return_url = done; params.ui_mode = 'embedded_page'; }
+    let sess;
+    try { sess = await stripe(env, 'checkout/sessions', params); }
+    catch (x) { if (!embedded || !/ui_mode/i.test(x.message)) throw x; params.ui_mode = 'embedded'; sess = await stripe(env, 'checkout/sessions', params); }
     await env.DB.prepare('UPDATE tix_orders SET stripe_session = ? WHERE id = ?').bind(sess.id, order.id).run();
-    return json({ url: sess.url });
+    return embedded ? json({ client_secret: sess.client_secret, order_id: order.id, key: order.key, total_cents: total, url: done }) : json({ url: sess.url });
   } catch (x) {
     await env.DB.prepare("UPDATE tix_orders SET status = 'canceled', note = ? WHERE id = ?").bind(String(x.message).slice(0, 300), order.id).run();
     return json({ error: 'Checkout couldn’t start. Please try again in a moment.' }, 502);
