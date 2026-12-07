@@ -35,6 +35,7 @@
     return cache;
   }
 
+  const fmtDate = d => { const x = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d); return isNaN(x) ? String(d) : x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function parseRecipients(text) {
@@ -141,7 +142,12 @@
         : `<div>${state.recipients.map(r => `<span class="tm-chip">${esc(r.name || r.email)} · ${esc(r.email)}</span>`).join(' ')}</div>`}
       </div>
       <div><label>Subject</label><input data-k="subject" value="${esc(state.subject)}"></div>
-      <div data-event style="display:none"><label>Event details</label>
+      <div data-event style="display:none"><label>Show</label>
+        <select data-show style="margin-bottom:8px">
+          <option value="">Type the details in yourself</option>
+          ${(T.shows || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.event_date ? ' · ' + esc(fmtDate(s.event_date)) : ''}</option>`).join('')}
+          <option value="tba">Not announced yet (date and venue TBA)</option>
+        </select>
         <div class="tm-row" style="margin-bottom:8px"><input data-f="event_name" placeholder="Event name" value="${esc(state.fields.event_name)}"><input data-f="event_date" placeholder="Date" value="${esc(state.fields.event_date)}"></div>
         <div class="tm-row"><input data-f="event_time" placeholder="Time" value="${esc(state.fields.event_time)}"><input data-f="event_venue" placeholder="Venue" value="${esc(state.fields.event_venue)}"></div>
         <div style="margin-top:8px"><input data-f="deadline" placeholder="Deadline" value="${esc(state.fields.deadline)}"></div>
@@ -191,7 +197,19 @@
       if (k === 'marketing') state.marketing = e.target.checked;
       refreshMeta(); preview();
     });
+    function applyShow(v) {
+      const set = (k, val) => { state.fields[k] = val; const i = ed.querySelector(`[data-f="${k}"]`); if (i) i.value = val; };
+      if (v === 'tba') {
+        set('event_name', 'our next TorqEvents show'); set('event_date', 'To be announced'); set('event_time', 'To be announced'); set('event_venue', 'To be announced'); delete state.fields.event_id;
+      } else if (v) {
+        const s = (T.shows || []).find(x => String(x.id) === String(v)); if (!s) return;
+        set('event_name', s.name); if (s.event_date) set('event_date', fmtDate(s.event_date)); set('event_venue', s.location || T.fields.event_venue); set('event_time', s.time || T.fields.event_time);
+        state.fields.event_id = s.id;
+      }
+      preview();
+    }
     ed.addEventListener('change', e => {
+      if (e.target.matches('[data-show]')) return applyShow(e.target.value);
       if (e.target.dataset.k === 'marketing') { state.marketing = e.target.checked; preview(); }
       if (e.target.dataset.k !== 'template') return;
       const t = tplOf(e.target.value);
@@ -265,6 +283,12 @@
       } catch (e) { msg(e.message, 'err'); }
       btn.disabled = false;
     }
+
+    // Start on the show this email is about, or else the next upcoming show.
+    const today = new Date().toISOString().slice(0, 10);
+    const upcoming = (T.shows || []).filter(s => s.event_date && s.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
+    const startShow = (opts.fields && opts.fields.event_id && (T.shows || []).find(s => String(s.id) === String(opts.fields.event_id))) || (!(opts.fields && opts.fields.event_name) && upcoming);
+    if (startShow) { ed.querySelector('[data-show]').value = String(startShow.id); applyShow(String(startShow.id)); }
 
     refreshMeta(); preview();
     return { close };

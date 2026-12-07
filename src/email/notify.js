@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
 
   let rows = [];
   if (p.id && /^[0-9a-f-]{36}$/i.test(p.id)) rows = await sbGet(env, `${k.table}?id=eq.${p.id}&select=*`);
-  else if (p.email) rows = await sbGet(env, `${k.table}?email=eq.${encodeURIComponent(clean(p.email))}&select=*&order=${p.kind === 'careers' ? 'submitted_at' : 'created_at'}.desc&limit=1`);
+  else if (p.email) rows = await sbGet(env, `${k.table}?email=eq.${encodeURIComponent(clean(p.email))}&select=*&order=submitted_at.desc&limit=1`);
   const rec = rows[0];
   if (!rec || !rec.email) return json({ ok: false });
 
