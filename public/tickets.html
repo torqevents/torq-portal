@@ -315,6 +315,32 @@ footer{border-top:1px solid var(--line);padding:40px 0 calc(120px + env(safe-are
 .bar.bump .in{animation:barb .45s var(--ease)}
 @keyframes barb{30%{transform:translateY(-6px) scale(1.015)}}
 .cta.mag{transition:transform .25s var(--ease),box-shadow .2s,background .2s}
+
+/* single VIP pass: credential on the left, details on the right, centered */
+.sh.center{flex-direction:column;align-items:center;text-align:center;gap:10px}.sh.center p{max-width:520px}
+.vipsec{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center;max-width:1080px;margin:0 auto}
+.cred-wrap{perspective:1200px;display:grid;place-items:center;padding:30px 0}
+.cred{position:relative;width:min(100%,340px);aspect-ratio:5/7;border-radius:26px;padding:26px 24px;display:flex;flex-direction:column;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 80% at 100% 0%,#ff4d55 0%,transparent 55%),linear-gradient(155deg,#e2222c 0%,#9b1317 48%,#2a0a0b 100%);
+  box-shadow:0 50px 90px -30px rgba(226,34,44,.75),0 20px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  transform:rotate(-5deg);animation:sway 7s ease-in-out infinite;transition:transform .4s var(--ease);transform-style:preserve-3d}
+@keyframes sway{50%{transform:rotate(-2deg) translateY(-10px)}}
+.cred::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.07) 26px 27px);pointer-events:none}
+.cred::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);animation:holo 5s ease-in-out infinite;pointer-events:none}
+@keyframes holo{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.cred>*{position:relative;z-index:1}
+.cred .top{display:flex;justify-content:space-between;align-items:center}.cred .top img{height:20px}
+.cred .top span{font:700 10px var(--mono);letter-spacing:.2em;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 9px}
+.cred .big{margin-top:auto;font:800 clamp(78px,10vw,112px)/.85 var(--disp);letter-spacing:-.05em}
+.cred .acc{font:700 12px var(--mono);letter-spacing:.42em;margin:10px 0 22px;opacity:.9}
+.cred .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}
+.cred .row small{display:block;font:700 9.5px var(--mono);letter-spacing:.16em;opacity:.7;text-transform:uppercase}
+.cred .row b{font:700 14px var(--disp)}
+.cred .row img{height:34px;filter:brightness(0) invert(1);opacity:.85}
+.vipsec .pass{background:linear-gradient(160deg,#151211,#0e0c0b);border-color:var(--line2)}
+.vipsec .pass.vip::before{display:none}
+.vipsec .perkbar{margin-top:14px}
+@media(max-width:820px){.vipsec{grid-template-columns:1fr}.cred{width:min(64vw,250px)}.cred .big{font-size:76px}.cred-wrap{padding:10px 0 0}}
 canvas#confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
 
 @media(max-width:860px){.feat{grid-template-columns:1fr 1fr}.venue,.info{grid-template-columns:1fr}}
@@ -424,9 +450,9 @@ async function viewStore() {
   <div class="marq" aria-hidden="true"><div class="tr">${Array(2).fill(['Exclusive builds', 'Showcase cars', 'Vendors', 'Brand activations', 'Music', 'Meetups', '2,000–3,000 attendees']).flat().map(x => `<span>${x}</span>`).join('')}</div></div>
 
   <section id="tickets"><div class="wrap">
-    <div class="sh reveal"><div><div class="eyebrow">01 · Tickets</div><h2 class="disp">${TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Go VIP' : 'Pick your pass'}</h2></div><p>Early entry, VIP extras and sponsor perks. Your QR ticket lands in your inbox the second you check out.</p></div>
-    <div class="tix ${TYPES.length === 1 ? 'one' : ''}">${TYPES.map(passCard).join('')}</div>
-    ${PERKS ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Every ticket unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}
+    <div class="sh reveal ${TYPES.length === 1 ? 'center' : ''}"><div><div class="eyebrow">${TYPES.length === 1 ? 'Limited spots' : '01 · Tickets'}</div><h2 class="disp">${TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Go VIP' : 'Pick your pass'}</h2></div><p>Early entry, VIP extras and sponsor perks. Your QR ticket lands in your inbox the second you check out.</p></div>
+    ${TYPES.length === 1 ? `<div class="vipsec"><div class="cred-wrap reveal"><div class="cred" id="cred"><div class="top"><img src="/email/logo.png" alt="TORQ"><span>${esc(fDate(EV.starts_at).toUpperCase())}</span></div><div class="big">${esc(TYPES[0].name)}</div><div class="acc">ACCESS</div><div class="row"><div><small>Early entry</small><b>11:30 AM</b></div><div><small>Venue</small><b>${esc(EV.venue)}</b></div><img src="/favicon.png" alt=""></div></div></div><div>${passCard(TYPES[0])}${PERKS ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}</div></div>` : `<div class="tix">${TYPES.map(passCard).join('')}</div>`}
+    ${PERKS && TYPES.length !== 1 ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Every ticket unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}
   </div></section>
 
   <section style="padding-top:0"><div class="wrap">
@@ -817,6 +843,8 @@ function alive() {
     const cta = $('#heroCta');
     if (cta) { cta.classList.add('mag'); cta.onmousemove = e => { const r = cta.getBoundingClientRect(); cta.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; }; cta.onmouseleave = () => cta.style.transform = ''; }
   }
+  const cred = $('#cred'), cw = cred && cred.parentElement;
+  if (cred && matchMedia('(hover:hover)').matches && !RM) { cw.onmousemove = e => { const r = cw.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; cred.style.animation = 'none'; cred.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 14}deg) rotate(-2deg)`; }; cw.onmouseleave = () => { cred.style.transform = ''; cred.style.animation = ''; }; }
   // numbers count up when they scroll in
   const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const el = x.target, to = +el.dataset.to, f = el.dataset.fmt, t0 = performance.now(); (function step(t) { const k = Math.min(1, (t - t0) / 1100); el.textContent = f.replace('{}', Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); })(t0); }), { threshold: .6 });
   if (io && !RM) $$('[data-to]').forEach(el => io.observe(el));
