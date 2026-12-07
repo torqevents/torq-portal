@@ -92,6 +92,7 @@ section{padding:84px 0}
 .sh.in h2,.sh:not(.reveal) h2{clip-path:inset(0 0 0 0)}
 .sh p{color:var(--dim);max-width:420px;margin:0}
 .tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.tix.one{grid-template-columns:minmax(0,620px)}
 .pass{position:relative;border-radius:22px;background:linear-gradient(160deg,#171413,#0f0d0c);border:1px solid var(--line2);padding:26px 24px 22px;overflow:hidden;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s;transform-style:preserve-3d}
 .pass:hover{border-color:#4a413e;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
 .pass.vip{background:radial-gradient(500px 260px at 100% 0%,rgba(226,34,44,.38),transparent 60%),linear-gradient(160deg,#1d1111,#0f0b0b);border-color:rgba(226,34,44,.45)}
@@ -413,7 +414,7 @@ async function viewStore() {
         <a class="chip" href="${mapsUrl(EV)}" target="_blank" rel="noopener">${I.pin}${esc(EV.venue)}${EV.city ? ', ' + esc(EV.city.replace(/\s+\d{5}$/, '')) : ''}</a>
       </div>
       <div class="hero-row">
-        <a class="cta" href="#tickets" id="heroCta">${live ? 'Get tickets' : EV.status === 'sold_out' ? 'Sold out' : 'Tickets paused'} ${I.arrow}</a>
+        <a class="cta" href="#tickets" id="heroCta">${live ? (TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Get VIP tickets' : 'Get tickets') : EV.status === 'sold_out' ? 'Sold out' : 'Tickets paused'} ${I.arrow}</a>
         <div class="count" id="count" aria-label="Countdown to the show"></div>
       </div>
       ${PHOTOS.length > 1 ? `<div class="sdots" id="sdots">${PHOTOS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
@@ -423,8 +424,8 @@ async function viewStore() {
   <div class="marq" aria-hidden="true"><div class="tr">${Array(2).fill(['Exclusive builds', 'Showcase cars', 'Vendors', 'Brand activations', 'Music', 'Meetups', '2,000–3,000 attendees']).flat().map(x => `<span>${x}</span>`).join('')}</div></div>
 
   <section id="tickets"><div class="wrap">
-    <div class="sh reveal"><div><div class="eyebrow">01 · Tickets</div><h2 class="disp">Pick your pass</h2></div><p>${TYPES.some(t => !t.price_cents) ? 'General Admission is free. Reserve yours to get a QR ticket for entry, or go VIP for early access and extras.' : 'Your QR ticket lands in your inbox the second you check out.'}</p></div>
-    <div class="tix">${TYPES.map(passCard).join('')}</div>
+    <div class="sh reveal"><div><div class="eyebrow">01 · Tickets</div><h2 class="disp">${TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Go VIP' : 'Pick your pass'}</h2></div><p>Early entry, VIP extras and sponsor perks. Your QR ticket lands in your inbox the second you check out.</p></div>
+    <div class="tix ${TYPES.length === 1 ? 'one' : ''}">${TYPES.map(passCard).join('')}</div>
     ${PERKS ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Every ticket unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}
   </div></section>
 
@@ -453,7 +454,7 @@ async function viewStore() {
 
   <section style="padding-top:0"><div class="wrap faq">
     <div class="sh reveal"><div><div class="eyebrow">04 · Questions</div><h2 class="disp">Good to know</h2></div></div>
-    ${[['Is it free?', 'General Admission is free. You still reserve a ticket so you get a QR code for entry. VIP is a paid upgrade with early entry and extras.'], ['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does entry work?', 'Show your QR code at the gate and the TORQ team scans you in. Each code gets one person in, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    ${[['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does VIP check-in work?', 'Head to the TORQ booth from 11:30 AM and show your QR code. The team scans you in and hands you your VIP lanyard. Each code is for one person, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   </div></section>
   ${footer()}`;
   bindStore();

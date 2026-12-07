@@ -122,8 +122,8 @@ export async function checkout({ request, env }) {
   const discount = pr ? pr.off : 0;
   const fee = subtotal - discount > 0 ? (e.fee_cents || 0) * qty : 0;
   const total = subtotal - discount + fee;
-  // Free tickets (General Admission) never need Stripe; paid ones do.
-  if (total > 0 && mode === 'off') return json({ error: 'VIP sales open soon. Free General Admission is available now.' }, 503);
+  // Free tickets (e.g. comps or 100% codes) never need Stripe; paid ones do.
+  if (total > 0 && mode === 'off') return json({ error: 'VIP sales open soon. Follow @thetorqevents for the drop.' }, 503);
   const origin = new URL(request.url).origin;
   const order = { id: 'ord_' + rid(14), key: rid(24), event_id: e.id, email, name, phone, items: JSON.stringify(items), qty, subtotal_cents: subtotal, fee_cents: fee, discount_cents: discount, total_cents: total, promo: pr ? pr.code : null, status: 'pending', source: 'web', marketing: p.marketing ? 1 : 0, demo: mode === 'demo' ? 1 : 0, origin, created_at: now() };
   const cols = Object.keys(order);
