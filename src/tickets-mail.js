@@ -105,6 +105,24 @@ export async function sendOrderEmail(env, orderId, kind) {
   return deliver(env, b.ord, msg, kind, kind === 'thanks');
 }
 
+// Refund (or voided comp) confirmation. Sent once per order.
+export async function sendRefundEmail(env, orderId) {
+  if (!env.RESEND_API_KEY) return { ok: false };
+  const ord = await env.DB.prepare('SELECT * FROM tix_orders WHERE id = ?').bind(orderId).first();
+  if (!ord || ord.status !== 'refunded' || ord.demo) return { ok: false };
+  const c = await env.DB.prepare("INSERT OR IGNORE INTO tix_mail (ref, kind, sent_at) VALUES (?, 'refund', ?)").bind(orderId, now()).run();
+  if (!c.meta.changes) return { ok: true, skipped: true };
+  const e = await env.DB.prepare('SELECT * FROM tix_events WHERE id = ?').bind(ord.event_id).first();
+  const items = JSON.parse(ord.items || '[]').map(i => `${i.qty} × ${i.name}`).join(', ');
+  const paid = ord.total_cents > 0;
+  return deliver(env, ord, {
+    subject: paid ? `Your refund for ${e.name}` : `Your tickets for ${e.name} were canceled`,
+    body: paid
+      ? `# Your refund is on the way.\nHey ${firstName(ord.name)}, we've refunded **${$(ord.total_cents)}** for **${items}** to ${e.name}.\n\nIt goes back to the card or account you paid with. Banks usually take **5–10 business days** to show it.\n\nYour QR ticket${ord.qty === 1 ? ' no longer works' : 's no longer work'} at the gate.\n\n## Order ${ord.id.replace('ord_', '#')}\n- ${items}\n- **Refunded: ${$(ord.total_cents)}**\n\nQuestions? Just reply to this email.`
+      : `# Your tickets were canceled.\nHey ${firstName(ord.name)}, your **${items}** for **${e.name}** ${ord.qty === 1 ? 'has' : 'have'} been canceled and the QR code${ord.qty === 1 ? '' : 's'} no longer work${ord.qty === 1 ? 's' : ''} at the gate.\n\nIf you think this is a mistake, just reply to this email.`,
+  }, 'refund');
+}
+
 // Runs every minute from the Worker's cron. Cheap when nothing is due.
 export async function runTicketJobs(env) {
   if (!env.DB || !env.RESEND_API_KEY) return;

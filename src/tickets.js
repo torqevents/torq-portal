@@ -6,7 +6,7 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_… from the Stripe webhook pointing at https://tickets.torqevents.com/api/tix/stripe
 // Without a Stripe key, preview addresses (not *.torqevents.com) run a test checkout so the flow can be tried.
 import { json, requireTeam, EMAIL_RE, clean } from './lib/server.js';
-import { sendOrderEmail, ticketUrl } from './tickets-mail.js';
+import { sendOrderEmail, sendRefundEmail, ticketUrl } from './tickets-mail.js';
 
 const now = () => new Date().toISOString();
 const s = (v, n = 300) => String(v ?? '').trim().slice(0, n);
@@ -199,6 +199,7 @@ async function markRefunded(env, pi) {
     env.DB.prepare("UPDATE tix_tickets SET status = 'void' WHERE order_id = ?").bind(ord.id)];
   for (const it of JSON.parse(ord.items || '[]')) stmts.push(env.DB.prepare('UPDATE tix_types SET sold = MAX(0, sold - ?) WHERE id = ?').bind(it.qty, it.type_id));
   await env.DB.batch(stmts);
+  await sendRefundEmail(env, ord.id).catch(() => {});
 }
 
 // Marks an order paid exactly once, issues its tickets and emails them.
@@ -379,6 +380,7 @@ export async function action({ request, env, ctx }) {
       const stmts = [env.DB.prepare("UPDATE tix_orders SET status = 'refunded', refunded_at = ? WHERE id = ?").bind(now(), ord.id), env.DB.prepare("UPDATE tix_tickets SET status = 'void' WHERE order_id = ?").bind(ord.id)];
       for (const it of JSON.parse(ord.items || '[]')) stmts.push(env.DB.prepare('UPDATE tix_types SET sold = MAX(0, sold - ?) WHERE id = ?').bind(it.qty, it.type_id));
       await env.DB.batch(stmts);
+      await sendRefundEmail(env, ord.id).catch(() => {});
     }
     await env.DB.prepare('UPDATE tix_orders SET note = ? WHERE id = ?').bind(`Refunded by ${me.name}`, ord.id).run();
     return json({ ok: true });
