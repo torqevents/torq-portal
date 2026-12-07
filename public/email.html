@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Center · TORQ Team</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/email/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--green:#4ade80;--amber:#f5b041}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Manrope,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 400px at 50% -120px,rgba(226,34,44,.16),transparent 70%)}
+a{color:var(--red)}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:14px 24px;background:rgba(10,9,8,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav img{height:22px}.nav .tag{font:700 10px Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 8px;border-radius:999px}
+.nav .sp{flex:1}.nav a.back{color:var(--dim);text-decoration:none;font-weight:600}.nav a.back:hover{color:var(--text)}
+main{position:relative;max-width:1240px;margin:0 auto;padding:28px 24px 80px}
+.eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+h1{font:700 30px Sora,sans-serif;margin:6px 0 6px;letter-spacing:-.01em}.lede{color:var(--dim);margin:0 0 22px;max-width:720px}
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--dim);font:700 14px Manrope;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--text);border-color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.aud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.aud b{font:700 11px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;font:700 13px Manrope;cursor:pointer}
+.btn:hover{border-color:#3a3530}.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+select.in,input.in{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:13px Manrope}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+td .s{display:inline-block;font:700 10px Manrope;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.s.sent{background:rgba(74,222,128,.12);color:var(--green)}.s.scheduled{background:rgba(245,176,65,.14);color:var(--amber)}.s.failed{background:rgba(226,34,44,.14);color:#ff6b72}.s.cancelled{background:#1b1816;color:var(--dim)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}.stat b{display:block;font:700 22px Sora}.stat span{color:var(--dim);font-size:12px}
+.muted{color:var(--dim)}.small{font-size:12px}
+.gate{display:grid;place-items:center;min-height:60vh;text-align:center}
+.pop{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:grid;gap:8px;min-width:260px}
+</style>
+</head>
+<body>
+<div class="nav"><img src="/email/logo.png" alt="TORQ"><span class="tag">Team</span><span class="sp"></span><a class="back" href="/">← Portal home</a></div>
+<main id="app"><div class="gate"><div class="muted">Checking your sign-in…</div></div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script src="/email/torq-mail.js"></script>
+<script>
+const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); window.torqMfaGate && window.torqMfaGate(sb);
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+let tab = 'compose', composer = null;
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = '/'; return; }
+  const { data: me } = await sb.from('team_profiles').select('id,name,role').eq('id', session.user.id).maybeSingle();
+  if (!me) { app.innerHTML = `<div class="gate"><div><h2>No access</h2><p class="muted">This account isn't on the TORQ team.</p></div></div>`; return; }
+  render();
+}
+
+function render() {
+  app.innerHTML = `
+    <div class="eyebrow">TORQ Team · Email</div>
+    <h1>Email Center</h1>
+    <p class="lede">Send branded TorqEvents emails to one person or a whole list. Every person gets their own email, replies go to support@torqevents.com, and you see the exact email before it sends.</p>
+    <div class="tabs"><button data-t="compose" class="${tab === 'compose' ? 'on' : ''}">Compose</button><button data-t="log" class="${tab === 'log' ? 'on' : ''}">Sent &amp; scheduled</button></div>
+    <div id="pane"></div>`;
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  tab === 'compose' ? renderCompose() : renderLog();
+}
+
+/* ---------- Compose ---------- */
+async function renderCompose() {
+  const pane = $('#pane');
+  pane.innerHTML = `
+    <div class="aud" style="position:relative"><b>Add people from</b>
+      <button class="btn" data-src="sponsors">Sponsor inquiries</button>
+      <button class="btn" data-src="vehicles">Vehicle submissions</button>
+      <button class="btn" data-src="ambassadors">Ambassador applicants</button>
+      <button class="btn" data-src="careers">Job applicants</button>
+      <label class="btn" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,.txt" hidden data-csv></label>
+      <span class="muted small">or paste emails into the To box.</span>
+    </div>
+    <div id="mount"></div>`;
+  composer = await TorqMail.compose({ mount: $('#mount'), title: 'New email', template: 'sponsor_outreach', recipients: [] });
+  pane.querySelectorAll('[data-src]').forEach(b => b.onclick = e => pick(b.dataset.src, b));
+  $('[data-csv]').onchange = async e => { const f = e.target.files[0]; if (f) addPeople(TorqMail.parseRecipients(await f.text())); e.target.value = ''; };
+}
+
+function addPeople(list) {
+  const ta = document.querySelector('#mount [data-k="to"]');
+  if (!ta) return;
+  const have = new Set(TorqMail.parseRecipients(ta.value).map(r => r.email));
+  const add = list.filter(r => r.email && !have.has(r.email.toLowerCase()));
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + add.map(r => r.name ? `${r.name} <${r.email}>` : r.email).join('\n');
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  toast(`Added ${add.length} ${add.length === 1 ? 'person' : 'people'}${list.length - add.length ? ` (${list.length - add.length} already in the list)` : ''}`);
+}
+
+function toast(t) {
+  const d = document.createElement('div');
+  d.textContent = t; d.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#141210;border:1px solid #2a2622;color:#f3efe9;padding:10px 16px;border-radius:10px;font:600 13px Manrope;z-index:100000';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+}
+
+const statusOf = r => (r.status || 'new').toLowerCase();
+async function pick(src, btn) {
+  document.querySelectorAll('.pop').forEach(p => p.remove());
+  const pop = document.createElement('div'); pop.className = 'pop';
+  pop.style.top = (btn.offsetTop + btn.offsetHeight + 6) + 'px'; pop.style.left = btn.offsetLeft + 'px';
+  pop.innerHTML = '<span class="muted small">Loading…</span>';
+  btn.parentElement.appendChild(pop);
+  const off = e => { if (!pop.contains(e.target) && e.target !== btn) { pop.remove(); document.removeEventListener('click', off); } };
+  setTimeout(() => document.addEventListener('click', off));
+
+  const Q = {
+    sponsors: () => sb.from('sponsor_inquiries').select('*').limit(5000),
+    ambassadors: () => sb.from('ambassador_applications').select('*').limit(5000),
+    careers: () => sb.from('careers_applications').select('*').limit(5000),
+    vehicles: () => sb.from('submissions').select('*').limit(5000),
+  };
+  const [{ data: rows, error }, evs] = await Promise.all([Q[src](), src === 'vehicles' ? sb.from('events').select('id,name,event_date').order('event_date', { ascending: false }) : Promise.resolve({ data: [] })]);
+  if (error) { pop.innerHTML = `<span class="small" style="color:#ff6b72">${esc(error.message)}</span>`; return; }
+  const statuses = [...new Set(rows.map(statusOf))].sort();
+  pop.innerHTML = `
+    ${src === 'vehicles' ? `<select class="in" data-ev><option value="">All events</option>${(evs.data || []).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>` : ''}
+    <select class="in" data-st><option value="">Any status</option>${statuses.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+    <button class="btn red" data-add>Add people</button><span class="muted small" data-n></span>`;
+  const filtered = () => rows.filter(r => (!$('[data-st]', pop).value || statusOf(r) === $('[data-st]', pop).value) && (!$('[data-ev]', pop) || !$('[data-ev]', pop).value || r.event_id === $('[data-ev]', pop).value));
+  const count = () => $('[data-n]', pop).textContent = `${filtered().length} match`;
+  pop.oninput = count; count();
+  $('[data-add]', pop).onclick = () => {
+    addPeople(filtered().filter(r => r.email).map(r => ({
+      email: r.email,
+      name: r.full_name || String(r.contact_name_title || '').split(/[,–-]/)[0].trim(),
+    })));
+    pop.remove();
+  };
+}
+
+/* ---------- Log ---------- */
+async function renderLog() {
+  const pane = $('#pane');
+  pane.innerHTML = `<div class="aud"><input class="in" placeholder="Search email or subject" data-q style="min-width:260px"><select class="in" data-s><option value="">All</option><option>sent</option><option>scheduled</option><option>failed</option><option>cancelled</option></select><span class="sp"></span><button class="btn" data-cancel hidden>Cancel selected</button></div><div id="stats" class="stats"></div><div class="card" style="padding:0;overflow:auto"><div id="tbl" class="muted" style="padding:16px">Loading…</div></div>`;
+  let t;
+  const load = async () => {
+    const q = new URLSearchParams({ q: $('[data-q]').value, status: $('[data-s]').value });
+    try {
+      const r = await TorqMail.api('/log?' + q);
+      const T = r.totals || {};
+      $('#stats').innerHTML = ['sent', 'scheduled', 'failed', 'cancelled'].map(k => `<div class="stat"><b>${T[k] || 0}</b><span>${k[0].toUpperCase() + k.slice(1)}</span></div>`).join('');
+      $('#tbl').outerHTML = `<table id="tbl"><thead><tr><th></th><th>When</th><th>To</th><th>Subject</th><th>Status</th><th>By</th></tr></thead><tbody>${r.rows.map(x => `
+        <tr><td>${x.status === 'scheduled' ? `<input type="checkbox" data-id="${x.id}">` : ''}</td>
+        <td class="small">${esc(fmt(x.status === 'scheduled' ? x.scheduled_at : x.created_at + 'Z'))}</td>
+        <td>${esc(x.to_email)}</td><td>${esc(x.subject)}<div class="muted small">${esc(x.category || '')}</div></td>
+        <td><span class="s ${esc(x.status)}">${esc(x.status)}</span>${x.error ? `<div class="small" style="color:#ff6b72">${esc(x.error)}</div>` : ''}</td>
+        <td class="small muted">${esc(x.sent_by === 'auto' ? 'Automatic' : x.sent_by_email || '')}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">No emails yet.</td></tr>`}</tbody></table>`;
+      $('#tbl').onchange = () => $('[data-cancel]').hidden = !document.querySelector('#tbl [data-id]:checked');
+    } catch (e) { $('#tbl').textContent = e.message; }
+  };
+  $('[data-q]').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+  $('[data-s]').onchange = load;
+  $('[data-cancel]').onclick = async () => {
+    const ids = [...document.querySelectorAll('#tbl [data-id]:checked')].map(c => Number(c.dataset.id));
+    if (!confirm(`Cancel ${ids.length} scheduled email${ids.length === 1 ? '' : 's'}?`)) return;
+    try { const r = await TorqMail.api('/cancel', { ids }); toast(`Cancelled ${r.cancelled}`); } catch (e) { toast(e.message); }
+    load();
+  };
+  load();
+}
+const fmt = d => { const x = new Date(String(d).replace(' ', 'T')); return isNaN(x) ? '' : x.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); };
+
+boot();
+</script>
+</body>
+</html>

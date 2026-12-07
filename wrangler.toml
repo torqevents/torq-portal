@@ -1,0 +1,22 @@
+name = "torq-portal"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[vars]
+SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-"
+MAIL_FROM = "TorqEvents <support@torqevents.com>"
+MAIL_REPLY_TO = "support@torqevents.com"
+TEAM_ALERT_TO = "support@torqevents.com"
+PORTAL_URL = "https://portal.torqevents.com"
+MAILING_ADDRESS = "TorqEvents, LLC · Metro Atlanta, GA"
+
+# Secrets (set in the Cloudflare dashboard, never in this file):
+#   RESEND_API_KEY            – Resend API key
+#   SUPABASE_SERVICE_ROLE_KEY – lets the server read a new form entry to send its confirmation
+#   UNSUBSCRIBE_SECRET        – any long random string
+
+[[d1_databases]]
+binding = "DB"
+database_name = "torq-email"
+database_id = "07770d14-70b1-464a-8e5d-4547096efc8f"
