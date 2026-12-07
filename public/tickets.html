@@ -97,7 +97,6 @@ section{padding:84px 0}
 .pass.vip{background:radial-gradient(500px 260px at 100% 0%,rgba(226,34,44,.38),transparent 60%),linear-gradient(160deg,#1d1111,#0f0b0b);border-color:rgba(226,34,44,.45)}
 .pass.vip::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite;pointer-events:none}
 @keyframes sheen{0%,60%{background-position:120% 0}100%{background-position:-120% 0}}
-.pass .hole{position:absolute;top:18px;right:22px;width:44px;height:10px;border-radius:99px;background:var(--bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
 .pass .perf{position:relative;margin:20px -24px;border-top:2px dashed var(--line2)}
 .pass .perf::before,.pass .perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .pass .perf::before{left:-11px}.pass .perf::after{right:-11px}
@@ -468,7 +467,6 @@ function passCard(t) {
   const vip = /vip/i.test(t.name), q = CART[t.id] || 0;
   const disabled = !t.on_sale || EV.status !== 'on_sale';
   return `<article class="pass ${vip ? 'vip' : ''} reveal" data-t="${t.id}">
-    <span class="hole"></span>
     ${t.badge ? `<span class="badge">${esc(t.badge)}</span>` : `<span class="badge dim">Admission</span>`}
     <h3 class="disp">${esc(t.name)}</h3><p class="desc">${esc(t.description || '')}</p>
     <div class="perf"></div>
