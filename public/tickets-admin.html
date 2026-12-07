@@ -7,22 +7,21 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0908">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:'Michroma';src:url('/fonts/michroma.woff2') format('woff2');font-display:swap}
-:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--gold:#f5c76b;--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Michroma',var(--sans)}
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--gold:#f5c76b;--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Sora',var(--sans)}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 380px at 50% -160px,rgba(226,34,44,.16),transparent 70%)}
 a{color:var(--red2)}button{font:inherit;color:inherit;cursor:pointer}
-.disp{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.05}
+.disp{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(10,9,8,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top img{height:20px}.top .tag{font:700 10px var(--mono);letter-spacing:.2em;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 9px;border-radius:999px}.top .sp{flex:1}
 .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
 .tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:800;font-size:13px;color:var(--dim)}.tabs button.on{background:var(--text);color:#0a0908}
 .wrap{position:relative;max-width:1180px;margin:0 auto;padding:26px 20px 90px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
-h1{font-size:32px;margin:10px 0 8px}h2{font:800 16px var(--sans);margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,38px);margin:8px 0 6px}h2{font:800 16px var(--sans);margin:0 0 12px}
 .lede{color:var(--dim);margin:0 0 20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .sp{flex:1}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -63,7 +62,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .result.on{display:flex;animation:pop .25s ease}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 .result.ok{background:#16a34a}.result.already{background:#d97706}.result.bad{background:#b91c1c}
-.result .big{font:400 30px var(--disp);text-transform:uppercase;line-height:1.1}
+.result .big{font:700 38px var(--disp);letter-spacing:-.02em;line-height:1.05}
 .result .who{font:800 22px var(--sans);margin-top:8px}.result .sub{opacity:.9;margin-top:4px}
 .counter b{font:800 40px var(--sans)}
 .log{max-height:360px;overflow:auto}
@@ -76,7 +75,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .modal .card{width:min(460px,100%)}
 @media(max-width:900px){.g5{grid-template-columns:1fr 1fr}.g2,.g2e,.scan{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.hide-m{display:none}}
-@media(max-width:560px){h1{font-size:24px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
+@media(max-width:560px){h1{font-size:28px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
 </style>
 </head>
 <body>
