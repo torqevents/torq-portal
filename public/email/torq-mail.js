@@ -155,8 +155,9 @@
     ed.innerHTML = `
       <div><label>Template</label><select data-k="template">${groups.map(g => `<optgroup label="${esc(g)}">${T.templates.filter(t => t.group === g).map(t => `<option value="${t.id}" ${t.id === state.template ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div><label>To <span data-count></span></label>
-        ${editable ? `<textarea data-k="to" rows="3" placeholder="Paste emails: one per line, or copied from a spreadsheet">${esc(state.recipients.map(r => r.name ? `${r.name} <${r.email}>` : r.email).join('\n'))}</textarea>
-        <p class="tm-hint">Each person gets their own email. Nobody sees the other addresses.</p>`
+        ${editable ? `<div class="tm-row" style="grid-template-columns:1fr 1.3fr auto;margin-bottom:8px"><input data-nn placeholder="Name (optional)"><input data-ne type="email" placeholder="Email"><button type="button" class="tm-btn tm-ghost" data-addp style="padding:8px 14px">Add</button></div>
+        <textarea data-k="to" rows="3" placeholder="Or paste a list: one per line, like  Jordan Ellis <jordan@shop.com>">${esc(state.recipients.map(r => r.name ? `${r.name} <${r.email}>` : r.email).join('\n'))}</textarea>
+        <p class="tm-hint">Add a name and the email greets them by first name ("Hello Jordan,"). No name and it just says "Hello,". Each person gets their own email.</p>`
         : `<div>${state.recipients.map(r => `<span class="tm-chip">${esc(r.name || r.email)} · ${esc(r.email)}</span>`).join(' ')}</div>`}
       </div>
       <div><label>Subject</label><input data-k="subject" value="${esc(state.subject)}"></div>
@@ -325,6 +326,17 @@
     ed.querySelectorAll('[data-edmode]').forEach(b => b.onclick = () => setEdMode(b.dataset.edmode));
     drawBlocks();
     function paintStyle() {}
+    function addPerson() {
+      const n = $('[data-nn]'), em = $('[data-ne]'); if (!n || !em) return;
+      const email = em.value.trim(), name = n.value.trim().replace(/[<>]/g, '');
+      if (!/^\S+@\S+\.[a-z]{2,}$/i.test(email)) { msg('Enter a valid email address.', 'err'); return em.focus(); }
+      const ta = $('[data-k="to"]');
+      ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + (name ? `${name} <${email}>` : email);
+      n.value = ''; em.value = ''; n.focus(); msg('');
+      refreshMeta(); preview();
+    }
+    ed.addEventListener('click', e => { if (e.target.matches('[data-addp]')) addPerson(); });
+    ed.addEventListener('keydown', e => { if ((e.target.matches('[data-ne]') || e.target.matches('[data-nn]')) && e.key === 'Enter') { e.preventDefault(); addPerson(); } });
     function insertAtCursor(text) {
       const ta = $('[data-k="body"]'), st = ta.selectionStart ?? ta.value.length;
       ta.value = ta.value.slice(0, st) + text + ta.value.slice(ta.selectionEnd ?? st);

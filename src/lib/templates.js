@@ -17,7 +17,7 @@ export const TEMPLATES = [
   {
     id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true,
     subject: "Sponsorship Opportunity: TorqEvents' Biggest Show Yet, January 2027",
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 I'm reaching out on behalf of the team at **TorqEvents**, Metro Atlanta's ultra-premium automotive event. We are now accepting sponsorship partners for our first and largest show of 2027, and we would welcome the opportunity to feature your business.
 
@@ -57,7 +57,7 @@ ${SIGN}`,
   {
     id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true,
     subject: 'Following up: TorqEvents sponsorship for {{event_date}}',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 We recently reached out about sponsoring **TorqEvents** at our first and biggest show of 2027, and wanted to follow up in case it got buried.
 
@@ -439,7 +439,7 @@ ${SIGN}`,
   {
     id: 'media_accepted', group: 'Media Passes', name: 'Media pass approved',
     subject: "You're In! TorqEvents Media Pass Approved",
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 Thank you for applying for a media pass for our upcoming TorqEvents show. We're excited to let you know that your team has been **accepted**.
 
@@ -457,7 +457,7 @@ ${SIGN}`,
   {
     id: 'media_declined', group: 'Media Passes', name: 'Media pass declined',
     subject: 'An update on your TorqEvents media pass request',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 Thank you for applying for a media pass for our upcoming TorqEvents show. We've reached capacity for media at this event and aren't able to approve your request this time.
 
@@ -499,7 +499,7 @@ ${SIGN}`,
   {
     id: 'attendee_announcement', group: 'Attendees', name: 'Event announcement (bulk)', marketing: true,
     subject: '{{event_name}} is coming: {{event_date}}',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 The next **TorqEvents** show is almost here.
 
@@ -548,7 +548,7 @@ ${SIGN}`,
   {
     id: 'media_reminder', group: 'Media Passes', name: 'Media day-before reminder',
     subject: 'Tomorrow: media check-in for {{event_name}}',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 You're on the media list for **{{event_name}}** tomorrow.
 
@@ -562,7 +562,7 @@ ${SIGN}`,
   {
     id: 'event_update', group: 'Attendees', name: 'Event update / change (weather, time, venue)',
     subject: 'Important update: {{event_name}}',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 We have an important update about **{{event_name}}**.
 
@@ -578,7 +578,7 @@ ${SIGN}`,
   {
     id: 'attendee_thank_you', group: 'Attendees', name: 'Thanks for coming (after the show)',
     subject: 'Thanks for coming to {{event_name}}',
-    body: `Hello,
+    body: `Hello {{first_name}},
 
 Thank you for coming out to **{{event_name}}**. Photos and videos are going up on **@thetorqevents** this week, so tag yourself.
 
