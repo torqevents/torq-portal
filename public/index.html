@@ -642,7 +642,7 @@ function viewHome() {
 <section><div class="sec-head"><h2>Public links</h2><span>Tap to open · copy to share</span></div>
 <div class="links">${LINKS.map((l, i) => `<div class="lnk" style="--i:${i}"><span class="dot">${I[l.icon]}</span><a href="${l.url}" target="_blank" rel="noopener"><b>${esc(l.name)}</b><span>${esc(l.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span></a><span class="open" aria-hidden="true">${I.ext}</span><button class="icon-btn cp" data-copy="${l.url}" aria-label="Copy ${esc(l.name)} link" title="Copy link">${I.copy}</button></div>`).join('')}</div></section>
 ${can('team.view') || ME.isAdmin ? `<section><div class="sec-head"><h2>Team</h2><span id="team-n"></span></div><a class="tool team-card" href="#team" style="--i:0;--tone:var(--text);--tint:var(--card3)"><span class="ic">${I.user}</span><div><h3>Team &amp; permissions</h3><p>${ME.isAdmin ? 'Add people, sort them into groups and choose exactly what each person can see and do.' : 'See who is on the TORQ team.'}</p><div class="faces" id="faces"></div></div><span class="go">${I.arrow}</span></a></section>` : ''}
-<p class="foot">TORQ Team Portal · TorqEvents, LLC · Team members only</p>
+<p class="foot">TORQ Team Portal · TORQ, LLC · Team members only</p>
 </main>`;
 
   $('#meBtn').onclick = e => { e.stopPropagation(); toggleMenu(); };

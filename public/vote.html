@@ -1126,7 +1126,7 @@ function route() {
 function viewHome() {
   appEl.innerHTML = shell(`<section class="home-hero">${logoSVG('hero anim')}<p class="tagline">Cast your vote for the builds that earned it.</p></section>
 <div id="ev-list" class="ev-list"><div class="skel" style="height:110px"></div></div>
-<footer class="foot"><a href="#/admin">Team login</a> · © TorqEvents, LLC</footer>`, { right: ME?.isAdmin ? `<a class="chip" href="#/admin">${I.user} Admin</a>` : '' });
+<footer class="foot"><a href="#/admin">Team login</a> · © TORQ, LLC</footer>`, { right: ME?.isAdmin ? `<a class="chip" href="#/admin">${I.user} Admin</a>` : '' });
   let sig = '';
   poll(() => D.listEvents(false), 30000, (list, err) => {
     const el = $('#ev-list'); if (!el) return;

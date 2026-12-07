@@ -153,7 +153,7 @@ export function toText(body, { unsubscribeUrl } = {}) {
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/gm, '$1: $2')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)');
-  return `${t.trim()}\n\n—\nTorqEvents, LLC\n${LINKS.website} · ${LINKS.linktree}\nInstagram & TikTok: @thetorqevents · ${LINKS.phone}` +
+  return `${t.trim()}\n\n—\nTORQ, LLC\n${LINKS.website} · ${LINKS.linktree}\nInstagram & TikTok: @thetorqevents · ${LINKS.phone}` +
     (unsubscribeUrl ? `\n\nUnsubscribe: ${unsubscribeUrl}` : '');
 }
 
@@ -200,7 +200,7 @@ ${bodyHtml(body, 'personal')}
   <tr><td class="ft" style="background:${L.soft};padding:22px 32px;border:1px solid ${L.line};border-radius:0 0 10px 10px" align="center">
     <div style="margin:0 0 12px">${social}</div>
     <p class="dm" style="margin:0 0 6px;font:13px/1.5 ${FONT};color:${L.dim}">Questions? Just reply to this email · ${LINKS.phone}</p>
-    <p class="dm" style="margin:0;font:12px/1.5 ${FONT};color:${L.dim}">${esc(mailingAddress || 'TorqEvents, LLC')}</p>
+    <p class="dm" style="margin:0;font:12px/1.5 ${FONT};color:${L.dim}">${esc(mailingAddress || 'TORQ, LLC')}</p>
     ${unsubscribeUrl ? `<p class="dm" style="margin:10px 0 0;font:12px/1.5 ${FONT};color:${L.dim}">Don't want these emails? <a href="${esc(unsubscribeUrl)}" style="color:${L.dim};text-decoration:underline">Unsubscribe</a></p>` : ''}
   </td></tr>
 </table></td></tr></table></body></html>`;

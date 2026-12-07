@@ -660,7 +660,7 @@ const header = () => `${pvBar()}<header class="top"><div class="wrap">${brand()}
 <button class="burger" id="burger" aria-label="Open menu">${I.menu}</button></nav></div><div id="prog"></div></header>`;
 const footer = () => `<footer class="foot"><div class="wrap"><div class="foot-top">${logo()}<nav aria-label="Footer">
 <a href="#about">About us</a><a href="#roles">Open roles</a><a href="#terms">Terms &amp; Conditions</a><a href="#how">How hiring works</a><a href="https://torqevents.com" target="_blank" rel="noopener">torqevents.com</a><a href="#privacy">Privacy Policy</a><a href="#team">TeamTORQ</a><a href="https://instagram.com/thetorqevents" target="_blank" rel="noopener">Instagram</a><a href="#admin">Team sign in</a></nav></div>
-<small>© ${new Date().getFullYear()} TorqEvents, LLC. Metro Atlanta, GA. Applicants must be 18 or older. TORQ considers every applicant without regard to race, color, religion, sex, national origin, age, disability or any other protected status.</small></div></footer>`;
+<small>© ${new Date().getFullYear()} TORQ, LLC. Metro Atlanta, GA. Applicants must be 18 or older. TORQ considers every applicant without regard to race, color, religion, sex, national origin, age, disability or any other protected status.</small></div></footer>`;
 function bindChrome() {
   const b = $('#burger'); if (b) b.onclick = () => {
     const d = document.createElement('div'); d.className = 'drawer'; d.innerHTML = `<button class="x" aria-label="Close menu">${I.x}</button><a href="#about">About us</a><a href="#team">TeamTORQ</a><a href="#how">How hiring works</a><a href="#roles">Open roles</a><a class="btn primary lg" href="#roles">Apply now</a>`;
@@ -806,18 +806,18 @@ function confetti() {
 
 /* ---------- legal ---------- */
 const LEGAL = {
-  terms: ['Terms & Conditions', `<p>These terms apply to TORQ Careers, the careers website run by TorqEvents, LLC ("TORQ," "we," "us"). By using this site or applying for a role, you agree to them.</p>
+  terms: ['Terms & Conditions', `<p>These terms apply to TORQ Careers, the careers website run by TORQ, LLC ("TORQ," "we," "us"). By using this site or applying for a role, you agree to them.</p>
 <h2>Using this site</h2><p>You may use this site to learn about TORQ and apply for open roles. Do not misuse it, interfere with it, try to reach accounts or data that are not yours, or submit content that is unlawful or belongs to someone else.</p>
 <h2>Your application</h2><p>Everything you submit must be true and complete, and it must be yours. We may reject an application or end a role if information turns out to be false.</p>
 <h2>No offer or guarantee</h2><p>A listing is not an offer. Applying does not create a job, internship, volunteer placement or contract. A role is only confirmed when TORQ tells you in writing. We may change, fill or remove a listing at any time.</p>
 <h2>Compensation and role type</h2><p>Each listing shows whether a role is paid, may be compensated, is a volunteer role or is an internship. "May be compensated" is not a promise of pay. Any pay, stipend or other benefit applies only if TORQ confirms it in writing.</p>
 <h2>Age requirement</h2><p>You must be 18 or older to apply for or hold a TORQ role. By applying, you confirm that you are. We may remove an application or end a role if you are under 18.</p>
 <h2>Equal opportunity</h2><p>TORQ considers every applicant without regard to race, color, religion, sex, national origin, age, disability or any other status protected by law.</p>
-<h2>TORQ content</h2><p>The TORQ name, logos, photos and site content belong to TorqEvents, LLC. Do not use them without our written permission.</p>
+<h2>TORQ content</h2><p>The TORQ name, logos, photos and site content belong to TORQ, LLC. Do not use them without our written permission.</p>
 <h2>Disclaimers</h2><p>This site is provided "as is." To the fullest extent the law allows, TORQ is not liable for indirect or consequential damages from using this site or applying for a role.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Georgia.</p>
 <h2>Changes and contact</h2><p>We may update these terms and will post the new date on this page. Questions? Email wali@torqevents.com.</p>`],
-  privacy: ['Privacy Policy', `<p>This policy explains how TorqEvents, LLC ("TORQ," "we," "us") handles information on TORQ Careers.</p>
+  privacy: ['Privacy Policy', `<p>This policy explains how TORQ, LLC ("TORQ," "we," "us") handles information on TORQ Careers.</p>
 <h2>What we collect</h2><ul><li>Your name, email address and phone number</li><li>Your answers to application questions</li><li>Resumes, links and other files you provide</li><li>Basic technical information your browser sends when you use the site</li></ul>
 <h2>How we use it</h2><ul><li>To review your application and contact you about it</li><li>To decide whether you are a fit for a role</li><li>To contact you about future TORQ roles, if your application stays on file</li><li>To keep the site secure</li></ul>
 <h2>Who can see it</h2><p>Your application is visible to signed-in members of the TORQ team who help with hiring. We use service providers to host this site and store data. We do not sell your information. We may share it if the law requires us to.</p>
@@ -828,7 +828,7 @@ const LEGAL = {
 <h2>Security</h2><p>We limit team access and use secure hosted services. No online service can promise complete security.</p>
 <h2>Changes</h2><p>We may update this policy and will post the new date on this page.</p>`],
 };
-function viewLegal(k) { scrollTo(0, 0); const [t, b] = LEGAL[k]; app.innerHTML = header() + `<main class="wrap legal"><div class="in"><p class="eyebrow">TorqEvents, LLC</p><h1>${t}</h1><p class="small">Last updated November 2, 2026</p>${b}</div></main>` + footer(); bindChrome(); }
+function viewLegal(k) { scrollTo(0, 0); const [t, b] = LEGAL[k]; app.innerHTML = header() + `<main class="wrap legal"><div class="in"><p class="eyebrow">TORQ, LLC</p><h1>${t}</h1><p class="small">Last updated November 2, 2026</p>${b}</div></main>` + footer(); bindChrome(); }
 
 /* ---------- admin ---------- */
 const STAGES = { new: 'New', review: 'Reviewing', interview: 'Interview', accepted: 'Accepted', declined: 'Declined' };
