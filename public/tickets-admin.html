@@ -7,21 +7,22 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0908">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,62..125,800..900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--gold:#f5c76b;--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:Archivo,var(--sans)}
+@font-face{font-family:'Michroma';src:url('/fonts/michroma.woff2') format('woff2');font-display:swap}
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--gold:#f5c76b;--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Michroma',var(--sans)}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 380px at 50% -160px,rgba(226,34,44,.16),transparent 70%)}
 a{color:var(--red2)}button{font:inherit;color:inherit;cursor:pointer}
-.disp{font-family:var(--disp);font-style:italic;font-weight:900;font-variation-settings:'wdth' 120;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+.disp{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.05}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(10,9,8,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top img{height:20px}.top .tag{font:700 10px var(--mono);letter-spacing:.2em;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 9px;border-radius:999px}.top .sp{flex:1}
 .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
 .tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:800;font-size:13px;color:var(--dim)}.tabs button.on{background:var(--text);color:#0a0908}
 .wrap{position:relative;max-width:1180px;margin:0 auto;padding:26px 20px 90px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
-h1{font-size:44px;margin:8px 0 6px}h2{font:800 16px var(--sans);margin:0 0 12px}
+h1{font-size:32px;margin:10px 0 8px}h2{font:800 16px var(--sans);margin:0 0 12px}
 .lede{color:var(--dim);margin:0 0 20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .sp{flex:1}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -62,7 +63,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .result.on{display:flex;animation:pop .25s ease}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 .result.ok{background:#16a34a}.result.already{background:#d97706}.result.bad{background:#b91c1c}
-.result .big{font:900 40px var(--disp);font-style:italic;text-transform:uppercase}
+.result .big{font:400 30px var(--disp);text-transform:uppercase;line-height:1.1}
 .result .who{font:800 22px var(--sans);margin-top:8px}.result .sub{opacity:.9;margin-top:4px}
 .counter b{font:800 40px var(--sans)}
 .log{max-height:360px;overflow:auto}
@@ -71,10 +72,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.full{grid-column:1/-1}.half{grid-column:span 2}
 .editrow{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--panel2)}
 .sample{font:800 10px var(--mono);letter-spacing:.12em;color:var(--gold);border:1px solid rgba(245,199,107,.4);border-radius:6px;padding:2px 6px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.ph .p{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}.ph .p img{width:100%;height:100%;object-fit:cover}.ph .p .c{position:absolute;left:6px;top:6px}.ph .p .a{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}.ph .p .a button{border:0;border-radius:7px;background:rgba(0,0,0,.7);color:#fff;font:800 11px var(--sans);padding:5px 7px}.ph label.up{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed var(--line2);border-radius:12px;color:var(--dim);font-weight:800;cursor:pointer;text-align:center;padding:8px}.ph label.up:hover{border-color:var(--red);color:var(--text)}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .modal .card{width:min(460px,100%)}
 @media(max-width:900px){.g5{grid-template-columns:1fr 1fr}.g2,.g2e,.scan{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.hide-m{display:none}}
-@media(max-width:560px){h1{font-size:34px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
+@media(max-width:560px){h1{font-size:24px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
 </style>
 </head>
 <body>
@@ -305,6 +307,17 @@ function drawLog() {
 /* ---------------- Setup ---------------- */
 let SET = null;
 const toLocal = iso => { if (!iso) return ''; const d = new Date(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
+// Shrinks a photo in the browser (max 1800px JPEG) before upload, so big phone photos still fit.
+async function uploadPhoto(file) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) throw new Error('Couldn’t read ' + file.name);
+  const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .84, blob; do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 1700000 && q > .4);
+  const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-file-name': file.name, authorization: 'Bearer ' + (token() || '') }, body: blob });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+  return new URL(j.url).pathname;
+}
 const fromLocal = v => { if (!v) return ''; const guess = new Date(v + ':00Z'); const off = (new Date(guess.toLocaleString('en-US', { timeZone: ET })) - new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))); return new Date(guess.getTime() - off).toISOString(); };
 async function viewSetup() {
   app.innerHTML = (S.event ? head('Setup', 'Times are Atlanta time. Changes go live on the ticket site right away.') : '<h1 class="disp">Setup</h1>') + '<div class="empty">Loading…</div>';
@@ -321,6 +334,7 @@ async function viewSetup() {
         ${field('venue', 'Venue', ev.venue)}${field('address', 'Street address', ev.address, 'text', '')}${field('city', 'City, state, ZIP', ev.city, 'text', '')}
         ${field('tagline', 'Headline', ev.tagline, 'text', 'full')}
         <div class="full"><label class="l">About the show</label><textarea class="in" name="about" rows="2" ${ro}>${esc(ev.about || '')}</textarea></div>
+        <div class="full"><label class="l">Show photos · first one is the big cover photo</label><div class="ph" id="photos"></div><p style="color:var(--dim);font-size:12.5px;margin:8px 0 0">They slide across the top of the ticket page and fill the “See it live” strip. Wide shots of cars and crowds look best. Click Save show after changing photos.</p></div>
         ${field('fee', 'Service fee per ticket ($)', ((ev.fee_cents || 0) / 100).toFixed(2), 'number', '', 'step="0.01" min="0"')}
         <div class="full row" style="justify-content:flex-end"><button class="btn red" ${ro}>Save show</button></div></form></div>
 
@@ -333,8 +347,23 @@ async function viewSetup() {
 
     <div class="card"><h2>Payments (Stripe)</h2><p style="color:var(--dim);margin:0">Status: <span class="pill ${S.pay}">${{ live: 'Live', test: 'Test mode', demo: 'Preview (not connected)', off: 'Not connected' }[S.pay]}</span> ${S.webhook ? '<span class="pill ok">Webhook set</span>' : '<span class="pill off">No webhook</span>'}</p>
       <ol style="color:var(--dim);line-height:1.9;margin:12px 0 0;padding-left:20px"><li>Stripe Dashboard → Developers → API keys → copy the <b>Secret key</b>.</li><li>Cloudflare → torq-portal → Settings → Variables and Secrets → add secret <b>STRIPE_SECRET_KEY</b>.</li><li>Stripe → Developers → Webhooks → Add endpoint <b>https://tickets.torqevents.com/api/tix/stripe</b> with events <b>checkout.session.completed</b>, <b>checkout.session.expired</b>, <b>charge.refunded</b>.</li><li>Copy its signing secret into secret <b>STRIPE_WEBHOOK_SECRET</b>.</li></ol></div>`;
+  let PH = [ev.image, ...(() => { try { return JSON.parse(ev.gallery || '[]'); } catch (e) { return []; } })()].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i);
+  const drawPh = () => {
+    $('#photos').innerHTML = PH.map((u, i) => `<div class="p"><img src="${esc(u)}" alt="">${i ? '' : '<span class="pill ok c">Cover</span>'}${SET.admin ? `<div class="a">${i ? `<button type="button" data-cov="${i}">Make cover</button>` : ''}<button type="button" data-rm="${i}">Remove</button></div>` : ''}</div>`).join('') + (SET.admin ? `<label class="up"><input type="file" accept="image/*" multiple hidden id="phIn"><span>+ Add photos</span></label>` : '');
+    $$('[data-rm]').forEach(b => b.onclick = () => { PH.splice(+b.dataset.rm, 1); drawPh(); });
+    $$('[data-cov]').forEach(b => b.onclick = () => { const [x] = PH.splice(+b.dataset.cov, 1); PH.unshift(x); drawPh(); });
+    const inp = $('#phIn'); if (inp) inp.onchange = async () => {
+      const files = [...inp.files]; const lab = inp.parentElement.querySelector('span');
+      for (const [k, f] of files.entries()) {
+        lab.textContent = `Uploading ${k + 1} of ${files.length}…`;
+        try { PH.push(await uploadPhoto(f)); } catch (x) { toast(x.message); }
+      }
+      drawPh(); toast('Photos added. Click Save show.');
+    };
+  };
+  drawPh();
   drawTypes(); drawOffers(); drawPromos();
-  $('#evf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), row = Object.fromEntries(f); row.id = ev.id; row.starts_at = fromLocal(row.starts_at); row.ends_at = fromLocal(row.ends_at); row.fee_cents = Math.round(parseFloat(row.fee || 0) * 100); await save('event', row); S = null; };
+  $('#evf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), row = Object.fromEntries(f); row.id = ev.id; row.starts_at = fromLocal(row.starts_at); row.ends_at = fromLocal(row.ends_at); row.fee_cents = Math.round(parseFloat(row.fee || 0) * 100); row.image = PH[0] || ''; row.gallery = PH; await save('event', row); S = null; };
   $('#newEv').onclick = async () => { const name = prompt('Name of the new show (e.g. TORQ: Spring 2027)'); if (!name) return; const r = await save('event', { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), status: 'draft', starts_at: ev.starts_at, ends_at: ev.ends_at, venue: ev.venue, address: ev.address, city: ev.city }); if (r) { EVENT = r.id; S = null; route(); } };
   $('#addT').onclick = () => { SET.types.push({ event_id: EVENT, name: '', price_cents: 0, active: 1, max_per_order: 10, sort: SET.types.length + 1, _new: 1 }); drawTypes(); };
   $('#addO').onclick = () => { SET.offers.push({ event_id: EVENT, sponsor: '', title: '', active: 1, sort: SET.offers.length + 1, _new: 1 }); drawOffers(); };

@@ -66,7 +66,7 @@ async function typesWithStock(env, eventId) {
   });
 }
 const publicType = x => ({ id: x.id, name: x.name, description: x.description, perks: String(x.perks || '').split('|').filter(Boolean), price_cents: x.price_cents, max_per_order: x.max_per_order || 10, badge: x.badge, sales_end: x.sales_end, ended: x.ended, on_sale: x.on_sale, remaining: x.remaining != null && x.remaining <= 25 ? x.remaining : null, sold_out: x.remaining === 0 });
-const publicEvent = e => e && ({ id: e.id, slug: e.slug, name: e.name, tagline: e.tagline, about: e.about, starts_at: e.starts_at, ends_at: e.ends_at, venue: e.venue, address: e.address, city: e.city, image: e.image, fee_cents: e.fee_cents || 0, status: e.status });
+const publicEvent = e => e && ({ id: e.id, slug: e.slug, name: e.name, tagline: e.tagline, about: e.about, starts_at: e.starts_at, ends_at: e.ends_at, venue: e.venue, address: e.address, city: e.city, image: e.image, gallery: (() => { try { return JSON.parse(e.gallery || '[]'); } catch { return []; } })(), fee_cents: e.fee_cents || 0, status: e.status });
 
 async function promoFor(env, code, subtotal) {
   code = s(code, 40).toUpperCase();
@@ -405,9 +405,9 @@ export async function setup({ request, env }) {
   const num = (v, d = null) => v === '' || v == null ? d : Math.round(Number(v));
   if (p.kind === 'event') {
     const id = r.id || 'evt_' + rid(10);
-    await env.DB.prepare(`INSERT INTO tix_events (id, slug, name, tagline, about, starts_at, ends_at, venue, address, city, image, fee_cents, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, name=excluded.name, tagline=excluded.tagline, about=excluded.about, starts_at=excluded.starts_at, ends_at=excluded.ends_at, venue=excluded.venue, address=excluded.address, city=excluded.city, image=excluded.image, fee_cents=excluded.fee_cents, status=excluded.status`)
-      .bind(id, s(r.slug, 60) || id, s(r.name, 120), s(r.tagline, 200), s(r.about, 2000), s(r.starts_at, 40), s(r.ends_at, 40), s(r.venue, 120), s(r.address, 200), s(r.city, 120), s(r.image, 500), num(r.fee_cents, 0), ['draft', 'on_sale', 'paused', 'sold_out', 'ended'].includes(r.status) ? r.status : 'draft').run();
+    await env.DB.prepare(`INSERT INTO tix_events (id, slug, name, tagline, about, starts_at, ends_at, venue, address, city, image, gallery, fee_cents, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, name=excluded.name, tagline=excluded.tagline, about=excluded.about, starts_at=excluded.starts_at, ends_at=excluded.ends_at, venue=excluded.venue, address=excluded.address, city=excluded.city, image=excluded.image, gallery=excluded.gallery, fee_cents=excluded.fee_cents, status=excluded.status`)
+      .bind(id, s(r.slug, 60) || id, s(r.name, 120), s(r.tagline, 200), s(r.about, 2000), s(r.starts_at, 40), s(r.ends_at, 40), s(r.venue, 120), s(r.address, 200), s(r.city, 120), s(r.image, 500), JSON.stringify((Array.isArray(r.gallery) ? r.gallery : []).map(u => s(u, 500)).filter(u => /^(https:\/\/|\/api\/img\/)/.test(u)).slice(0, 40)), num(r.fee_cents, 0), ['draft', 'on_sale', 'paused', 'sold_out', 'ended'].includes(r.status) ? r.status : 'draft').run();
     return json({ ok: true, id });
   }
   if (p.kind === 'type') {

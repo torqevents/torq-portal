@@ -2,6 +2,7 @@
 CREATE TABLE IF NOT EXISTS tix_events (
   id TEXT PRIMARY KEY, slug TEXT UNIQUE, name TEXT NOT NULL, tagline TEXT, about TEXT,
   starts_at TEXT, ends_at TEXT, venue TEXT, address TEXT, city TEXT, image TEXT,
+  gallery TEXT,                            -- JSON list of photo links for the ticket page
   fee_cents INTEGER DEFAULT 0,             -- service fee per ticket (0 = TorqEvents covers fees)
   status TEXT DEFAULT 'on_sale',           -- draft | on_sale | paused | sold_out | ended
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
