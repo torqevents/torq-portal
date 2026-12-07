@@ -1,5 +1,5 @@
 // GET /api/qr.png?d=<url>  ->  PNG QR code (email apps like Gmail won't show SVG, so this is a real PNG).
-// Only check-in pass links are encoded, so this can't be used as an open QR generator.
+// Only check-in pass and ticket links are encoded, so this can't be used as an open QR generator.
 import qrcode from 'qrcode-generator';
 import { CHECKIN_URL } from './lib/pass.js';
 
@@ -45,7 +45,8 @@ export async function qrPng(text, scale = 10, border = 3) {
 
 export async function onRequestGet({ request }) {
   const d = new URL(request.url).searchParams.get('d') || '';
-  if (!d.startsWith(CHECKIN_URL) || d.length > 300) return new Response('Not allowed', { status: 400 });
+  const ticket = /^https:\/\/[a-z0-9.-]+\.(torqevents\.com|workers\.dev)\/t\/[A-Z0-9]{10,40}$/i.test(d) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/t\/[A-Z0-9]{10,40}$/i.test(d);
+  if ((!d.startsWith(CHECKIN_URL) && !ticket) || d.length > 300) return new Response('Not allowed', { status: 400 });
   const png = await qrPng(d);
   return new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
 }

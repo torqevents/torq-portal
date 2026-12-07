@@ -11,6 +11,8 @@ import * as qr from './qr.js';
 import * as media from './media.js';
 import * as audience from './audience.js';
 import { runDueJobs } from './jobs.js';
+import * as tix from './tickets.js';
+import { runTicketJobs } from './tickets-mail.js';
 import { json } from './lib/server.js';
 
 // Each public form keeps its own link; portal.torqevents.com is the employee portal.
@@ -23,12 +25,19 @@ const SITES = {
   sponsors: '/sponsors',
   ambassador: '/ambassadors',
   ambassadors: '/ambassadors',
+  tickets: '/tickets',
+  ticket: '/tickets',
   media: '/media',
   join: '/join',
   subscribe: '/join',
 };
 
 const EMAIL = { send, preview, templates, log, cancel, notify };
+const TIX = {
+  event: tix.event, promo: tix.promo, checkout: tix.checkout, 'demo-pay': tix.demoPay, stripe: tix.stripeHook,
+  order: tix.getOrder, ticket: tix.getTicket, offer: tix.offerTrack, find: tix.find,
+  scan: tix.scan, stats: tix.stats, orders: tix.orders, 'order-tickets': tix.orderTickets, action: tix.action, setup: tix.setup,
+};
 
 function pick(mod, method) {
   const name = 'onRequest' + method[0] + method.slice(1).toLowerCase();
@@ -37,7 +46,7 @@ function pick(mod, method) {
 
 export default {
   // Every minute: send any scheduled emails that are due.
-  async scheduled(event, env, ctx) { ctx.waitUntil(runDueJobs(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env)); },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -54,6 +63,14 @@ export default {
       return hub(c);
     }
     if (p === '/api/qr.png') return qr.onRequestGet(c);
+
+    // TORQ Tickets
+    if (p.startsWith('/api/tix/')) {
+      const r = TIX[p.slice(9).replace(/\/$/, '')];
+      return r ? r(c) : json({ error: 'Not found' }, 404);
+    }
+    // Ticket pages: /t/<token> (single ticket) and /order/<id> (after checkout) both open the ticket site.
+    if (/^\/(t|order)\/[A-Za-z0-9_]+\/?$/.test(p)) return env.ASSETS.fetch(new Request(new URL('/tickets', url.origin), request));
 
     // Media pass applications
     if (p === '/api/media/apply' && request.method === 'POST') return media.apply(c);

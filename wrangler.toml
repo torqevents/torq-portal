@@ -15,12 +15,19 @@ MAIL_FROM = "TorqEvents <support@torqevents.com>"
 MAIL_REPLY_TO = "support@torqevents.com"
 TEAM_ALERT_TO = "support@torqevents.com"
 PORTAL_URL = "https://portal.torqevents.com"
+TICKETS_URL = "https://tickets.torqevents.com"
+# Stripe publishable key (pk_live_… / pk_test_…). Public by design; it lets the payment form load on the ticket page.
+# Testing with the sandbox key. When going live, swap to the live key below (and use the sk_live_ secret + live webhook).
+STRIPE_PUBLISHABLE_KEY = "pk_test_51Tvn1yGgL3nDq0EbSESmcXGAc7T5gMSOYROnMm9GkQIMUXPHhpifzQuPeOqGNFOXvCZpVn3OReJIhQFRMjcaYwQ600Weo3RtDW"
+# LIVE: STRIPE_PUBLISHABLE_KEY = "pk_live_51Tvn1yGgL3nDq0EbmDSKV8zJx9QPL1p4cSwqODFlKrmo8zduPVSdO10PEepAosJXCLk2Q3dxZyhO37kazIlbgUeq00tsxP6u8B"
 MAILING_ADDRESS = "TORQ, LLC · Metro Atlanta, GA"
 
 # Secrets (set in the Cloudflare dashboard under Settings → Variables and Secrets, never in this file):
 #   RESEND_API_KEY            – Resend API key
 #   SUPABASE_SERVICE_ROLE_KEY – lets the server read a new form entry to send its confirmation
 #   UNSUBSCRIBE_SECRET        – any long random string
+#   STRIPE_SECRET_KEY         – Stripe secret key (sk_live_… / sk_test_…) for ticket checkout
+#   STRIPE_WEBHOOK_SECRET     – whsec_… from the Stripe webhook → https://tickets.torqevents.com/api/tix/stripe
 
 [triggers]
 crons = ["* * * * *"]   # sends scheduled emails when they're due

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tickets · TORQ Team</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--gold:#f5c76b;--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Sora',var(--sans)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 380px at 50% -160px,rgba(226,34,44,.16),transparent 70%)}
+a{color:var(--red2)}button{font:inherit;color:inherit;cursor:pointer}
+.disp{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(10,9,8,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{height:20px}.top .tag{font:700 10px var(--mono);letter-spacing:.2em;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 9px;border-radius:999px}.top .sp{flex:1}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:800;font-size:13px;color:var(--dim)}.tabs button.on{background:var(--text);color:#0a0908}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:26px 20px 90px}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(28px,4vw,38px);margin:8px 0 6px}h2{font:800 16px var(--sans);margin:0 0 12px}
+.lede{color:var(--dim);margin:0 0 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .sp{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:12px}.g5{grid-template-columns:repeat(5,1fr)}.g2{grid-template-columns:1.6fr 1fr}.g2e{grid-template-columns:1fr 1fr}
+.kpi b{display:block;font:800 28px var(--sans);letter-spacing:-.02em;margin-top:6px}.kpi span{color:var(--dim);font-size:12.5px;font-weight:700}.kpi small{display:block;color:var(--dim2);font-size:12px;margin-top:2px}
+.kpi.hero{background:linear-gradient(150deg,rgba(226,34,44,.25),var(--panel) 60%);border-color:rgba(226,34,44,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 14px;font:800 13px var(--sans);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--dim2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}.btn:disabled{opacity:.5;cursor:default}
+.btn.warn{color:var(--red2)}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:14px var(--sans);outline:none}.in:focus{border-color:var(--red)}
+select.in{width:auto}
+label.l{display:block;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+.pill{display:inline-block;font:800 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--dim)}
+.pill.paid,.pill.live,.pill.ok{background:var(--okbg);color:var(--ok)}.pill.pending,.pill.test,.pill.demo,.pill.expired{background:var(--warnbg);color:var(--warn)}.pill.refunded,.pill.off,.pill.void{background:var(--redbg);color:var(--red2)}.pill.comp{background:rgba(245,199,107,.14);color:var(--gold)}
+table{width:100%;border-collapse:collapse}th{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;min-width:90px}.meter i{display:block;height:100%;background:var(--red);border-radius:99px}.meter.g i{background:var(--ok)}
+.chart{position:relative;height:210px}.chart svg{width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:#0a0908;border-radius:8px;padding:6px 9px;font:700 12px var(--sans);white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.banner{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px 16px;margin-bottom:16px;border:1px solid}
+.banner.warn{background:var(--warnbg);border-color:rgba(245,176,65,.35)}.banner.ok{background:var(--okbg);border-color:rgba(74,222,128,.3)}.banner.bad{background:var(--redbg);border-color:rgba(226,34,44,.35)}
+.empty{color:var(--dim);text-align:center;padding:26px}
+.ord{cursor:pointer}.ord:hover td{background:rgba(255,255,255,.02)}
+.det td{background:var(--panel2)}
+.tk{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line2)}.tk:last-child{border:0}
+.code{font:700 14px var(--mono);letter-spacing:.14em}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:#0a0908;padding:10px 16px;border-radius:10px;font-weight:800;z-index:90}
+/* scanner */
+.scan{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.cam{position:relative;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line2)}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:16%;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.cam .frame::before{content:"";position:absolute;inset:0;border-radius:18px;border:3px solid rgba(255,255,255,.85);mask:linear-gradient(#000 0 0) top/100% 22% no-repeat,linear-gradient(#000 0 0) bottom/100% 22% no-repeat;-webkit-mask:linear-gradient(#000 0 0) top/100% 22% no-repeat,linear-gradient(#000 0 0) bottom/100% 22% no-repeat}
+.cam .laser{position:absolute;left:18%;right:18%;height:2px;background:var(--red2);box-shadow:0 0 14px var(--red2);top:50%;animation:las 1.8s ease-in-out infinite alternate}
+@keyframes las{from{top:20%}to{top:80%}}
+.cam .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.result{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;z-index:3}
+.result.on{display:flex;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.result.ok{background:#16a34a}.result.already{background:#d97706}.result.bad{background:#b91c1c}
+.result .big{font:700 38px var(--disp);letter-spacing:-.02em;line-height:1.05}
+.result .who{font:800 22px var(--sans);margin-top:8px}.result .sub{opacity:.9;margin-top:4px}
+.counter b{font:800 40px var(--sans)}
+.log{max-height:360px;overflow:auto}
+.log div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.full{grid-column:1/-1}.half{grid-column:span 2}
+.editrow{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--panel2)}
+.sample{font:800 10px var(--mono);letter-spacing:.12em;color:var(--gold);border:1px solid rgba(245,199,107,.4);border-radius:6px;padding:2px 6px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.ph .p{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}.ph .p img{width:100%;height:100%;object-fit:cover}.ph .p .c{position:absolute;left:6px;top:6px}.ph .p .a{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}.ph .p .a button{border:0;border-radius:7px;background:rgba(0,0,0,.7);color:#fff;font:800 11px var(--sans);padding:5px 7px}.ph label.up{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed var(--line2);border-radius:12px;color:var(--dim);font-weight:800;cursor:pointer;text-align:center;padding:8px}.ph label.up:hover{border-color:var(--red);color:var(--text)}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal .card{width:min(460px,100%)}
+@media(max-width:900px){.g5{grid-template-columns:1fr 1fr}.g2,.g2e,.scan{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.hide-m{display:none}}
+@media(max-width:420px){.card{overflow-x:auto}.card ol b{overflow-wrap:anywhere}th,td{padding:8px 6px}.g5{grid-template-columns:1fr}.wrap{padding:20px 14px 80px}.card{padding:14px}.kpi b{font-size:24px}.banner{flex-direction:column;align-items:flex-start}}
+@media(max-width:560px){h1{font-size:28px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
+</style>
+</head>
+<body>
+<div class="top"><a href="/"><img src="/email/logo.png" alt="TORQ"></a><span class="tag">TICKETS</span><span class="sp"></span>
+  <div class="tabs" id="tabs"></div></div>
+<div class="wrap" id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script>
+const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = c => '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = n => (n || 0).toLocaleString('en-US');
+const ET = 'America/New_York';
+const fdt = d => d ? new Date(d).toLocaleString('en-US', { timeZone: ET, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const app = $('#app');
+const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+function token() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v && v.access_token) return v.access_token; } } } catch (e) {} return null; }
+async function api(path, body) {
+  const r = await fetch('/api/tix/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j;
+}
+const TABS = [['overview', 'Sales'], ['orders', 'Orders'], ['scan', 'Scan'], ['setup', 'Setup']];
+let EVENT = '', DEMO = false, S = null;
+try { DEMO = localStorage.getItem('tix_demo') === '1'; EVENT = localStorage.getItem('tix_event') || ''; } catch (e) {}
+const tab = () => (location.hash.replace('#', '') || 'overview').split('/')[0];
+
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="${tab() === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.t; });
+}
+async function route() {
+  renderTabs(); stopCam();
+  const t = tab();
+  try {
+    if (!S || t === 'overview') S = await api(`stats?e=${encodeURIComponent(EVENT)}&demo=${DEMO ? 1 : 0}`);
+    if (!S.event) { app.innerHTML = `<div class="card empty">No ticketed show yet. Add one under Setup.</div>`; if (t !== 'setup') return; }
+    EVENT = S.event ? S.event.id : '';
+    ({ overview, orders: viewOrders, scan: viewScan, setup: viewSetup }[t] || overview)();
+  } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)} <a href="/">Open the Team Portal</a></div>`; }
+}
+addEventListener('hashchange', route);
+
+function head(title, sub) {
+  return `<div class="row" style="margin-bottom:6px"><div><div class="eyebrow">Team · Tickets</div><h1 class="disp">${title}</h1></div><span class="sp"></span>
+    <select class="in" id="evSel">${S.events.map(e => `<option value="${e.id}" ${e.id === EVENT ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+    <label class="row" style="gap:6px;color:var(--dim);font-size:13px;font-weight:700"><input type="checkbox" id="demoT" ${DEMO ? 'checked' : ''} style="accent-color:var(--red)"> Include test orders</label></div>
+    ${sub ? `<p class="lede">${sub}</p>` : ''}`;
+}
+function bindHead() {
+  const s = $('#evSel'); if (s) s.onchange = () => { EVENT = s.value; try { localStorage.setItem('tix_event', EVENT); } catch (e) {} S = null; route(); };
+  const d = $('#demoT'); if (d) d.onchange = () => { DEMO = d.checked; try { localStorage.setItem('tix_demo', DEMO ? '1' : '0'); } catch (e) {} S = null; route(); };
+}
+function payBanner() {
+  const p = S.pay;
+  if (p === 'live') return S.webhook ? `<div class="banner ok"><span class="pill live">Live</span><span>Stripe is connected. Payments are real and tickets are emailed automatically.</span></div>` : `<div class="banner bad"><span class="pill off">Action</span><span>Stripe is live but the webhook secret is missing. Add <b>STRIPE_WEBHOOK_SECRET</b> so paid orders always issue tickets.</span></div>`;
+  if (p === 'test') return `<div class="banner warn"><span class="pill test">Test mode</span><span>Stripe test keys are in. Use card 4242 4242 4242 4242 to try it. Swap in the live key to start selling.</span></div>`;
+  if (p === 'demo') return `<div class="banner warn"><span class="pill demo">Preview</span><span>Stripe isn’t connected, so this preview uses a test checkout. Test orders are hidden from sales unless “Include test orders” is on.</span></div>`;
+  return `<div class="banner bad"><span class="pill off">Off</span><span>Stripe isn’t connected, so checkout is closed. See Setup → Payments.</span></div>`;
+}
+
+/* ---------------- Sales ---------------- */
+function overview() {
+  const T = S.totals, cap = S.byType.reduce((a, x) => a + (x.capacity || 0), 0), sold = S.byType.reduce((a, x) => a + x.sold, 0), inn = S.byType.reduce((a, x) => a + x.checked_in, 0);
+  const days = Math.ceil((Date.parse(S.event.starts_at) - Date.now()) / 864e5);
+  app.innerHTML = head('Sales', `${esc(S.event.name)} · ${new Date(S.event.starts_at).toLocaleDateString('en-US', { timeZone: ET, weekday: 'long', month: 'long', day: 'numeric' })} · ${days > 0 ? `${days} days out` : days === 0 ? 'today' : 'past show'}`) + payBanner() + `
+    <div class="grid g5">
+      <div class="card kpi hero"><span>Revenue</span><b>${money(T.gross)}</b><small>${T.discounts ? `${money(T.discounts)} in promo codes` : 'after promo codes'}${S.refunds.n ? ` · ${S.refunds.n} refunded` : ''}</small></div>
+      <div class="card kpi"><span>People coming</span><b>${num(sold)}</b><small>${cap ? `${Math.round(sold / cap * 100)}% of ${num(cap)} capacity` : ''} · team only</small></div>
+      <div class="card kpi"><span>Orders</span><b>${num(T.orders)}</b><small>${T.orders ? `${money(T.gross / T.orders)} avg order` : '—'}</small></div>
+      <div class="card kpi"><span>Checked in</span><b>${num(inn)}</b><small>${sold ? `${Math.round(inn / sold * 100)}% of tickets` : '—'}</small></div>
+      <div class="card kpi"><span>Unfinished checkouts</span><b>${num(S.pending)}</b><small>last 7 days · auto-reminded</small></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><div class="row"><h2>Tickets sold per day</h2><span class="sp"></span><span style="color:var(--dim);font-size:12px">Atlanta time</span></div><div class="chart" id="daily"></div></div>
+      <div class="card"><h2>By ticket type</h2><table><tr><th>Type</th><th class="n">Sold</th><th class="hide-m"></th><th class="n">In</th></tr>
+        ${S.byType.map(x => `<tr><td><b>${esc(x.name)}</b><div style="color:var(--dim);font-size:12px">${x.price_cents ? money(x.price_cents) : "Free"}${x.active ? '' : ' · off'}</div></td><td class="n">${num(x.sold)}${x.capacity ? `<span style="color:var(--dim2)"> / ${num(x.capacity)}</span>` : ''}</td><td class="hide-m"><div class="meter"><i style="width:${x.capacity ? Math.min(100, x.sold / x.capacity * 100) : 0}%"></i></div></td><td class="n">${num(x.checked_in)}</td></tr>`).join('')}</table>
+        <h2 style="margin-top:18px">Where sales came from</h2>${S.sources.length ? S.sources.map(x => `<div class="row" style="justify-content:space-between;padding:4px 0"><span class="pill ${x.source === 'comp' ? 'comp' : ''}">${x.source === 'web' ? 'Online' : esc(x.source)}</span><span>${num(x.tickets)} ticket${x.tickets == 1 ? "" : "s"} · ${num(x.orders)} order${x.orders == 1 ? "" : "s"}</span></div>`).join('') : '<div style="color:var(--dim)">No sales yet</div>'}</div>
+    </div>
+    <div class="grid g2e" style="margin-top:12px">
+      <div class="card"><div class="row"><h2>Sponsor perks</h2><span class="sp"></span><a class="btn sm" href="#setup">Edit perks</a></div>
+        <table><tr><th>Offer</th><th class="n">Seen</th><th class="n">Clicks</th><th class="n">Codes copied</th></tr>
+        ${S.offers.map(o => `<tr><td><b>${esc(o.sponsor)}</b> ${o.sample ? '<span class="sample">SAMPLE</span>' : ''}${o.active ? '' : ' <span class="pill">off</span>'}<div style="color:var(--dim);font-size:12px">${esc(o.title)}</div></td><td class="n">${num(o.views)}</td><td class="n">${num(o.clicks)}</td><td class="n">${num(o.claims)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No perks yet</td></tr>'}</table>
+        <p style="color:var(--dim);font-size:12.5px;margin:10px 0 0">Share these numbers with sponsors: how many buyers saw their offer, clicked it and copied the code.</p></div>
+      <div class="card"><h2>Automatic emails</h2>
+        ${[['confirmation', 'Order confirmation + QR tickets', 'Right after payment'], ['week', 'One week out', '7 days before'], ['day', 'See you tomorrow + QR', 'Day before'], ['dayof', 'Show day', '~3 hours before doors'], ['thanks', 'Thank you + perks', 'Day after'], ['abandoned', 'Unfinished checkout', '45 min after (once)']].map(([k, n, w]) => { const c = (S.mail.find(m => m.kind === k) || {}).n || 0; return `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${n}</b><br><span style="color:var(--dim);font-size:12px">${w}</span></span><span class="pill ${c ? 'ok' : ''}">${num(c)} sent</span></div>`; }).join('')}
+        <p style="color:var(--dim);font-size:12.5px;margin:10px 0 0">Plus a daily 9 AM sales summary to support@torqevents.com. Every email is logged in the Email Center.</p></div>
+    </div>
+    <div class="card" style="margin-top:12px"><div class="row"><h2>Promo codes</h2><span class="sp"></span><button class="btn sm red" id="newPromo">+ Issue a code</button></div>
+      ${S.promos && S.promos.length ? `<table><tr><th>Code</th><th class="hide-m">Discount</th><th class="n">Orders</th><th class="n">Tickets</th><th class="n hide-m">Revenue</th><th class="n">Uses left</th></tr>${S.promos.map(p => `<tr><td><b class="code">${esc(p.code)}</b>${p.active ? '' : ' <span class="pill">off</span>'}<div style="color:var(--dim);font-size:12px">${esc(p.note || '')}</div></td><td class="hide-m">${p.pct_off ? p.pct_off + '% off' : money(p.amount_off_cents) + ' off'}</td><td class="n">${num(p.orders)}</td><td class="n">${num(p.tickets)}</td><td class="n hide-m">${money(p.gross)}</td><td class="n">${p.max_uses == null ? '∞' : num(Math.max(0, p.max_uses - p.orders))}</td></tr>`).join('')}</table>` : '<div class="empty">No codes yet. Issue one for an ambassador, sponsor or giveaway.</div>'}</div>
+    <div class="card" style="margin-top:12px"><div class="row"><h2>Latest orders</h2><span class="sp"></span><a class="btn sm" href="#orders">All orders</a></div>
+      ${S.recent.length ? `<table>${S.recent.map(o => `<tr><td><b>${esc(o.name)}</b><div style="color:var(--dim);font-size:12px">${esc(JSON.parse(o.items || '[]').map(i => i.qty + ' × ' + i.name).join(', '))}</div></td><td class="hide-m" style="color:var(--dim)">${fdt(o.paid_at || o.created_at)}</td><td><span class="pill ${o.status}">${o.status}</span>${o.demo ? ' <span class="pill demo">test</span>' : ''}${o.source === 'comp' ? ' <span class="pill comp">comp</span>' : ''}</td><td class="n"><b>${money(o.total_cents)}</b></td></tr>`).join('')}</table>` : `<div class="empty">No orders yet. Share <b>tickets.torqevents.com</b> to start selling.</div>`}</div>`;
+  bindHead(); dailyChart();
+  $('#newPromo').onclick = promoModal;
+}
+function promoModal() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<form class="card"><h2>Issue a promo code</h2><p style="color:var(--dim);margin:0 0 14px">Works on paid tickets (VIP). Share it with an ambassador, sponsor or a giveaway winner.</p>
+    <div class="fgrid"><div class="half"><label class="l">Code</label><input class="in" name="code" required placeholder="WALI10" style="text-transform:uppercase"></div><div><label class="l">% off</label><input class="in" name="pct" type="number" min="1" max="100" value="10"></div><div><label class="l">or $ off</label><input class="in" name="amt" type="number" step="0.01" min="0"></div>
+    <div class="half"><label class="l">Max uses (blank = unlimited)</label><input class="in" name="max" type="number" min="1"></div><div class="half"><label class="l">Who it's for</label><input class="in" name="note" placeholder="e.g. Ambassador @name"></div></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" type="button" data-x>Cancel</button><button class="btn red">Create code</button></div></form>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m || e.target.dataset.x !== undefined) m.remove(); };
+  $('form', m).onsubmit = async e => { e.preventDefault(); const f = e.target, amt = Math.round(parseFloat(f.amt.value || 0) * 100); try { await api('setup', { kind: 'promo', row: { code: f.code.value, pct_off: amt ? 0 : f.pct.value, amount_off_cents: amt, max_uses: f.max.value, note: f.note.value, active: true } }); m.remove(); toast('Code created'); S = null; route(); } catch (x) { toast(x.message); } };
+}
+function dailyChart() {
+  const el = $('#daily'); if (!el) return;
+  const rows = S.daily; if (!rows.length) { el.innerHTML = `<div class="empty" style="padding-top:80px">Sales show up here day by day.</div>`; return; }
+  // Fill gaps so quiet days show as zero.
+  const all = [], start = new Date(rows[0].d + 'T12:00:00Z'), end = new Date(rows[rows.length - 1].d + 'T12:00:00Z');
+  for (let d = start; d <= end && all.length < 120; d = new Date(d.getTime() + 864e5)) { const k = d.toISOString().slice(0, 10); all.push(rows.find(r => r.d === k) || { d: k, tickets: 0, gross: 0, orders: 0 }); }
+  const W = el.clientWidth || 600, H = 210, pl = 34, pb = 24, pt = 8, max = Math.max(4, ...all.map(r => r.tickets)), step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+  const bw = (W - pl) / all.length, bar = Math.max(2, Math.min(28, bw - 2)), y = v => pt + (H - pt - pb) * (1 - v / top);
+  const ticks = [0, top / 2, top];
+  const lbl = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const every = Math.ceil(all.length / 7);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tickets sold per day">
+    ${ticks.map(t => `<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 6}" y="${y(t) + 4}" text-anchor="end" fill="var(--dim2)" font-size="10.5" font-family="var(--mono)">${Math.round(t)}</text>`).join('')}
+    ${all.map((r, i) => { const x = pl + i * bw + (bw - bar) / 2, h = Math.max(r.tickets ? 2 : 0, H - pb - y(r.tickets)); return `<path d="M${x},${H - pb} v${-Math.max(0, h - 4)} q0,-4 4,-4 h${bar - 8} q4,0 4,4 v${Math.max(0, h - 4)} z" fill="var(--red)" opacity="${r.tickets ? 1 : 0}"/><rect x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent" data-i="${i}"/>${i % every === 0 ? `<text x="${x + bar / 2}" y="${H - 6}" text-anchor="middle" fill="var(--dim2)" font-size="10.5">${lbl(r.d)}</text>` : ''}`; }).join('')}
+  </svg><div class="tip" id="tip"></div>`;
+  const tip = $('#tip');
+  $$('rect[data-i]', el).forEach(r => { r.onmouseenter = r.ontouchstart = () => { const d = all[+r.dataset.i], bb = r.getBoundingClientRect(), eb = el.getBoundingClientRect(); tip.style.display = 'block'; tip.style.left = (bb.left - eb.left + bb.width / 2) + 'px'; tip.style.top = (y(d.tickets) / H * eb.height) + 'px'; tip.innerHTML = `${lbl(d.d)} · ${d.tickets} ticket${d.tickets === 1 ? '' : 's'} · ${money(d.gross)}`; }; r.onmouseleave = () => tip.style.display = 'none'; });
+}
+
+/* ---------------- Orders ---------------- */
+let ORD = [], Q = '', OPEN = null;
+async function viewOrders() {
+  app.innerHTML = head('Orders') + `<div class="row" style="margin-bottom:12px"><input class="in" id="q" placeholder="Search name, email, phone or order #" value="${esc(Q)}" style="max-width:380px"><span class="sp"></span><button class="btn" id="csv">Export CSV</button><button class="btn red" id="comp">+ Comp tickets</button></div><div class="card" id="olist" style="padding:6px 8px"><div class="empty">Loading…</div></div>`;
+  bindHead();
+  let tm; $('#q').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { Q = e.target.value; loadOrders(); }, 250); };
+  $('#csv').onclick = csv; $('#comp').onclick = compModal;
+  loadOrders();
+}
+async function loadOrders() {
+  try { ORD = (await api(`orders?e=${encodeURIComponent(EVENT)}&q=${encodeURIComponent(Q)}`)).rows.filter(o => DEMO || !o.demo); } catch (e) { $('#olist').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  $('#olist').innerHTML = ORD.length ? `<table><tr><th>Buyer</th><th class="hide-m">Tickets</th><th class="hide-m">When</th><th>Status</th><th class="n">Total</th></tr>${ORD.map(o => `<tr class="ord" data-id="${o.id}"><td><b>${esc(o.name)}</b><div style="color:var(--dim);font-size:12px">${esc(o.email)}</div></td><td class="hide-m">${esc(JSON.parse(o.items || '[]').map(i => i.qty + ' × ' + i.name).join(', '))}${o.status === 'paid' ? `<div style="color:var(--dim);font-size:12px">${o.checked_in}/${o.qty} checked in</div>` : ''}</td><td class="hide-m" style="color:var(--dim)">${fdt(o.paid_at || o.created_at)}</td><td><span class="pill ${o.status}">${o.status === 'expired' || o.status === 'pending' ? 'unfinished' : o.status}</span>${o.demo ? ' <span class="pill demo">test</span>' : ''}${o.source === 'comp' ? ' <span class="pill comp">comp</span>' : ''}</td><td class="n"><b>${money(o.total_cents)}</b></td></tr>${OPEN === o.id ? `<tr class="det"><td colspan="5" id="det"></td></tr>` : ''}`).join('')}</table>` : `<div class="empty">No orders${Q ? ' match that search' : ' yet'}.</div>`;
+  $$('.ord').forEach(r => r.onclick = () => { OPEN = OPEN === r.dataset.id ? null : r.dataset.id; loadOrders(); });
+  if (OPEN) detail(ORD.find(o => o.id === OPEN));
+}
+async function detail(o) {
+  const el = $('#det'); if (!el || !o) return; el.innerHTML = 'Loading…';
+  const d = await api('order-tickets?id=' + o.id);
+  const items = JSON.parse(o.items || '[]');
+  el.innerHTML = `<div class="grid g2e"><div>
+      ${d.tickets.map(t => `<div class="tk"><div><span class="code">${t.code}</span> · ${esc(t.type_name)}<div style="color:var(--dim);font-size:12px">${t.checked_in_at ? `In ${fdt(t.checked_in_at)} by ${esc(t.checked_in_by)}` : t.status === 'void' ? 'Void' : 'Not checked in'}</div></div>${t.status === 'valid' && o.status === 'paid' ? `<button class="btn sm" data-ck="${t.token}" data-undo="${t.checked_in_at ? 1 : ''}">${t.checked_in_at ? 'Undo' : 'Check in'}</button>` : ''}</div>`).join('') || '<div style="color:var(--dim)">No tickets issued (checkout not finished).</div>'}
+    </div><div>
+      <div style="font-size:13px;color:var(--dim);line-height:1.8">Order <b style="color:var(--text)">${o.id}</b><br>${items.map(i => `${i.qty} × ${esc(i.name)} @ ${money(i.price_cents)}`).join('<br>')}${o.discount_cents ? `<br>Code ${esc(o.promo)}: −${money(o.discount_cents)}` : ''}${o.fee_cents ? `<br>Fees: ${money(o.fee_cents)}` : ''}<br>Phone: ${esc(o.phone || '—')}<br>Emails sent: ${d.mail.map(m => m.kind).join(', ') || 'none'}${o.note ? `<br>${esc(o.note)}` : ''}</div>
+      <div class="row" style="margin-top:10px">${o.status === 'paid' ? `<button class="btn sm" id="rs">Resend tickets</button><button class="btn sm" id="cp">Copy ticket link</button>${o.total_cents || o.source === 'comp' ? `<button class="btn sm warn" id="rf">${o.source === 'comp' ? 'Void' : 'Refund'}</button>` : ''}` : ''}</div>
+    </div></div>`;
+  $$('[data-ck]', el).forEach(b => b.onclick = async e => { e.stopPropagation(); try { const r = await api('scan', { code: b.dataset.ck, undo: !!b.dataset.undo }); toast(r.result === 'ok' ? 'Checked in' : r.result === 'undone' ? 'Check-in undone' : r.message); loadOrders(); } catch (x) { toast(x.message); } });
+  const rs = $('#rs'); if (rs) rs.onclick = async () => { const em = prompt('Send tickets to:', o.email); if (!em) return; try { await api('action', { do: 'resend', order_id: o.id, email: em }); toast('Tickets sent to ' + em); } catch (x) { toast(x.message); } };
+  const cp = $('#cp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(d.link); toast('Link copied'); } catch (x) { prompt('Copy this link:', d.link); } };
+  const rf = $('#rf'); if (rf) rf.onclick = async () => { if (!confirm(`${o.source === 'comp' ? 'Void' : 'Refund ' + money(o.total_cents) + ' to'} ${o.name}? Their tickets stop working. This can’t be undone.`)) return; try { await api('action', { do: 'refund', order_id: o.id }); toast('Done'); S = null; loadOrders(); } catch (x) { toast(x.message); } };
+}
+function csv() {
+  const rows = [['Order', 'Name', 'Email', 'Phone', 'Tickets', 'Qty', 'Total', 'Status', 'Source', 'Paid at', 'Checked in', 'Promo', 'Marketing opt-in', 'Test']].concat(ORD.map(o => [o.id, o.name, o.email, o.phone, JSON.parse(o.items || '[]').map(i => i.qty + ' x ' + i.name).join('; '), o.qty, (o.total_cents / 100).toFixed(2), o.status, o.source, o.paid_at || '', o.checked_in, o.promo || '', o.marketing ? 'yes' : 'no', o.demo ? 'yes' : '']));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = `torq-orders-${EVENT}.csv`; a.click();
+}
+function compModal() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<form class="card"><h2>Comp tickets</h2><p style="color:var(--dim);margin:0 0 14px">Free tickets for sponsors, VIP guests or giveaways. They get the same QR email as buyers.</p>
+    <div class="fgrid"><div class="half"><label class="l">Name</label><input class="in" name="name" required></div><div class="half"><label class="l">Email</label><input class="in" name="email" type="email" required></div>
+    <div class="half"><label class="l">Ticket</label><select class="in" name="type_id" style="width:100%">${S.byType.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="half"><label class="l">How many</label><input class="in" name="qty" type="number" min="1" max="20" value="2"></div>
+    <div class="full"><label class="l">Note (team only)</label><input class="in" name="note" placeholder="e.g. CMD Detailing sponsor package"></div></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" type="button" data-x>Cancel</button><button class="btn red">Send tickets</button></div></form>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m || e.target.dataset.x !== undefined) m.remove(); };
+  $('form', m).onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('action', { do: 'comp', event_id: EVENT, name: f.name.value, email: f.email.value, type_id: f.type_id.value, qty: f.qty.value, note: f.note.value }); m.remove(); toast('Comp tickets sent'); S = null; loadOrders(); } catch (x) { toast(x.message); } };
+}
+
+/* ---------------- Scan ---------------- */
+let stream = null, scanning = false, lastCode = '', lastAt = 0, LOG = [];
+function viewScan() {
+  const sold = S.byType.reduce((a, x) => a + x.sold, 0), inn = S.byType.reduce((a, x) => a + x.checked_in, 0);
+  app.innerHTML = head('Scan', 'Point the camera at a ticket QR. Green = let them in. Orange = already used. Red = stop.') + `
+    <div class="scan">
+      <div><div class="cam" id="cam"><video id="vid" playsinline muted></video><div class="frame"></div><div class="laser" id="laser" hidden></div>
+        <div class="start" id="start"><div><button class="btn red" id="go" style="padding:14px 22px;font-size:15px">Start camera</button><p style="color:var(--dim);margin:12px 0 0">Works on any phone. Allow camera access when asked.</p></div></div>
+        <div class="result" id="res"></div></div>
+        <form class="row" id="man" style="margin-top:10px"><input class="in" id="mc" placeholder="6-letter code" maxlength="40" autocapitalize="characters" style="flex:1;text-transform:uppercase;font-family:var(--mono);letter-spacing:.14em"><button class="btn red">Check</button></form></div>
+      <div class="grid" style="align-content:start">
+        <div class="card counter"><div class="row"><div><span style="color:var(--dim);font-weight:700;font-size:12.5px">Checked in</span><br><b id="cin">${num(inn)}</b><span style="color:var(--dim)"> / ${num(sold)}</span></div><span class="sp"></span><label class="row" style="gap:6px;font-size:13px;color:var(--dim);font-weight:700"><input type="checkbox" id="snd" checked style="accent-color:var(--red)"> Sound</label></div><div class="meter g" style="margin-top:10px"><i id="cbar" style="width:${sold ? inn / sold * 100 : 0}%"></i></div></div>
+        <div class="card"><h2>This device</h2><div class="log" id="log">${LOG.length ? '' : '<div style="color:var(--dim)">Scans show up here.</div>'}</div></div>
+      </div>
+    </div>`;
+  bindHead(); drawLog();
+  $('#go').onclick = startCam;
+  $('#man').onsubmit = e => { e.preventDefault(); const v = $('#mc').value.trim(); if (v) { check(v); $('#mc').value = ''; } };
+}
+async function startCam() {
+  try {
+    if (!window.jsQR) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+  } catch (e) { toast('Camera blocked. Allow camera access in your browser settings, or type the code.'); return; }
+  const v = $('#vid'); v.srcObject = stream; await v.play(); $('#start').hidden = true; $('#laser').hidden = false; scanning = true;
+  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+  const det = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+  const loop = async () => {
+    if (!scanning || !v.videoWidth) { if (scanning) requestAnimationFrame(loop); return; }
+    let val = null;
+    try {
+      if (det) { const r = await det.detect(v); val = r[0] && r[0].rawValue; }
+      else { const s = Math.min(v.videoWidth, v.videoHeight, 720); c.width = c.height = s; x.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, s, s); const r = window.jsQR(x.getImageData(0, 0, s, s).data, s, s, { inversionAttempts: 'dontInvert' }); val = r && r.data; }
+    } catch (e) {}
+    if (val && !(val === lastCode && Date.now() - lastAt < 3500) && !$('#res').classList.contains('on')) { lastCode = val; lastAt = Date.now(); await check(val); }
+    setTimeout(() => requestAnimationFrame(loop), 120);
+  };
+  loop();
+}
+function stopCam() { scanning = false; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+let AC = null;
+function beep(ok) {
+  if (!$('#snd') || !$('#snd').checked) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.connect(g); g.connect(AC.destination); o.frequency.value = ok ? 1046 : 220; o.type = ok ? 'sine' : 'square'; g.gain.setValueAtTime(.18, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + (ok ? .18 : .45)); o.start(); o.stop(AC.currentTime + (ok ? .18 : .45)); } catch (e) {}
+}
+async function check(code) {
+  const res = $('#res');
+  let r; try { r = await api('scan', { code, event_id: EVENT }); } catch (e) { toast(e.message); return; }
+  const cls = r.result === 'ok' ? 'ok' : r.result === 'already' ? 'already' : 'bad';
+  const big = { ok: 'Let in', already: 'Already used', invalid: 'Not valid', void: 'Void ticket', wrong_event: 'Wrong show', undone: 'Undone' }[r.result] || r.result;
+  res.className = 'result on ' + cls;
+  res.innerHTML = `<div class="big">${big}</div>${r.holder ? `<div class="who">${esc(r.holder)}</div><div class="sub">${esc(r.type || '')} · ${esc(r.code || '')}${r.demo ? ' · TEST' : ''}</div>` : `<div class="sub">${esc(r.message || '')}</div>`}
+    ${r.result === 'already' ? `<div class="sub">Scanned ${fdt(r.checked_in_at)} by ${esc(r.checked_in_by || '')}</div>` : ''}${r.result === 'ok' && r.group_left ? `<div class="sub">${r.group_left} more ticket${r.group_left === 1 ? '' : 's'} on this order</div>` : ''}
+    <button class="btn" style="margin-top:16px;background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.4);color:#fff">Next scan</button>`;
+  try { navigator.vibrate && navigator.vibrate(cls === 'ok' ? 60 : [80, 60, 80, 60, 200]); } catch (e) {}
+  beep(cls === 'ok');
+  LOG.unshift({ at: new Date().toISOString(), r }); LOG = LOG.slice(0, 50); drawLog();
+  if (r.result === 'ok') { const ci = $('#cin'); ci.textContent = num(parseInt(ci.textContent.replace(/,/g, '')) + 1); }
+  const close = () => res.className = 'result';
+  $('button', res).onclick = close; setTimeout(close, cls === 'ok' ? 1600 : 3200);
+}
+function drawLog() {
+  const el = $('#log'); if (!el || !LOG.length) return;
+  el.innerHTML = LOG.map(({ at, r }) => `<div><span><i class="dot" style="background:${r.result === 'ok' ? 'var(--ok)' : r.result === 'already' ? 'var(--warn)' : 'var(--red2)'}"></i>${esc(r.holder || r.message || r.result)}${r.type ? ` · <span style="color:var(--dim)">${esc(r.type)}</span>` : ''}</span><span style="color:var(--dim2)">${new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span></div>`).join('');
+}
+
+/* ---------------- Setup ---------------- */
+let SET = null;
+const toLocal = iso => { if (!iso) return ''; const d = new Date(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
+// Shrinks a photo in the browser (max 1800px JPEG) before upload, so big phone photos still fit.
+async function uploadPhoto(file) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) throw new Error('Couldn’t read ' + file.name);
+  const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .84, blob; do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 1700000 && q > .4);
+  const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-file-name': file.name, authorization: 'Bearer ' + (token() || '') }, body: blob });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+  return new URL(j.url).pathname;
+}
+const fromLocal = v => { if (!v) return ''; const guess = new Date(v + ':00Z'); const off = (new Date(guess.toLocaleString('en-US', { timeZone: ET })) - new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))); return new Date(guess.getTime() - off).toISOString(); };
+async function viewSetup() {
+  app.innerHTML = (S.event ? head('Setup', 'Times are Atlanta time. Changes go live on the ticket site right away.') : '<h1 class="disp">Setup</h1>') + '<div class="empty">Loading…</div>';
+  bindHead();
+  try { SET = await api('setup?e=' + encodeURIComponent(EVENT)); } catch (e) { app.innerHTML += `<div class="card">${esc(e.message)}</div>`; return; }
+  const ev = SET.events.find(x => x.id === EVENT) || {}, ro = SET.admin ? '' : 'disabled';
+  const field = (k, l, v, t = 'text', cls = 'half', extra = '') => `<div class="${cls}"><label class="l">${l}</label><input class="in" name="${k}" type="${t}" value="${esc(v ?? '')}" ${ro} ${extra}></div>`;
+  app.querySelector('.empty').outerHTML = `
+    ${SET.admin ? '' : '<div class="banner warn">Only admins can change ticket setup. You can view it.</div>'}
+    <div class="card" style="margin-bottom:12px"><div class="row"><h2>Show</h2><span class="sp"></span><button class="btn sm" id="newEv" ${ro}>+ New show</button></div>
+      <form id="evf" class="fgrid">${field('name', 'Show name', ev.name)}${field('slug', 'Short name (link)', ev.slug, 'text', '')}
+        <div><label class="l">Status</label><select class="in" name="status" style="width:100%" ${ro}>${[['draft', 'Draft (hidden)'], ['on_sale', 'On sale'], ['paused', 'Paused'], ['sold_out', 'Sold out'], ['ended', 'Ended']].map(([v, n]) => `<option value="${v}" ${ev.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        ${field('starts_at', 'Starts', toLocal(ev.starts_at), 'datetime-local')}${field('ends_at', 'Ends', toLocal(ev.ends_at), 'datetime-local')}
+        ${field('venue', 'Venue', ev.venue)}${field('address', 'Street address', ev.address, 'text', '')}${field('city', 'City, state, ZIP', ev.city, 'text', '')}
+        ${field('tagline', 'Headline', ev.tagline, 'text', 'full')}
+        <div class="full"><label class="l">About the show</label><textarea class="in" name="about" rows="2" ${ro}>${esc(ev.about || '')}</textarea></div>
+        <div class="full"><label class="l">Show photos · first one is the big cover photo</label><div class="ph" id="photos"></div><p style="color:var(--dim);font-size:12.5px;margin:8px 0 0">They slide across the top of the ticket page and fill the “See it live” strip. Wide shots of cars and crowds look best. Click Save show after changing photos.</p></div>
+        ${field('fee', 'Service fee per ticket ($)', ((ev.fee_cents || 0) / 100).toFixed(2), 'number', '', 'step="0.01" min="0"')}
+        <div class="full row" style="justify-content:flex-end"><button class="btn red" ${ro}>Save show</button></div></form></div>
+
+    <div class="card" style="margin-bottom:12px"><div class="row"><h2>Ticket types</h2><span class="sp"></span><button class="btn sm" id="addT" ${ro}>+ Ticket type</button></div><div id="types"></div></div>
+
+    <div class="card" style="margin-bottom:12px"><div class="row"><h2>Sponsor perks</h2><span class="sp"></span><button class="btn sm" id="addO" ${ro}>+ Perk</button></div>
+      <p style="color:var(--dim);margin:0 0 12px">Shown in a pop-up right after someone buys, on their tickets, and in their emails. ${SET.offers.some(o => o.sample) ? '<b style="color:var(--gold)">The ones marked SAMPLE are placeholders. Replace them with real sponsor offers before launch.</b>' : ''}</p><div id="offers"></div></div>
+
+    <div class="card" style="margin-bottom:12px"><div class="row"><h2>Promo codes</h2><span class="sp"></span><button class="btn sm" id="addP" ${ro}>+ Code</button></div><div id="promos"></div></div>
+
+    <div class="card"><h2>Payments (Stripe)</h2><p style="color:var(--dim);margin:0">Status: <span class="pill ${S.pay}">${{ live: 'Live', test: 'Test mode', demo: 'Preview (not connected)', off: 'Not connected' }[S.pay]}</span> ${S.webhook ? '<span class="pill ok">Webhook set</span>' : '<span class="pill off">No webhook</span>'}</p>
+      <ol style="color:var(--dim);line-height:1.9;margin:12px 0 0;padding-left:20px;overflow-wrap:anywhere"><li>Stripe Dashboard → Developers → API keys → copy the <b>Secret key</b>.</li><li>Cloudflare → torq-portal → Settings → Variables and Secrets → add secret <b>STRIPE_SECRET_KEY</b>.</li><li>Stripe → Developers → Webhooks → Add endpoint <b>https://tickets.torqevents.com/api/tix/stripe</b> with events <b>checkout.session.completed</b>, <b>checkout.session.expired</b>, <b>charge.refunded</b>.</li><li>Copy its signing secret into secret <b>STRIPE_WEBHOOK_SECRET</b>.</li></ol></div>`;
+  let PH = [ev.image, ...(() => { try { return JSON.parse(ev.gallery || '[]'); } catch (e) { return []; } })()].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i);
+  const drawPh = () => {
+    $('#photos').innerHTML = PH.map((u, i) => `<div class="p"><img src="${esc(u)}" alt="">${i ? '' : '<span class="pill ok c">Cover</span>'}${SET.admin ? `<div class="a">${i ? `<button type="button" data-cov="${i}">Make cover</button>` : ''}<button type="button" data-rm="${i}">Remove</button></div>` : ''}</div>`).join('') + (SET.admin ? `<label class="up"><input type="file" accept="image/*" multiple hidden id="phIn"><span>+ Add photos</span></label>` : '');
+    $$('[data-rm]').forEach(b => b.onclick = () => { PH.splice(+b.dataset.rm, 1); drawPh(); });
+    $$('[data-cov]').forEach(b => b.onclick = () => { const [x] = PH.splice(+b.dataset.cov, 1); PH.unshift(x); drawPh(); });
+    const inp = $('#phIn'); if (inp) inp.onchange = async () => {
+      const files = [...inp.files]; const lab = inp.parentElement.querySelector('span');
+      for (const [k, f] of files.entries()) {
+        lab.textContent = `Uploading ${k + 1} of ${files.length}…`;
+        try { PH.push(await uploadPhoto(f)); } catch (x) { toast(x.message); }
+      }
+      drawPh(); toast('Photos added. Click Save show.');
+    };
+  };
+  drawPh();
+  drawTypes(); drawOffers(); drawPromos();
+  $('#evf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), row = Object.fromEntries(f); row.id = ev.id; row.starts_at = fromLocal(row.starts_at); row.ends_at = fromLocal(row.ends_at); row.fee_cents = Math.round(parseFloat(row.fee || 0) * 100); row.image = PH[0] || ''; row.gallery = PH; await save('event', row); S = null; };
+  $('#newEv').onclick = async () => { const name = prompt('Name of the new show (e.g. TORQ: Spring 2027)'); if (!name) return; const r = await save('event', { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), status: 'draft', starts_at: ev.starts_at, ends_at: ev.ends_at, venue: ev.venue, address: ev.address, city: ev.city }); if (r) { EVENT = r.id; S = null; route(); } };
+  $('#addT').onclick = () => { SET.types.push({ event_id: EVENT, name: '', price_cents: 0, active: 1, max_per_order: 10, sort: SET.types.length + 1, _new: 1 }); drawTypes(); };
+  $('#addO').onclick = () => { SET.offers.push({ event_id: EVENT, sponsor: '', title: '', active: 1, sort: SET.offers.length + 1, _new: 1 }); drawOffers(); };
+  $('#addP').onclick = () => { SET.promos.push({ code: '', pct_off: 10, active: 1, _new: 1 }); drawPromos(); };
+}
+async function save(kind, row) { try { const r = await api('setup', { kind, row }); toast('Saved'); return r; } catch (e) { toast(e.message); } }
+async function del(table, id, after) { if (!confirm('Delete this?')) return; try { await api('setup', { kind: 'delete', table, id }); toast('Deleted'); after(); } catch (e) { toast(e.message); } }
+function drawTypes() {
+  const ro = SET.admin ? '' : 'disabled';
+  $('#types').innerHTML = SET.types.map((t, i) => `<form class="editrow fgrid" data-i="${i}">
+    <div class="half"><label class="l">Name</label><input class="in" name="name" value="${esc(t.name)}" ${ro} required></div>
+    <div><label class="l">Price ($)</label><input class="in" name="price" type="number" step="0.01" min="0" value="${(t.price_cents / 100).toFixed(2)}" ${ro}></div>
+    <div><label class="l">How many (blank = no limit)</label><input class="in" name="capacity" type="number" min="0" value="${t.capacity ?? ''}" ${ro}></div>
+    <div class="half"><label class="l">Short description</label><input class="in" name="description" value="${esc(t.description || '')}" ${ro}></div>
+    <div><label class="l">Max per order</label><input class="in" name="max_per_order" type="number" min="1" value="${t.max_per_order || 10}" ${ro}></div>
+    <div><label class="l">Sales end</label><input class="in" name="sales_end" type="datetime-local" value="${toLocal(t.sales_end)}" ${ro}></div>
+    <div class="full"><label class="l">Perks (one per line)</label><textarea class="in" name="perks" rows="3" ${ro}>${esc(String(t.perks || '').split('|').join('\n'))}</textarea></div>
+    <div><label class="l">Badge</label><input class="in" name="badge" value="${esc(t.badge || '')}" placeholder="Limited" ${ro}></div><div><label class="l">Order</label><input class="in" name="sort" type="number" value="${t.sort || 0}" ${ro}></div>
+    <div class="half row" style="justify-content:flex-end;align-self:end"><label class="row" style="gap:6px;color:var(--dim);font-weight:700"><input type="checkbox" name="active" ${t.active ? 'checked' : ''} ${ro} style="accent-color:var(--red)"> On sale</label>${t.sold ? `<span style="color:var(--dim)">${t.sold} sold</span>` : t.id ? `<button type="button" class="btn sm warn" data-del ${ro}>Delete</button>` : ''}<button class="btn sm red" ${ro}>Save</button></div></form>`).join('') || '<div class="empty">No ticket types yet.</div>';
+  $$('#types form').forEach(f => {
+    const t = SET.types[f.dataset.i];
+    f.onsubmit = async e => { e.preventDefault(); const r = await save('type', { id: t.id, event_id: EVENT, name: f.name.value, price_cents: Math.round(parseFloat(f.price.value || 0) * 100), capacity: f.capacity.value, description: f.description.value, max_per_order: f.max_per_order.value, sales_end: fromLocal(f.sales_end.value), perks: f.perks.value.split('\n').map(x => x.trim()).filter(Boolean).join('|'), badge: f.badge.value, sort: f.sort.value, active: f.active.checked }); if (r) { t.id = r.id; S = null; } };
+    const d = $('[data-del]', f); if (d) d.onclick = () => del('type', t.id, () => { SET.types.splice(f.dataset.i, 1); drawTypes(); });
+  });
+}
+function drawOffers() {
+  const ro = SET.admin ? '' : 'disabled';
+  $('#offers').innerHTML = SET.offers.map((o, i) => `<form class="editrow fgrid" data-i="${i}">
+    <div class="half"><label class="l">Sponsor ${o.sample ? '<span class="sample">SAMPLE</span>' : ''}</label><input class="in" name="sponsor" value="${esc(o.sponsor)}" ${ro} required></div>
+    <div class="half"><label class="l">Offer</label><input class="in" name="title" value="${esc(o.title)}" placeholder="15% off any detail package" ${ro} required></div>
+    <div class="full"><label class="l">Details / fine print</label><input class="in" name="details" value="${esc(o.details || '')}" ${ro}></div>
+    <div><label class="l">Code</label><input class="in" name="code" value="${esc(o.code || '')}" ${ro}></div>
+    <div><label class="l">Button text</label><input class="in" name="cta" value="${esc(o.cta || '')}" placeholder="Redeem" ${ro}></div>
+    <div class="half"><label class="l">Link</label><input class="in" name="url" value="${esc(o.url || '')}" placeholder="https://" ${ro}></div>
+    <div class="half"><label class="l">Logo image link (optional)</label><input class="in" name="logo" value="${esc(o.logo || '')}" placeholder="https://…/logo.png" ${ro}></div>
+    <div class="half row" style="justify-content:flex-end;align-self:end"><label class="row" style="gap:6px;color:var(--dim);font-weight:700"><input type="checkbox" name="all" ${o.event_id ? '' : 'checked'} ${ro} style="accent-color:var(--red)"> Every show</label><label class="row" style="gap:6px;color:var(--dim);font-weight:700"><input type="checkbox" name="active" ${o.active ? 'checked' : ''} ${ro} style="accent-color:var(--red)"> Live</label>${o.id ? `<button type="button" class="btn sm warn" data-del ${ro}>Delete</button>` : ''}<button class="btn sm red" ${ro}>Save</button></div></form>`).join('') || '<div class="empty">No perks yet. Add one for each sponsor.</div>';
+  $$('#offers form').forEach(f => {
+    const o = SET.offers[f.dataset.i];
+    f.onsubmit = async e => { e.preventDefault(); const r = await save('offer', { id: o.id, event_id: f.all.checked ? '' : EVENT, sponsor: f.sponsor.value, title: f.title.value, details: f.details.value, code: f.code.value, cta: f.cta.value, url: f.url.value, logo: f.logo.value, active: f.active.checked, sort: o.sort || f.dataset.i }); if (r) { o.id = r.id; o.sample = 0; drawOffers(); S = null; } };
+    const d = $('[data-del]', f); if (d) d.onclick = () => del('offer', o.id, () => { SET.offers.splice(f.dataset.i, 1); drawOffers(); S = null; });
+  });
+}
+function drawPromos() {
+  const ro = SET.admin ? '' : 'disabled';
+  $('#promos').innerHTML = SET.promos.map((p, i) => `<form class="editrow fgrid" data-i="${i}">
+    <div><label class="l">Code</label><input class="in" name="code" value="${esc(p.code)}" ${p._new ? '' : 'readonly'} ${ro} style="text-transform:uppercase"></div>
+    <div><label class="l">% off</label><input class="in" name="pct_off" type="number" min="0" max="100" value="${p.pct_off || ''}" ${ro}></div>
+    <div><label class="l">or $ off</label><input class="in" name="amt" type="number" step="0.01" min="0" value="${p.amount_off_cents ? (p.amount_off_cents / 100).toFixed(2) : ''}" ${ro}></div>
+    <div><label class="l">Max uses · used ${p.used || 0}</label><input class="in" name="max_uses" type="number" min="1" value="${p.max_uses ?? ''}" ${ro}></div>
+    <div class="half"><label class="l">Note</label><input class="in" name="note" value="${esc(p.note || '')}" placeholder="e.g. Ambassador code for @name" ${ro}></div>
+    <div class="half row" style="justify-content:flex-end;align-self:end"><label class="row" style="gap:6px;color:var(--dim);font-weight:700"><input type="checkbox" name="active" ${p.active ? 'checked' : ''} ${ro} style="accent-color:var(--red)"> Active</label>${p._new ? '' : `<button type="button" class="btn sm warn" data-del ${ro}>Delete</button>`}<button class="btn sm red" ${ro}>Save</button></div></form>`).join('') || '<div class="empty">No promo codes. Great for ambassadors and sponsors to share.</div>';
+  $$('#promos form').forEach(f => {
+    const p = SET.promos[f.dataset.i];
+    f.onsubmit = async e => { e.preventDefault(); const amt = Math.round(parseFloat(f.amt.value || 0) * 100); const r = await save('promo', { code: f.code.value, pct_off: amt ? 0 : f.pct_off.value, amount_off_cents: amt, max_uses: f.max_uses.value, note: f.note.value, active: f.active.checked }); if (r) { p.code = r.id; p._new = 0; drawPromos(); } };
+    const d = $('[data-del]', f); if (d) d.onclick = () => del('promo', p.code, () => { SET.promos.splice(f.dataset.i, 1); drawPromos(); });
+  });
+}
+
+/* ---------------- start ---------------- */
+(async () => {
+  window.torqMfaGate && window.torqMfaGate(sb);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="card empty"><div class="eyebrow">Team only</div><h1 class="disp">Sign in first</h1><p class="lede">Sign in to the TORQ Team Portal, then open Tickets again.</p><a class="btn red" href="/?next=tickets-admin">Open the Team Portal</a></div>`; return; }
+  route();
+})();
+</script>
+</body>
+</html>

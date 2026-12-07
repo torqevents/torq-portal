@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tickets · TorqEvents</title>
+<meta name="description" content="Official TorqEvents tickets. Metro Atlanta's ultra-premium automotive event.">
+<meta name="theme-color" content="#070606">
+<meta property="og:title" content="TORQ Tickets">
+<meta property="og:description" content="Official tickets for Metro Atlanta's ultra-premium automotive event.">
+<meta property="og:image" content="/email/header.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070606;--bg2:#0d0b0a;--panel:#121010;--panel2:#191615;--line:#262120;--line2:#3a3331;
+  --text:#f5f1ec;--dim:#a39b94;--dim2:#6d6661;--red:#e2222c;--red2:#ff4d55;--red3:#c11f1d;--redbg:rgba(226,34,44,.13);
+  --ok:#4ade80;--gold:#f5c76b;
+  --sans:Manrope,system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Sora','Manrope',system-ui,sans-serif;
+  --r:18px;--ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+img{max-width:100%}
+.disp{font-family:var(--disp);font-weight:700;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--red2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:14px;padding:14px 20px;padding-top:max(14px,env(safe-area-inset-top));transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(7,6,6,.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-color:var(--line)}
+.nav .logo{height:22px;display:block}
+.nav .tag{font:700 10px var(--mono);letter-spacing:.22em;color:var(--red2);border:1px solid rgba(226,34,44,.45);padding:4px 9px;border-radius:999px}
+.nav .sp{flex:1}
+.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font:700 13px var(--sans);text-decoration:none;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+.ghost:hover{border-color:var(--dim2);background:rgba(255,255,255,.08)}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-20% -10%;z-index:-3;background:radial-gradient(800px 520px at 78% 18%,rgba(226,34,44,.34),transparent 65%),radial-gradient(700px 600px at 10% 100%,rgba(193,31,29,.22),transparent 60%),var(--bg)}
+.lines{position:absolute;inset:-50%;z-index:-2;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(226,34,44,.09) 46px 47px,transparent 47px 120px);animation:drift 14s linear infinite;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 65%)}
+@keyframes drift{to{transform:translate3d(-240px,0,0)}}
+.streak{position:absolute;height:2px;z-index:-1;background:linear-gradient(90deg,transparent,var(--red2),transparent);opacity:.0;animation:streak 3.2s var(--ease) infinite;transform:rotate(-25deg)}
+@keyframes streak{0%{opacity:0;transform:translateX(30vw) rotate(-25deg)}15%{opacity:.9}100%{opacity:0;transform:translateX(-80vw) rotate(-25deg)}}
+.mark{position:absolute;right:-6vw;top:12vh;width:min(62vw,720px);z-index:-1;opacity:.16;filter:drop-shadow(0 0 60px rgba(226,34,44,.5));animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(-1deg)}}
+.hero .in{width:100%;padding:120px 20px 56px}
+.hero h1{font-size:clamp(34px,10.5vw,118px);margin:16px 0 20px;text-shadow:0 10px 60px rgba(0,0,0,.6)}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .ch{display:inline-block;transform:translateY(110%);transition:transform .9s var(--ease);transition-delay:calc(var(--i) * 32ms + var(--d,0ms))}
+.hero.live h1 .ch{transform:none}
+.hero h1 .r{color:var(--red);-webkit-text-stroke:0}
+.hero h1 .o{color:var(--text)}
+.hero h1 .wm{display:block;height:clamp(52px,10vw,132px);width:auto;margin:0 0 .12em -.02em;filter:drop-shadow(0 10px 40px rgba(0,0,0,.55));clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease) .1s}
+.hero.live h1 .wm{clip-path:inset(0 0 0 0)}
+.hero h1 .ln2{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
+.hero h1 .ln{white-space:nowrap}
+.hero .tl{max-width:560px;color:#d9d2cb;font-size:17px;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font:700 13.5px var(--sans);backdrop-filter:blur(6px)}
+.chip svg{width:16px;height:16px;color:var(--red2);flex:none}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;border:0;border-radius:14px;padding:17px 28px;font:800 15px var(--sans);letter-spacing:.02em;text-decoration:none;box-shadow:0 12px 40px -10px rgba(226,34,44,.8),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .2s var(--ease),box-shadow .2s,background .2s;position:relative;overflow:hidden}
+.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.cta:hover{transform:translateY(-2px);background:#ee2731}.cta:hover::after{transform:translateX(120%)}
+.cta:active{transform:translateY(0) scale(.98)}
+.cta:disabled{opacity:.5;cursor:default;transform:none}
+.cta.wide{width:100%}
+.hero-row{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.count{display:flex;gap:8px}
+.count div{min-width:62px;text-align:center;padding:9px 6px 7px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--line2)}
+.count b{display:block;font:700 24px var(--mono);letter-spacing:-.02em}
+.count span{font:700 9.5px var(--mono);letter-spacing:.18em;color:var(--dim)}
+.scrollhint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:700 10px var(--mono);letter-spacing:.3em;color:var(--dim2)}
+
+/* marquee */
+.marq{border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;white-space:nowrap;padding:16px 0}
+.marq .tr{display:inline-flex;gap:38px;animation:marq 28s linear infinite;padding-left:38px}
+.marq span{font-family:var(--disp);font-weight:600;font-size:20px;letter-spacing:-.01em;text-transform:uppercase;color:#d9d2cb;display:inline-flex;align-items:center;gap:38px}
+.marq span::after{content:"";width:8px;height:8px;background:var(--red);transform:skewX(-20deg)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* tickets */
+section{padding:84px 0}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.sh h2{font-size:clamp(34px,5.4vw,60px);margin:12px 0 0;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease)}
+.sh.in h2,.sh:not(.reveal) h2{clip-path:inset(0 0 0 0)}
+.sh p{color:var(--dim);max-width:420px;margin:0}
+.tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.tix.one{grid-template-columns:minmax(0,620px)}
+.pass{position:relative;border-radius:22px;background:linear-gradient(160deg,#171413,#0f0d0c);border:1px solid var(--line2);padding:26px 24px 22px;overflow:hidden;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s;transform-style:preserve-3d}
+.pass:hover{border-color:#4a413e;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+.pass.vip{background:radial-gradient(500px 260px at 100% 0%,rgba(226,34,44,.38),transparent 60%),linear-gradient(160deg,#1d1111,#0f0b0b);border-color:rgba(226,34,44,.45)}
+.pass.vip::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,60%{background-position:120% 0}100%{background-position:-120% 0}}
+.pass .perf{position:relative;margin:20px -24px;border-top:2px dashed var(--line2)}
+.pass .perf::before,.pass .perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.pass .perf::before{left:-11px}.pass .perf::after{right:-11px}
+.pass .badge{display:inline-block;font:800 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;padding:5px 9px;border-radius:7px;background:var(--red);color:#fff;margin-bottom:12px}
+.pass .badge.dim{background:rgba(255,255,255,.08);color:var(--dim)}
+.pass h3{font-size:30px;margin:0 0 6px}
+.pass .desc{color:var(--dim);margin:0;font-size:14px;min-height:22px}
+.pass ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.pass li{display:flex;gap:10px;font-size:14px;color:#ddd6cf}
+.pass li svg{flex:none;width:17px;height:17px;color:var(--red2);margin-top:2px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
+.price b{font:800 30px var(--sans);letter-spacing:-.02em}.price small{display:block;color:var(--dim);font-size:12px;font-weight:600}
+.step{display:flex;align-items:center;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:14px;padding:4px}
+.step button{width:42px;height:42px;border:0;background:transparent;border-radius:10px;font-size:22px;font-weight:600;display:grid;place-items:center;transition:background .15s}
+.step button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.step button:disabled{opacity:.3;cursor:default}
+.step button.plus{background:var(--red);color:#fff}
+.step button.plus:hover:not(:disabled){background:#ee2731}
+.step output{min-width:34px;text-align:center;font:700 18px var(--mono)}
+.low{margin-top:14px;font:700 12px var(--mono);letter-spacing:.08em;color:var(--gold);display:flex;align-items:center;gap:8px}
+.low i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.soldout{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,6,6,.72);backdrop-filter:blur(2px);font-size:38px;color:var(--red2);transform:rotate(-8deg)}
+.perkbar{margin-top:22px;display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(245,199,107,.25);background:linear-gradient(90deg,rgba(245,199,107,.1),transparent)}
+.perkbar .gift{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(245,199,107,.15);color:var(--gold);flex:none}
+.perkbar b{display:block}.perkbar span{color:var(--dim);font-size:13.5px}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.f{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:var(--panel);position:relative;overflow:hidden}
+.f .n{font:700 11px var(--mono);color:var(--red2);letter-spacing:.2em}
+.f h4{font-size:21px;margin:30px 0 6px;line-height:1.15}
+.f p{color:var(--dim);margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.stat{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:linear-gradient(180deg,var(--panel),var(--bg2))}
+.stat b{font-size:48px;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--dim);font-size:13.5px}
+.venue{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.vcard{border:1px solid var(--line);border-radius:var(--r);padding:26px;background:var(--panel)}
+.vcard h3{font-size:34px;margin:10px 0 8px}
+.vmap{border-radius:var(--r);border:1px solid var(--line);min-height:240px;background:
+  radial-gradient(circle at 58% 48%,rgba(226,34,44,.55) 0 7px,rgba(226,34,44,.18) 8px 26px,transparent 27px),
+  repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.04) 38px 39px),repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.04) 38px 39px),
+  linear-gradient(125deg,transparent 46%,rgba(255,255,255,.08) 46% 49%,transparent 49%),var(--bg2);display:flex;align-items:flex-end;padding:16px;text-decoration:none}
+.faq details{border-top:1px solid var(--line);padding:18px 2px}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font:700 16px var(--sans)}
+.faq summary::after{content:"+";font:400 24px var(--sans);color:var(--red2);line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--dim);margin:10px 0 0}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:40px 0 calc(120px + env(safe-area-inset-bottom));color:var(--dim);font-size:13.5px}
+.fgrid{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+.tech{display:inline-flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-decoration:none}
+.tech img{height:22px;width:auto}
+.tech small{display:block;font:700 9px var(--mono);letter-spacing:.2em;color:var(--dim2)}
+.tech b{font:700 13px var(--disp);letter-spacing:.04em;color:var(--text)}
+
+/* cart bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 16px calc(12px + env(safe-area-inset-bottom));transform:translateY(120%);transition:transform .45s var(--ease)}
+.bar.show{transform:none}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 20px;border-radius:20px;background:rgba(20,17,16,.82);border:1px solid var(--line2);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 20px 60px -10px rgba(0,0,0,.8)}
+.bar .sum{flex:1;min-width:0}.bar .sum b{font:800 19px var(--sans)}.bar .sum span{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .cta{padding:15px 22px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:61;left:0;right:0;bottom:0;max-height:92svh;overflow:auto;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+@media(min-width:820px){.sheet{left:auto;top:0;bottom:0;width:460px;max-height:none;border-radius:0;border-bottom:1px solid var(--line2);border-right:0;transform:translateX(105%);padding:28px 30px}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 16px}
+@media(min-width:820px){.grab{display:none}}
+.sheet h2{font-size:30px;margin:8px 0 6px}
+.x{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);display:grid;place-items:center}
+.lines-sum{margin:18px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lines-sum div{display:flex;justify-content:space-between;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.lines-sum div:last-child{border:0;background:var(--panel);font-weight:800;font-size:16px}
+.lines-sum .disc{color:var(--ok)}
+.fld{margin-bottom:12px}
+.fld label{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.in2{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:14px 15px;font:16px var(--sans);outline:none;transition:border-color .15s,box-shadow .15s}
+.in2:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(226,34,44,.16)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.promo{display:flex;gap:8px}.promo .in2{text-transform:uppercase}
+.promo button{border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:0 16px;font-weight:800}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--dim);font-size:13.5px;margin:14px 0 18px}
+.check input{accent-color:var(--red);width:18px;height:18px;margin-top:1px;flex:none}
+.err{color:var(--red2);font-weight:700;font-size:14px;margin:10px 0 0;min-height:0}
+.paywith{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.paywith span{font:700 11px var(--mono);letter-spacing:.06em;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.secure{display:flex;justify-content:center;gap:6px;align-items:center;color:var(--dim2);font-size:12px;margin-top:10px}
+.demo{border:1px dashed rgba(245,199,107,.5);background:rgba(245,199,107,.07);border-radius:16px;padding:18px;margin:16px 0}
+.demo b{color:var(--gold)}
+.hp{position:absolute;left:-9999px}
+
+/* success / tickets */
+.page{padding:110px 20px 60px}
+.done-head{text-align:center;max-width:640px;margin:0 auto 34px}
+.burst{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(226,34,44,.15),0 0 80px rgba(226,34,44,.6);animation:pop .7s var(--ease) both}
+.burst svg{width:40px;height:40px;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .35s ease forwards}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done-head h1{font-size:clamp(40px,8vw,76px);margin:8px 0 12px}
+.done-head p{color:var(--dim);font-size:16px;margin:0}
+.wallet{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 26px;margin:0 -20px;scrollbar-width:none}
+.wallet::-webkit-scrollbar{display:none}
+.wallet.center{justify-content:center}
+.tk{flex:0 0 min(330px,84vw);scroll-snap-align:center;border-radius:26px;overflow:hidden;background:#f6f3ef;color:#0b0a09;box-shadow:0 30px 80px -30px rgba(226,34,44,.55),0 10px 30px rgba(0,0,0,.5);animation:rise .7s var(--ease) both;position:relative}
+.tk:nth-child(2){animation-delay:.08s}.tk:nth-child(3){animation-delay:.16s}
+@keyframes rise{from{transform:translateY(30px) rotate(2deg);opacity:0}}
+.tk .top{background:#0b0a09;color:#fff;padding:20px 22px 18px;position:relative;overflow:hidden}
+.tk .top::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(226,34,44,.16) 22px 23px);opacity:.8}
+.tk .top>*{position:relative}
+.tk .top img{height:18px}
+.tk .top .ty{font-size:28px;margin:16px 0 4px}
+.tk .top .ev{font:700 12px var(--mono);letter-spacing:.1em;color:#c9c1ba;text-transform:uppercase}
+.tk.vip .top{background:linear-gradient(135deg,#7d0f13,#e2222c)}
+.tk .mid{padding:22px 22px 10px;display:grid;place-items:center;position:relative}
+.tk .mid::before,.tk .mid::after{content:"";position:absolute;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.tk .mid::before{left:-13px}.tk .mid::after{right:-13px}
+.qr{width:220px;height:220px;display:grid;place-items:center}
+.qr img,.qr canvas{width:220px!important;height:220px!important;image-rendering:pixelated}
+.tk .code{font:700 22px var(--mono);letter-spacing:.3em;margin-top:12px}
+.tk .bot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 22px 20px;border-top:2px dashed #d8d1ca;margin-top:12px}
+.tk .bot small{display:block;font:700 9.5px var(--mono);letter-spacing:.16em;color:#7d756f;text-transform:uppercase}
+.tk .bot b{font-size:14px}
+.tk .stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:4px solid var(--ok);color:#16a34a;background:rgba(255,255,255,.85);padding:6px 16px;border-radius:10px;font:700 22px var(--disp);letter-spacing:.04em}
+.tk .stamp.void{border-color:var(--red);color:var(--red3)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:-10px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line2);transition:.3s}.dots i.on{width:22px;background:var(--red)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 0}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.info .f h4{font-size:19px;margin:12px 0 6px}
+.perks{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.perk{border:1px solid var(--line2);border-radius:20px;padding:20px;background:linear-gradient(160deg,var(--panel2),var(--panel));display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.perk .sp{display:flex;align-items:center;gap:12px}
+.perk .lg{width:46px;height:46px;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:#0b0a09;font:900 18px var(--disp);font-style:italic}
+.perk .lg img{width:100%;height:100%;object-fit:contain}
+.perk .sn{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.perk h4{margin:0;font-size:19px;line-height:1.25}
+.perk p{margin:0;color:var(--dim);font-size:13.5px}
+.coupon{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px dashed rgba(245,199,107,.55);border-radius:12px;padding:8px 8px 8px 14px;background:rgba(245,199,107,.06)}
+.coupon b{font:700 16px var(--mono);letter-spacing:.14em;color:var(--gold)}
+.coupon button{border:0;border-radius:9px;background:var(--gold);color:#120e05;font:800 12.5px var(--sans);padding:9px 12px}
+.perk .go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font:800 13.5px var(--sans);color:var(--red2);text-decoration:none}
+
+/* perks pop-up */
+.pop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;pointer-events:none}
+.pop .card{pointer-events:auto;width:min(480px,100%);max-height:88svh;overflow:auto;border-radius:28px;background:radial-gradient(420px 220px at 50% -40px,rgba(245,199,107,.25),transparent 70%),var(--bg2);border:1px solid rgba(245,199,107,.35);padding:28px 22px 22px;transform:translateY(40px) scale(.94);opacity:0;transition:transform .55s var(--ease),opacity .35s;box-shadow:0 40px 120px rgba(0,0,0,.8)}
+.pop.on .card{transform:none;opacity:1}
+.pop .giftbig{width:70px;height:70px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#d99a2b);color:#1a1205;animation:wig 1.6s .5s ease-in-out}
+@keyframes wig{20%{transform:rotate(-10deg) scale(1.08)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.pop h3{text-align:center;font-size:32px;margin:8px 0 8px}
+.pop .sub{text-align:center;color:var(--dim);margin:0 0 18px}
+.pop .list{display:grid;gap:10px}
+.pop .perk{padding:16px;border-radius:16px;animation:rise .5s var(--ease) both}
+.pop .perk:nth-child(2){animation-delay:.1s}.pop .perk:nth-child(3){animation-delay:.2s}.pop .perk:nth-child(4){animation-delay:.3s}
+.pop .perk h4{font-size:16.5px}
+.later{display:block;margin:14px auto 0;background:none;border:0;color:var(--dim);font-weight:700;font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:var(--text);color:#0b0a09;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:rise .3s var(--ease)}
+.skel{height:240px;border-radius:22px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* opening: ignition + garage door */
+#intro{position:fixed;inset:0;z-index:100;pointer-events:auto;display:grid;place-items:center;overflow:hidden}
+#intro .door{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#0c0a09 0 46px,#151110 46px 48px,#0c0a09 48px 50px);transition:transform 1s cubic-bezier(.7,0,.2,1)}
+#intro .door::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--red);box-shadow:0 0 40px 6px rgba(226,34,44,.7)}
+#intro .ig{position:relative;display:grid;justify-items:center;gap:22px;transition:opacity .4s,transform 1s cubic-bezier(.7,0,.2,1)}
+#intro .ig img{width:min(46vw,220px);opacity:0;transform:scale(.7);filter:drop-shadow(0 0 0 rgba(226,34,44,0));transition:opacity .6s,transform 1s var(--ease),filter 1s}
+#intro .tach{width:min(78vw,340px)}
+#intro .rpm{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,#221c1a 0 75%,#3a1414 75% 100%);overflow:hidden}
+#intro .rpm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d0f13,var(--red) 70%,#ff7a80);box-shadow:0 0 16px var(--red2)}
+#intro .ticks{display:flex;justify-content:space-between;margin-top:7px;font:700 9.5px var(--mono);color:#5d5551}
+#intro .ticks b{font-weight:700;width:0;display:flex;justify-content:center}#intro .ticks b.rl{color:var(--red2)}
+#intro .read{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font:700 10px var(--mono);letter-spacing:.22em;color:var(--dim)}
+#intro .read b{font:700 22px var(--mono);letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+#intro .read em{font-style:normal;color:var(--dim2)}
+#intro.limit .read b,#intro.limit .read em{color:var(--red2)}
+#intro .ig span{font:700 11px var(--mono);letter-spacing:.32em;color:var(--dim);font-variant-numeric:tabular-nums}
+#intro .skip{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));right:20px;background:none;border:1px solid #2c2523;color:var(--dim2);border-radius:99px;padding:7px 13px;font:700 11px var(--mono);letter-spacing:.2em}
+#intro.go .ig img{opacity:1;transform:none;filter:drop-shadow(0 0 40px rgba(226,34,44,.75))}
+#intro.flash::before{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(circle at 50% 50%,rgba(255,77,85,.55),transparent 60%);animation:flash .5s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+#intro.open .door{transform:translateY(-102%)}
+#intro.open .ig{transform:translateY(-60vh);opacity:0}
+#intro.gone{display:none}
+/* hero photos */
+.slides{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.slides img{position:absolute;inset:-4% 0 0 0;width:100%;height:108%;object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity 1.6s ease,transform 7s linear;will-change:transform,opacity}
+.slides img.on{opacity:1;transform:scale(1)}
+.slides::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,6,.55) 0%,rgba(7,6,6,.15) 35%,rgba(7,6,6,.55) 65%,#070606 100%),linear-gradient(90deg,rgba(7,6,6,.85) 0%,rgba(7,6,6,.2) 60%,transparent)}
+.hero.photo .mark{opacity:.08}
+.hero.photo::before{background:radial-gradient(800px 520px at 78% 18%,rgba(226,34,44,.25),transparent 65%),transparent}
+.sdots{display:flex;gap:6px;margin-top:22px}.sdots i{width:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}.sdots i.on::after{content:"";position:absolute;inset:0;background:var(--red);transform-origin:left;animation:sfill 5.5s linear forwards}
+@keyframes sfill{from{transform:scaleX(0)}}
+.hero .in>*:not(h1){opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}
+.hero.live .in>*{opacity:1;transform:none}
+/* scroll progress (rev line) */
+.rev{position:fixed;top:0;left:0;height:2px;z-index:41;background:linear-gradient(90deg,var(--red3),var(--red2));box-shadow:0 0 10px var(--red);transform-origin:left;transform:scaleX(0)}
+/* gallery filmstrip */
+.film{display:grid;gap:14px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.film .row{display:flex;gap:14px;width:max-content;animation:film 60s linear infinite}
+.film .row.rev2{animation-direction:reverse;animation-duration:75s}
+.film:hover .row{animation-play-state:paused}
+@keyframes film{to{transform:translateX(-50%)}}
+.film button{border:0;padding:0;width:clamp(220px,28vw,380px);aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--panel);flex:none;position:relative}
+.film img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),filter .5s;filter:saturate(.9) contrast(1.05)}
+.film button:hover img{transform:scale(1.07);filter:none}
+.lb{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px;animation:rise .3s var(--ease)}
+.lb img{max-width:100%;max-height:86svh;border-radius:14px}
+.lb button{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);display:grid;place-items:center}
+/* cards: spotlight follows the cursor */
+.pass::after,.f::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,77,85,.14),transparent 45%)}
+.pass:hover::after,.f:hover::after{opacity:1}
+.step output{display:inline-block}.step output.bump{animation:bump .35s var(--ease)}
+@keyframes bump{40%{transform:scale(1.45);color:var(--red2)}}
+.bar.bump .in{animation:barb .45s var(--ease)}
+@keyframes barb{30%{transform:translateY(-6px) scale(1.015)}}
+.cta.mag{transition:transform .25s var(--ease),box-shadow .2s,background .2s}
+
+/* single VIP pass: credential on the left, details on the right, centered */
+.sh.center{flex-direction:column;align-items:center;text-align:center;gap:10px}.sh.center p{max-width:520px}
+.vipsec{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center;max-width:1080px;margin:0 auto}
+.cred-wrap{perspective:1200px;display:grid;place-items:center;padding:30px 0}
+.cred{position:relative;width:min(100%,340px);aspect-ratio:5/7;border-radius:26px;padding:26px 24px;display:flex;flex-direction:column;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 80% at 100% 0%,#ff4d55 0%,transparent 55%),linear-gradient(155deg,#e2222c 0%,#9b1317 48%,#2a0a0b 100%);
+  box-shadow:0 50px 90px -30px rgba(226,34,44,.75),0 20px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  transform:rotate(-5deg);animation:sway 7s ease-in-out infinite;transition:transform .4s var(--ease);transform-style:preserve-3d}
+@keyframes sway{50%{transform:rotate(-2deg) translateY(-10px)}}
+.cred::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.07) 26px 27px);pointer-events:none}
+.cred::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);animation:holo 5s ease-in-out infinite;pointer-events:none}
+@keyframes holo{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.cred>*{position:relative;z-index:1}
+.cred .top{display:flex;justify-content:space-between;align-items:center}.cred .top img{height:20px}
+.cred .top span{white-space:nowrap;font:700 10px var(--mono);letter-spacing:.2em;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 9px}
+.cred .big{margin-top:auto;font:800 clamp(78px,10vw,112px)/.85 var(--disp);letter-spacing:-.05em}
+.cred .acc{font:700 12px var(--mono);letter-spacing:.42em;margin:10px 0 22px;opacity:.9}
+.cred .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}
+.cred .row small{display:block;font:700 9.5px var(--mono);letter-spacing:.16em;opacity:.7;text-transform:uppercase}
+.cred .row b{font:700 14px var(--disp);white-space:nowrap}
+.cred .row img{height:34px;filter:brightness(0) invert(1);opacity:.85}
+.vipsec .pass{background:linear-gradient(160deg,#151211,#0e0c0b);border-color:var(--line2)}
+.vipsec .pass.vip::before{display:none}
+.vipsec .perkbar{margin-top:14px}
+@media(max-width:820px){.vipsec{grid-template-columns:1fr}.cred{width:min(64vw,250px)}.cred .big{font-size:76px}.cred-wrap{padding:10px 0 0}}
+
+.cred-float{animation:sway 7s ease-in-out infinite;transform-style:preserve-3d;width:min(100%,340px)}
+.cred-float.held{animation-play-state:paused}
+.cred3d{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cred3d:active{cursor:grabbing}
+.cred3d .cred{position:absolute;inset:0;width:100%;transform:none;animation:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cred3d .cred.back{transform:rotateY(180deg);background:radial-gradient(90% 60% at 0% 100%,rgba(226,34,44,.55),transparent 60%),linear-gradient(160deg,#171212,#0b0909);border:1px solid rgba(226,34,44,.45);justify-content:space-between}
+.cred.back .tq{width:58px;filter:drop-shadow(0 0 18px rgba(226,34,44,.7))}
+.cred.back h4{margin:0;font:700 clamp(30px,3.6vw,40px)/1.02 var(--disp);letter-spacing:-.03em}
+.cred.back h4 span{color:var(--red2)}
+.cred.back .bc{height:34px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 9px,#fff 9px 12px,transparent 12px 14px);opacity:.55;border-radius:3px}
+.cred.back small{display:block;font:700 9.5px var(--mono);letter-spacing:.2em;color:var(--dim);margin-top:8px}
+.spin-hint{user-select:none;-webkit-user-select:none;margin-top:18px;display:flex;align-items:center;gap:8px;font:700 10.5px var(--mono);letter-spacing:.2em;color:var(--dim2);transition:opacity .4s}
+.spin-hint svg{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+@media(max-width:820px){.cred-float{width:min(64vw,250px)}.cred.back h4{font-size:28px}}
+
+/* on-site payment step */
+.paystep .back{background:none;border:0;color:var(--dim);font-weight:800;padding:0;margin:0 0 10px;display:inline-flex;gap:6px;align-items:center}
+.payframe{border-radius:18px;overflow:hidden;background:#fff;min-height:420px;margin-top:14px;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+.payframe .ld{display:grid;place-items:center;height:420px;color:#6b6b6b;font-weight:700}
+.mockpay{background:#fff;color:#1a1a1a;padding:20px;font:15px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.mockpay .ap{display:flex;justify-content:center;align-items:center;gap:6px;background:#000;color:#fff;border-radius:8px;height:46px;font-weight:600;font-size:17px}
+.mockpay .or{display:flex;align-items:center;gap:10px;color:#8a8a8a;font-size:13px;margin:16px 0}.mockpay .or::before,.mockpay .or::after{content:"";flex:1;height:1px;background:#e3e3e3}
+.mockpay label{display:block;font-size:13px;color:#555;margin:10px 0 5px}
+.mockpay .f{border:1px solid #d9d9d9;border-radius:8px;padding:11px 12px;color:#333;background:#fff}
+.mockpay .f2{display:grid;grid-template-columns:1fr 1fr;gap:0}.mockpay .f2 .f:first-child{border-radius:0 0 0 8px;border-top:0}.mockpay .f2 .f:last-child{border-radius:0 0 8px 0;border-top:0;border-left:0}
+.mockpay .cn{border-radius:8px 8px 0 0}
+.mockpay .pay{margin-top:18px;width:100%;border:0;border-radius:8px;height:46px;background:#e2222c;color:#fff;font-weight:700;font-size:16px}
+.mockpay .ft{text-align:center;color:#8a8a8a;font-size:12px;margin-top:12px}
+canvas#confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
+
+@media(max-width:860px){.feat{grid-template-columns:1fr 1fr}.venue,.info{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .eyebrow{letter-spacing:.16em}.chip{font-size:13px;padding:9px 12px}.hero .tl{font-size:15.5px}
+  .count div{min-width:0;flex:1}.count{width:100%}.hero-row .cta{width:100%}
+  .bar .in{padding-left:16px}.bar .cta{padding:14px 16px}
+  .stats{grid-template-columns:1fr}.feat{grid-template-columns:1fr}
+  .count div{min-width:54px}.count b{font-size:20px}
+  .hero .in{padding-bottom:70px}.nav .tag{display:none}
+  .row2{grid-template-columns:1fr}
+  section{padding:64px 0}
+}
+@media(max-height:500px) and (orientation:landscape){.hero{min-height:auto}.hero .in{padding:96px 20px 40px}.scrollhint{display:none}.sheet{max-height:96svh}}
+@media(max-width:360px){.wrap{padding:0 16px}.hero .in{padding-left:16px;padding-right:16px}.pass{padding:22px 18px 18px}.pass .perf{margin:18px -18px}.price b{font-size:26px}.step button{width:38px;height:40px}.cred .big{font-size:64px}.cred{padding:20px 18px}.cred .top span{font-size:8.5px;padding:3px 7px}.cred .row b{font-size:12px}.tk{flex-basis:88vw}.qr,.qr img,.qr canvas{width:190px!important;height:190px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="intro" class="gone" aria-hidden="true"><div class="door"></div><div class="ig"><img src="/favicon.png" alt=""><div class="tach"><div class="rpm"><i id="rpmBar"></i></div><div class="ticks"><b class="">0</b><b class="">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="">5</b><b class="rl">6</b><b class="rl">7</b><b class="rl">8</b></div><div class="read"><span><b id="rpmN">0</b> RPM</span><em id="rpmS">IGNITION</em></div></div></div><button class="skip" type="button">SKIP</button></div>
+<div class="rev" id="rev"></div>
+<header class="nav" id="nav">
+  <a href="/" id="homeLink" aria-label="TorqEvents tickets home"><img class="logo" src="/email/logo.png" alt="TORQ"></a><span class="tag">TICKETS</span>
+  <span class="sp"></span>
+  <button class="ghost" id="findBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 9a2 2 0 0 0 2-2V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v1a2 2 0 0 0 0 4v1a2 2 0 0 0 0 4v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1a2 2 0 0 0-2-2"/></svg>My tickets</button>
+</header>
+<main id="app"></main>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Checkout"></aside>
+<div class="bar" id="bar"><div class="in"><div class="sum" id="barSum"></div><button class="cta" id="barGo">Checkout <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+<div class="pop" id="pop"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const PREVIEW = window.TORQ_PREVIEW || null;
+const curPath = () => PREVIEW ? PREVIEW.path : location.pathname;
+const curSearch = () => PREVIEW ? PREVIEW.search : location.search;
+const navTo = url => PREVIEW ? PREVIEW.go(url) : (location.href = url);
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = c => c ? '$' + (c / 100).toFixed(2).replace(/\.00$/, '') : 'Free';
+const money2 = c => '$' + (c / 100).toFixed(2);
+const app = $('#app');
+const ET = 'America/New_York';
+const LOCAL_ET = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === ET; } catch (e) { return true; } })();
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const toast = t => { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+const vibe = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+async function api(path, body) {
+  const r = await fetch('/api/tix/' + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j;
+}
+const I = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  gift: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+  arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const fDate = (iso, o = {}) => new Date(iso).toLocaleDateString('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric', ...o });
+const fTime = iso => new Date(iso).toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+const timeRange = e => `${fTime(e.starts_at)}${e.ends_at ? ' – ' + fTime(e.ends_at) : ''}${LOCAL_ET ? '' : ' ET'}`;
+const mapsUrl = e => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([e.venue, e.address, e.city].filter(Boolean).join(', '));
+function nameParts(name) {
+  const m = String(name).match(/^(.*?)[:\s]+(\w+\s+\d{4})$/);
+  return m ? [m[1], m[2]] : [name, ''];
+}
+
+/* ---------- STORE ---------- */
+let EV = null, TYPES = [], CART = {}, PAY = 'off', PERKS = 0, PROMO = null, STRIPE_PK = null, EMB = null, GALLERY = [], PHOTOS = [];
+function splitLine(text, cls, start) {
+  return `<span class="ln ${cls}">${[...text].map((c, i) => c === ' ' ? ' ' : `<span class="ch" style="--i:${start + i}">${esc(c)}</span>`).join('')}</span>`;
+}
+async function viewStore() {
+  document.title = 'Tickets · TorqEvents';
+  app.innerHTML = `<section class="hero"><div class="lines"></div><div class="wrap in"><div class="skel" style="height:320px;max-width:640px"></div></div></section>`;
+  let d;
+  try { d = await api('event'); } catch (e) { app.innerHTML = `<div class="wrap page"><div class="done-head"><div class="eyebrow">TorqEvents</div><h1 class="disp">Tickets drop soon.</h1><p>Follow <a href="https://instagram.com/thetorqevents">@thetorqevents</a> to be first in line.</p></div></div>`; return; }
+  EV = d.event; TYPES = d.types; PAY = d.pay; PERKS = d.perks; STRIPE_PK = d.stripe_pk;
+  GALLERY = (EV.gallery || []).filter(Boolean); PHOTOS = [EV.image, ...GALLERY].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).slice(0, 6);
+  const saved = store.get('torq_cart'); CART = saved && saved.e === EV.id ? saved.c : {};
+  const [n1, n2] = nameParts(EV.name);
+  const live = EV.status === 'on_sale';
+  app.innerHTML = `
+  <section class="hero ${PHOTOS.length ? 'photo' : ''}" id="hero">
+    ${PHOTOS.length ? `<div class="slides" id="slides">${PHOTOS.map((u, i) => `<img src="${esc(u)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} class="${i ? '' : 'on'}">`).join('')}</div>` : ''}
+    <div class="lines"></div>
+    ${[18, 42, 66].map((t, i) => `<i class="streak" style="top:${t}%;width:${40 + i * 15}vw;left:${20 + i * 10}vw;animation-delay:${i * 1.1}s"></i>`).join('')}
+    <img class="mark" src="/favicon.png" alt="">
+    <div class="wrap in">
+      <div class="eyebrow">Metro Atlanta · Ultra-premium automotive event</div>
+      <h1 class="disp" aria-label="${esc(EV.name)}">${/^torq\b/i.test(n1) ? `<img class="wm" src="/email/logo.png" alt="">` : splitLine(n1, '', 0)}${n2 ? `<span class="ln2">${splitLine(n2.split(' ')[0], 'r', 4).replace('class="ln r"', 'class="r"')} ${n2.split(' ')[1] ? splitLine(n2.split(' ').slice(1).join(' '), 'o', 10).replace('class="ln o"', 'class="o"') : ''}</span>` : ''}</h1>
+      <p class="tl">${esc(EV.tagline || '')} ${esc(EV.about || '')}</p>
+      <div class="meta">
+        <span class="chip">${I.cal}${esc(fDate(EV.starts_at, { weekday: 'long', month: 'long' }))}</span>
+        <span class="chip">${I.clock}${esc(timeRange(EV))}</span>
+        <a class="chip" href="${mapsUrl(EV)}" target="_blank" rel="noopener">${I.pin}${esc(EV.venue)}${EV.city ? ', ' + esc(EV.city.replace(/\s+\d{5}$/, '')) : ''}</a>
+      </div>
+      <div class="hero-row">
+        <a class="cta" href="#tickets" id="heroCta">${live ? (TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Get VIP tickets' : 'Get tickets') : EV.status === 'sold_out' ? 'Sold out' : 'Tickets paused'} ${I.arrow}</a>
+        <div class="count" id="count" aria-label="Countdown to the show"></div>
+      </div>
+      ${PHOTOS.length > 1 ? `<div class="sdots" id="sdots">${PHOTOS.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+    </div>
+    <div class="scrollhint">SCROLL</div>
+  </section>
+  <div class="marq" aria-hidden="true"><div class="tr">${Array(2).fill(['Exclusive builds', 'Showcase cars', 'Vendors', 'Brand activations', 'Music', 'Meetups', '2,000–3,000 attendees']).flat().map(x => `<span>${x}</span>`).join('')}</div></div>
+
+  <section id="tickets"><div class="wrap">
+    <div class="sh reveal ${TYPES.length === 1 ? 'center' : ''}"><div><div class="eyebrow">${TYPES.length === 1 ? 'Limited spots' : '01 · Tickets'}</div><h2 class="disp">${TYPES.length === 1 && /vip/i.test(TYPES[0].name) ? 'Go VIP' : 'Pick your pass'}</h2></div><p>Early entry, VIP extras and sponsor perks. Your QR ticket lands in your inbox the second you check out.</p></div>
+    ${TYPES.length === 1 ? `<div class="vipsec"><div class="cred-wrap reveal"><div class="cred-float" id="credF"><div class="cred3d" id="cred" role="img" aria-label="VIP pass. Drag to spin it."><div class="cred"><div class="top"><img src="/email/logo.png" alt="TORQ"><span>${esc(fDate(EV.starts_at).toUpperCase())}</span></div><div class="big">${esc(TYPES[0].name)}</div><div class="acc">ACCESS</div><div class="row"><div><small>Early entry</small><b>11:30 AM</b></div><div><small>Venue</small><b>${esc(EV.venue)}</b></div><img src="/favicon.png" alt=""></div></div><div class="cred back"><img class="tq" src="/favicon.png" alt=""><h4>Driven by the <span>community.</span></h4><div><div class="bc"></div><small>TORQEVENTS · METRO ATLANTA</small></div></div></div></div><div class="spin-hint" id="spinHint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>DRAG TO SPIN</div></div><div>${passCard(TYPES[0])}${PERKS ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}</div></div>` : `<div class="tix">${TYPES.map(passCard).join('')}</div>`}
+    ${PERKS && TYPES.length !== 1 ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Every ticket unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="sh reveal"><div><div class="eyebrow">02 · The show</div><h2 class="disp">What's inside</h2></div></div>
+    <div class="feat">
+      ${[['Exclusive builds', 'Showcase cars and builds you won’t see at a regular meet, hand-picked by the TORQ team.'], ['Vendors & brands', 'Automotive vendors and brand partners from across Metro Atlanta, all in one lot.'], ['Activations', 'Live brand activations, giveaways and things to do between rows.'], ['Music & community', 'Music, meetups and the people who make Atlanta car culture what it is.']].map((x, i) => `<div class="f reveal"><span class="n">0${i + 1}</span><h4 class="disp">${x[0]}</h4><p>${x[1]}</p></div>`).join('')}
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><b class="disp" data-to="3" data-fmt="2–{}K">2–3K</b><span>Attendees per show</span></div>
+      <div class="stat reveal"><b class="disp" data-to="8" data-fmt="{}×">8×</b><span>Shows a year, two every season</span></div>
+      <div class="stat reveal"><b class="disp">#1</b><span>First and biggest show of 2027</span></div>
+    </div>
+  </div></section>
+
+  ${GALLERY.length >= 3 ? `<section style="padding-top:0"><div class="wrap"><div class="sh reveal"><div><div class="eyebrow">From past shows</div><h2 class="disp">See it live</h2></div><p>Real builds, real crowds. Tag @thetorqevents and you might end up here.</p></div></div>
+    <div class="film">${[0, 1].map(r => { const set = GALLERY.filter((_, i) => GALLERY.length < 8 || i % 2 === r); return `<div class="row ${r ? 'rev2' : ''}">${set.concat(set).map(u => `<button type="button" data-lb="${esc(u)}" aria-label="Open photo"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`; }).join('')}</div></section>` : ''}
+  <section style="padding-top:0"><div class="wrap">
+    <div class="sh reveal"><div><div class="eyebrow">03 · Location</div><h2 class="disp">Where</h2></div></div>
+    <div class="venue">
+      <div class="vcard reveal"><div class="eyebrow">${esc(fDate(EV.starts_at, { weekday: 'long', month: 'long', year: 'numeric' }))}</div><h3 class="disp">${esc(EV.venue)}</h3><p style="color:var(--dim);margin:0 0 18px">${esc(EV.address || '')}<br>${esc(EV.city || '')}</p>
+        <div class="acts" style="justify-content:flex-start;margin:0"><a class="ghost" href="${mapsUrl(EV)}" target="_blank" rel="noopener">${I.pin.replace('<svg', '<svg width="15" height="15"')} Directions</a><button class="ghost" type="button" id="addCal">${I.cal.replace('<svg', '<svg width="15" height="15"')} Add to calendar</button></div></div>
+      <a class="vmap reveal" href="${mapsUrl(EV)}" target="_blank" rel="noopener" aria-label="Open map"><span class="chip">${I.pin}Open in Maps</span></a>
+    </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap faq">
+    <div class="sh reveal"><div><div class="eyebrow">04 · Questions</div><h2 class="disp">Good to know</h2></div></div>
+    ${[['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does VIP check-in work?', 'Head to the TORQ booth from 11:30 AM and show your QR code. The team scans you in and hands you your VIP lanyard. Each code is for one person, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+  </div></section>
+  ${footer()}`;
+  bindStore();
+  countdown();
+  reveal();
+  alive();
+  if (new URLSearchParams(curSearch()).get('back')) { toast('Checkout canceled. Your tickets are still saved.'); history.replaceState(null, '', location.pathname); }
+  updateBar();
+}
+function passCard(t) {
+  const vip = /vip/i.test(t.name), q = CART[t.id] || 0;
+  const disabled = !t.on_sale || EV.status !== 'on_sale';
+  return `<article class="pass ${vip ? 'vip' : ''} reveal" data-t="${t.id}">
+    ${t.badge ? `<span class="badge">${esc(t.badge)}</span>` : `<span class="badge dim">Admission</span>`}
+    <h3 class="disp">${esc(t.name)}</h3><p class="desc">${esc(t.description || '')}</p>
+    <div class="perf"></div>
+    <ul>${t.perks.map(p => `<li>${I.ok}<span>${esc(p)}</span></li>`).join('')}</ul>
+    <div class="buy"><div class="price"><b>${money(t.price_cents)}</b><small>${!t.price_cents ? 'Reserve your spot' : EV.fee_cents ? `+ ${money2(EV.fee_cents)} fee` : 'per ticket'}</small></div>
+      <div class="step"><button type="button" data-m aria-label="Remove one" ${!q ? 'disabled' : ''}>−</button><output>${q}</output><button type="button" class="plus" data-p aria-label="Add one" ${disabled || q >= maxFor(t) ? 'disabled' : ''}>+</button></div></div>
+    ${t.ended ? `<div class="low" style="color:var(--dim)">Sales ended</div>` : t.sales_end ? `<div class="low" style="color:var(--dim)">Sales end ${esc(fDate(t.sales_end))}, ${esc(fTime(t.sales_end))}</div>` : ''}
+    ${t.sold_out ? `<div class="soldout disp">Sold out</div>` : ''}
+  </article>`;
+}
+const maxFor = t => t.max_per_order || 10;
+function bindStore() {
+  $$('.pass').forEach(card => {
+    const t = TYPES.find(x => x.id === card.dataset.t);
+    const set = q => { CART[t.id] = Math.max(0, Math.min(maxFor(t), q)); if (!CART[t.id]) delete CART[t.id]; store.set('torq_cart', { e: EV.id, c: CART }); card.outerHTML = passCard(t); bindStore(); $$('.pass').forEach(x => x.classList.add('in')); const o = $(`.pass[data-t="${t.id}"] output`); o && o.classList.add('bump'); updateBar(); const b = $('#bar'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); };
+    $('[data-p]', card).onclick = () => { vibe(8); set((CART[t.id] || 0) + 1); };
+    $('[data-m]', card).onclick = () => { vibe(8); set((CART[t.id] || 0) - 1); };
+    if (matchMedia('(hover:hover)').matches) {
+      card.onmousemove = e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-3px)`; };
+      card.onmouseleave = () => card.style.transform = '';
+    }
+  });
+  const ac = $('#addCal'); if (ac) ac.onclick = () => ics(EV);
+  const hc = $('#heroCta'); if (hc) hc.onclick = e => { e.preventDefault(); $('#tickets').scrollIntoView({ behavior: 'smooth' }); };
+}
+function cartLines() { return TYPES.filter(t => CART[t.id]).map(t => ({ t, q: CART[t.id] })); }
+function totals() {
+  const lines = cartLines(), qty = lines.reduce((a, x) => a + x.q, 0), sub = lines.reduce((a, x) => a + x.q * x.t.price_cents, 0);
+  const disc = PROMO ? Math.min(sub, PROMO.off) : 0, fee = sub - disc > 0 ? EV.fee_cents * qty : 0;
+  return { lines, qty, sub, disc, fee, total: sub - disc + fee };
+}
+function updateBar() {
+  const T = totals(), bar = $('#bar');
+  bar.classList.toggle('show', T.qty > 0 && !!EV && !curPath().match(/^\/(t|order)\//));
+  $('#barSum').innerHTML = `<b>${T.total ? money2(T.total) : 'Free'}</b><span>${T.lines.map(x => `${x.q} × ${esc(x.t.name)}`).join(' · ')}</span>`;
+}
+$('#barGo').onclick = () => openSheet();
+
+/* ---------- CHECKOUT ---------- */
+function openSheet() {
+  const T = totals(); if (!T.qty) return;
+  const me = store.get('torq_me') || {};
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div><button class="x" type="button" data-close aria-label="Close">${I.x}</button>
+    <div class="eyebrow">Checkout</div><h2 class="disp">Almost there</h2>
+    <p style="color:var(--dim);margin:0">${esc(EV.name)} · ${esc(fDate(EV.starts_at))} · ${esc(timeRange(EV))}</p>
+    <div class="lines-sum" id="sumBox"></div>
+    <form id="co" novalidate>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="fld"><label for="nm">Full name</label><input class="in2" id="nm" name="name" autocomplete="name" value="${esc(me.name || '')}" required></div>
+      <div class="row2">
+        <div class="fld"><label for="em">Email · tickets go here</label><input class="in2" id="em" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(me.email || '')}" required></div>
+        <div class="fld"><label for="ph">Phone (optional)</label><input class="in2" id="ph" name="phone" type="tel" autocomplete="tel" value="${esc(me.phone || '')}"></div>
+      </div>
+      <div class="fld promo-f"><label for="pc">Promo code</label><div class="promo"><input class="in2" id="pc" name="promo" autocomplete="off" value="${esc(PROMO ? PROMO.code : '')}"><button type="button" id="applyPc">Apply</button></div></div>
+      <label class="check"><input type="checkbox" name="marketing" ${me.marketing === false ? '' : 'checked'}> Send me TorqEvents show drops and updates. Unsubscribe anytime.</label>
+      <div id="payBox"></div>
+      <p class="err" id="coErr" role="alert"></p>
+      <button class="cta wide" id="payBtn" type="submit"></button>
+      <div class="paywith"><span>Apple Pay</span><span>Google Pay</span><span>Card</span><span>Link</span></div>
+      <div class="secure">${I.lock} Secure checkout by Stripe. We never see your card.</div>
+    </form>`;
+  renderSum();
+  $('#scrim').classList.add('on'); sh.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  $$('[data-close]', sh).forEach(b => b.onclick = closeSheet);
+  $('#applyPc').onclick = applyPromo;
+  $('#co').onsubmit = submit;
+  setTimeout(() => { const f = $('#nm').value ? $('#em').value ? null : $('#em') : $('#nm'); f && f.focus(); }, 450);
+}
+function renderSum() {
+  const T = totals();
+  $('#sumBox').innerHTML = T.lines.map(x => `<div><span>${x.q} × ${esc(x.t.name)}</span><span>${x.t.price_cents ? money2(x.q * x.t.price_cents) : 'Free'}</span></div>`).join('')
+    + (T.disc ? `<div class="disc"><span>Code ${esc(PROMO.code)}</span><span>−${money2(T.disc)}</span></div>` : '')
+    + (T.fee ? `<div><span>Service fee</span><span>${money2(T.fee)}</span></div>` : '')
+    + `<div><span>Total</span><span>${T.total ? money2(T.total) : 'Free'}</span></div>`;
+  $('#payBtn').innerHTML = T.total ? `${I.lock} Pay ${money2(T.total)}` : 'Get my free tickets';
+  $$('.paywith,.secure,.promo-f').forEach(el => el.style.display = T.total ? '' : 'none');
+}
+async function applyPromo() {
+  const code = $('#pc').value.trim(), er = $('#coErr'); er.textContent = '';
+  if (!code) { PROMO = null; return renderSum(); }
+  try { PROMO = await api('promo', { code, subtotal: totals().sub }); toast(`${PROMO.label} applied`); }
+  catch (e) { PROMO = null; er.textContent = e.message; }
+  renderSum();
+}
+function closeSheet() { destroyEmb(); $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); document.documentElement.style.overflow = ''; }
+$('#scrim').onclick = () => { closeSheet(); closeFind(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeFind(); } });
+async function submit(e) {
+  e.preventDefault();
+  const f = e.target, er = $('#coErr'), btn = $('#payBtn'); er.textContent = '';
+  const d = { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), marketing: f.marketing.checked, website: f.website.value };
+  if (d.name.length < 2) { er.textContent = 'Add your full name.'; return f.name.focus(); }
+  if (!/^\S+@\S+\.\S{2,}$/.test(d.email)) { er.textContent = 'Add a valid email. Your tickets are sent there.'; return f.email.focus(); }
+  store.set('torq_me', { name: d.name, email: d.email, phone: d.phone, marketing: d.marketing });
+  btn.disabled = true; btn.innerHTML = 'Securing your tickets…';
+  try {
+    const r = await api('checkout', { ...d, embedded: !!STRIPE_PK, event_id: EV.id, promo: PROMO && PROMO.code, items: cartLines().map(x => ({ type_id: x.t.id, qty: x.q })) });
+    if (r.demo) return demoStep(r);
+    if (r.client_secret) return payStep(r);
+    store.set('torq_cart', null);
+    navTo(r.url);
+  } catch (x) { er.textContent = x.message; btn.disabled = false; renderSum(); }
+}
+// Stripe's payment form, embedded right in our checkout sheet (Apple Pay, Google Pay, cards, Link).
+function payStepShell(r, inner) {
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div><button class="x" type="button" data-close aria-label="Close">${I.x}</button><div class="paystep">
+    <button class="back" type="button" id="backDetails">← Edit details</button>
+    <div class="eyebrow">Secure payment</div><h2 class="disp">Pay ${money2(r.total_cents)}</h2>
+    <p style="color:var(--dim);margin:0">${cartLines().map(x => `${x.q} × ${esc(x.t.name)}`).join(' · ')} · ${esc(EV.name)}</p>
+    <div class="payframe" id="payEl">${inner}</div>
+    <div class="secure" style="margin-top:14px">${I.lock} Payments by Stripe. TorqEvents never sees your card.</div></div>`;
+  $$('[data-close]', sh).forEach(b => b.onclick = closeSheet);
+  $('#backDetails').onclick = () => { destroyEmb(); openSheet(); };
+}
+function destroyEmb() { try { EMB && EMB.destroy(); } catch (e) {} EMB = null; }
+async function payStep(r) {
+  payStepShell(r, `<div class="ld">Loading secure checkout…</div>`);
+  try {
+    if (!window.Stripe) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://js.stripe.com/endive/stripe.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const st = window.Stripe(STRIPE_PK);
+    destroyEmb();
+    EMB = await (st.createEmbeddedCheckoutPage || st.initEmbeddedCheckout).call(st, { fetchClientSecret: async () => r.client_secret, onComplete: () => { store.set('torq_cart', null); destroyEmb(); navTo(r.url); } });
+    $('#payEl').innerHTML = ''; EMB.mount('#payEl');
+  } catch (x) { $('#payEl').innerHTML = `<div class="ld" style="padding:20px;text-align:center">Couldn’t load the payment form. Check your connection and try again.</div>`; }
+}
+function demoStep(r) {
+  // Preview only: looks and flows like the real embedded Stripe form. No card is charged.
+  payStepShell(r, `<div class="mockpay"><div class="ap"> Pay</div><div class="or">Or pay with card</div>
+    <label>Email</label><div class="f">${esc((store.get('torq_me') || {}).email || '')}</div>
+    <label>Card information</label><div class="f cn">4242 4242 4242 4242</div><div class="f2"><div class="f">12 / 30</div><div class="f">123</div></div>
+    <button class="pay" type="button" id="demoPay">Pay ${money2(r.total_cents)}</button><div class="ft">Preview: Stripe isn’t connected yet. No card is charged.</div></div>`);
+  $('#demoPay').onclick = async () => {
+    $('#demoPay').disabled = true; $('#demoPay').textContent = 'Processing…';
+    try { await api('demo-pay', { order_id: r.order_id, key: r.key }); store.set('torq_cart', null); navTo(r.url); }
+    catch (x) { $('#demoPay').disabled = false; $('#demoPay').textContent = x.message; }
+  };
+}
+function demoStepOld(r) {
+  $('#payBox').innerHTML = `<div class="demo"><b>Preview mode</b><p style="margin:6px 0 12px;color:var(--dim);font-size:14px">Stripe isn’t connected yet, so this is a test checkout. No card is charged. Once Stripe is connected, this step is the real Stripe payment page with Apple Pay, Google Pay and cards.</p><button class="cta wide" type="button" id="demoPay">Complete test payment · ${money2(r.total_cents)}</button></div>`;
+  $('#payBtn').style.display = 'none';
+  $('#demoPay').onclick = async () => {
+    $('#demoPay').disabled = true; $('#demoPay').textContent = 'Processing…';
+    try { await api('demo-pay', { order_id: r.order_id, key: r.key }); store.set('torq_cart', null); navTo(r.url); }
+    catch (x) { $('#coErr').textContent = x.message; $('#demoPay').disabled = false; }
+  };
+}
+
+/* ---------- FIND MY TICKETS ---------- */
+function openFind() {
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div><button class="x" type="button" data-close aria-label="Close">${I.x}</button>
+    <div class="eyebrow">My tickets</div><h2 class="disp">Find your tickets</h2>
+    <p style="color:var(--dim)">Enter the email you used at checkout. We’ll send your tickets to it right away.</p>
+    <form id="ff" novalidate><div class="fld"><label for="fe">Email</label><input class="in2" id="fe" type="email" inputmode="email" autocomplete="email" value="${esc((store.get('torq_me') || {}).email || '')}"></div>
+    <p class="err" id="fErr"></p><button class="cta wide" type="submit">Send my tickets</button></form>
+    ${(store.get('torq_orders') || []).length ? `<div style="margin-top:26px"><div class="eyebrow" style="margin-bottom:10px">On this device</div>${store.get('torq_orders').map(o => `<a class="ghost" style="width:100%;justify-content:space-between;margin-bottom:8px;border-radius:12px;padding:13px 16px" href="/order/${esc(o.id)}?k=${esc(o.k)}"><span>${esc(o.name)}</span>${I.arrow}</a>`).join('')}</div>` : ''}`;
+  $('#scrim').classList.add('on'); sh.classList.add('on');
+  $$('[data-close]', sh).forEach(b => b.onclick = closeFind);
+  $('#ff').onsubmit = async e => {
+    e.preventDefault(); const v = $('#fe').value.trim();
+    if (!/^\S+@\S+\.\S{2,}$/.test(v)) { $('#fErr').textContent = 'Enter a valid email.'; return; }
+    try { await api('find', { email: v }); } catch (x) {}
+    $('#ff').innerHTML = `<div class="demo" style="border-style:solid;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)"><b style="color:var(--ok)">Check your inbox</b><p style="margin:6px 0 0;color:var(--dim)">If <b>${esc(v)}</b> has tickets, they’re on the way. Check spam if you don’t see them in a minute.</p></div>`;
+  };
+}
+function closeFind() { $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); document.documentElement.style.overflow = ''; }
+$('#findBtn').onclick = openFind;
+
+/* ---------- ORDER (after checkout) ---------- */
+async function viewOrder(id, k, tries = 0) {
+  $('#bar').classList.remove('show');
+  if (!tries) app.innerHTML = `<div class="wrap page"><div class="done-head"><div class="eyebrow">Confirming payment</div><h1 class="disp">One sec…</h1><p>Locking in your tickets.</p></div><div class="skel" style="max-width:330px;height:480px;margin:0 auto"></div></div>`;
+  let d;
+  try { d = await api(`order?id=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}`); } catch (e) { app.innerHTML = `<div class="wrap page"><div class="done-head"><h1 class="disp">Order not found</h1><p>${esc(e.message)} Use “My tickets” to get them emailed again.</p></div></div>`; return; }
+  if (d.order.status === 'pending') { if (tries < 12) return setTimeout(() => viewOrder(id, k, tries + 1), 1500); app.innerHTML = `<div class="wrap page"><div class="done-head"><div class="eyebrow">Almost done</div><h1 class="disp">Payment processing</h1><p>Your tickets will be emailed to <b>${esc(d.order.email)}</b> as soon as payment clears. You can close this page.</p></div></div>`; return; }
+  if (d.order.status !== 'paid') { app.innerHTML = `<div class="wrap page"><div class="done-head"><h1 class="disp">Order ${esc(d.order.status)}</h1><p>Questions? Email support@torqevents.com.</p></div></div>`; return; }
+  const list = (store.get('torq_orders') || []).filter(o => o.id !== id); list.unshift({ id, k, name: `${d.event.name} · ${d.tickets.length} ticket${d.tickets.length === 1 ? '' : 's'}` }); store.set('torq_orders', list.slice(0, 6));
+  document.title = 'Your tickets · TorqEvents';
+  const e = d.event, first = String(d.order.name).split(/\s+/)[0];
+  app.innerHTML = `<div class="wrap page">
+    <div class="done-head"><div class="burst"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="eyebrow">${d.order.demo ? 'Test order · preview mode' : 'Order confirmed'}</div><h1 class="disp">You're in${first ? ', ' + esc(first) : ''}.</h1>
+      <p>${d.tickets.length} ticket${d.tickets.length === 1 ? '' : 's'} for <b>${esc(e.name)}</b>. ${d.order.demo ? 'On the live site they’re also emailed' : `We also sent ${d.tickets.length === 1 ? 'it' : 'them'}`} to <b>${esc(d.order.email)}</b>.</p></div>
+    <div class="wallet ${d.tickets.length === 1 ? 'center' : ''}" id="wallet">${d.tickets.map((t, i) => ticketCard(t, e, i, d.tickets.length)).join('')}</div>
+    ${d.tickets.length > 1 ? `<div class="dots" id="dots">${d.tickets.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+    <div class="acts">
+      <button class="cta" type="button" id="saveBtn">Save tickets to phone</button>
+      <button class="ghost" type="button" id="calBtn">${I.cal.replace('<svg', '<svg width="15" height="15"')} Add to calendar</button>
+      <a class="ghost" href="${mapsUrl(e)}" target="_blank" rel="noopener">${I.pin.replace('<svg', '<svg width="15" height="15"')} Directions</a>
+      ${d.tickets.length > 1 ? `<button class="ghost" type="button" id="shareBtn">Send tickets to friends</button>` : ''}
+    </div>
+    <div class="info">
+      <div class="f"><span class="n">ENTRY</span><h4 class="disp">Show the QR</h4><p>Each code lets one person in. Turn your brightness up at the gate.</p></div>
+      <div class="f"><span class="n">WHEN</span><h4 class="disp">${esc(fDate(e.starts_at))}</h4><p>${esc(timeRange(e))}${d.tickets.some(t => /vip/i.test(t.type_name)) ? ' · VIP early entry 11:30 AM' : ''}</p></div>
+      <div class="f"><span class="n">WHERE</span><h4 class="disp">${esc(e.venue)}</h4><p>${esc([e.address, e.city].filter(Boolean).join(', '))}</p></div>
+    </div>
+    ${d.offers.length ? `<section id="perks" style="padding:70px 0 0"><div class="sh"><div><div class="eyebrow">Unlocked with your ticket</div><h2 class="disp">Sponsor perks</h2></div><p>Offers from the brands behind TORQ. Saved here and in your email.</p></div><div class="perks">${d.offers.map(o => perkCard(o, id)).join('')}</div></section>` : ''}
+  </div>${footer()}`;
+  drawQrs();
+  bindPerks(app, id);
+  wallet();
+  $('#calBtn').onclick = () => ics(e);
+  $('#saveBtn').onclick = () => saveTickets(d.tickets, e);
+  const sb = $('#shareBtn'); if (sb) sb.onclick = () => shareTickets(d.tickets, e);
+  if (!store.get('torq_seen_' + id)) { confetti(); if (d.offers.length) setTimeout(() => perksPop(d.offers, id), 1500); store.set('torq_seen_' + id, 1); }
+  if (location.hash === '#perks') setTimeout(() => { const p = $('#perks'); p && p.scrollIntoView({ behavior: 'smooth' }); }, 400);
+}
+function ticketCard(t, e, i, n) {
+  const vip = /vip/i.test(t.type_name);
+  return `<article class="tk ${vip ? 'vip' : ''}">
+    <div class="top"><img src="/email/logo.png" alt="TORQ"><div class="ty disp">${esc(t.type_name)}</div><div class="ev">${esc(e.name)} · ${esc(fDate(e.starts_at))}</div></div>
+    <div class="mid"><div class="qr" data-qr="${esc(t.url)}"></div><div class="code">${esc(t.code)}</div>
+      ${t.checked_in_at ? `<div class="stamp">CHECKED IN</div>` : t.status === 'void' ? `<div class="stamp void">VOID</div>` : ''}</div>
+    <div class="bot"><div><small>Name</small><b>${esc(t.holder || '')}</b></div><div><small>${n > 1 ? 'Ticket' : 'Doors'}</small><b>${n > 1 ? `${i + 1} of ${n}` : esc(fTime(e.starts_at))}</b></div>
+      <div><small>Venue</small><b>${esc(e.venue)}</b></div><div><small>Link</small><b><a href="${esc(t.url)}" style="color:var(--red3)">Open ticket</a></b></div></div>
+  </article>`;
+}
+function drawQrs() {
+  $$('[data-qr]').forEach(el => { if (el.dataset.done) return; el.dataset.done = 1; try { new QRCode(el, { text: el.dataset.qr, width: 440, height: 440, colorDark: '#0b0a09', colorLight: '#f6f3ef', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { el.innerHTML = `<img src="/api/qr.png?d=${encodeURIComponent(el.dataset.qr)}" alt="QR code">`; } });
+}
+function wallet() {
+  const w = $('#wallet'), dots = $$('#dots i'); if (!w || !dots.length) return;
+  w.onscroll = () => { const i = Math.round(w.scrollLeft / (w.firstElementChild.offsetWidth + 18)); dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
+}
+function perkCard(o, orderId) {
+  const ini = esc(String(o.sponsor).replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  return `<div class="perk" data-o="${esc(o.id)}">
+    <div class="sp"><div class="lg">${o.logo ? `<img src="${esc(o.logo)}" alt="">` : ini}</div><div><div class="sn">${esc(o.sponsor)}</div><h4>${esc(o.title)}</h4></div></div>
+    ${o.details ? `<p>${esc(o.details)}</p>` : ''}
+    ${o.code ? `<div class="coupon"><b>${esc(o.code)}</b><button type="button" data-copy="${esc(o.code)}">Copy code</button></div>` : ''}
+    ${o.url ? `<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener" data-click>${esc(o.cta || 'Redeem')} ${I.arrow}</a>` : ''}
+  </div>`;
+}
+function bindPerks(root, orderId) {
+  $$('.perk', root).forEach(p => {
+    const id = p.dataset.o;
+    const cp = $('[data-copy]', p); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(cp.dataset.copy); } catch (e) {} cp.textContent = 'Copied ✓'; vibe(12); setTimeout(() => cp.textContent = 'Copy code', 1800); api('offer', { action: 'claim', id, order_id: orderId }).catch(() => {}); };
+    const cl = $('[data-click]', p); if (cl) cl.onclick = () => { api('offer', { action: 'click', id }).catch(() => {}); };
+  });
+}
+function perksPop(offers, orderId) {
+  const pop = $('#pop');
+  pop.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="giftbig">${I.gift.replace('width="22" height="22"', 'width="34" height="34"')}</div>
+    <div class="eyebrow" style="text-align:center;color:var(--gold)">Ticket bonus</div><h3 class="disp" id="popT">You unlocked ${offers.length} perk${offers.length === 1 ? '' : 's'}</h3>
+    <p class="sub">Exclusive offers from TORQ sponsors, just for ticket holders.</p>
+    <div class="list">${offers.slice(0, 4).map(o => perkCard(o, orderId)).join('')}</div>
+    ${offers.length > 4 ? `<p class="sub" style="margin:12px 0 0">+ ${offers.length - 4} more below your tickets</p>` : ''}
+    <button class="cta wide" type="button" id="popOk" style="margin-top:16px">Got it</button><button class="later" type="button" id="popLater">View later with my tickets</button></div>`;
+  $('#scrim').classList.add('on'); requestAnimationFrame(() => pop.classList.add('on'));
+  bindPerks(pop, orderId);
+  api('offer', { action: 'view', ids: offers.map(o => o.id) }).catch(() => {});
+  const close = () => { pop.classList.remove('on'); $('#scrim').classList.remove('on'); setTimeout(() => pop.innerHTML = '', 400); };
+  $('#popOk').onclick = close; $('#popLater').onclick = close; $('#scrim').onclick = close;
+}
+
+/* ---------- SINGLE TICKET (/t/token) ---------- */
+async function viewTicket(token) {
+  $('#bar').classList.remove('show');
+  app.innerHTML = `<div class="wrap page"><div class="skel" style="max-width:330px;height:480px;margin:0 auto"></div></div>`;
+  let d;
+  try { d = await api('ticket?t=' + encodeURIComponent(token)); } catch (e) { app.innerHTML = `<div class="wrap page"><div class="done-head"><h1 class="disp">Ticket not found</h1><p>Check the link, or tap “My tickets” to get them emailed again.</p></div></div>`; return; }
+  const e = d.event, t = d.ticket;
+  document.title = `${t.type_name} · ${e.name}`;
+  app.innerHTML = `<div class="wrap page"><div class="done-head" style="margin-bottom:22px"><div class="eyebrow">Your ticket</div><h1 class="disp" style="font-size:clamp(38px,8vw,64px)">${esc(e.name)}</h1><p>Show this at the gate. Turn your screen brightness up.</p></div>
+    <div class="wallet center">${ticketCard(t, e, 0, 1)}</div>
+    <div class="acts"><button class="ghost" type="button" id="calBtn">${I.cal.replace('<svg', '<svg width="15" height="15"')} Add to calendar</button><a class="ghost" href="${mapsUrl(e)}" target="_blank" rel="noopener">${I.pin.replace('<svg', '<svg width="15" height="15"')} Directions</a></div>
+    ${d.offers.length ? `<section id="perks" style="padding:60px 0 0"><div class="sh"><div><div class="eyebrow">Unlocked with your ticket</div><h2 class="disp">Sponsor perks</h2></div></div><div class="perks">${d.offers.map(o => perkCard(o, t.order_id)).join('')}</div></section>` : ''}
+  </div>${footer()}`;
+  drawQrs(); bindPerks(app, t.order_id);
+  $('#calBtn').onclick = () => ics(e);
+}
+
+/* ---------- helpers ---------- */
+function footer() {
+  return `<footer><div class="wrap fgrid">
+    <div><img src="/email/logo.png" alt="TORQ" style="height:20px;opacity:.9"><p style="margin:10px 0 0">© ${new Date().getFullYear()} TORQ, LLC · <a href="mailto:support@torqevents.com">support@torqevents.com</a> · <a href="https://instagram.com/thetorqevents" target="_blank" rel="noopener">@thetorqevents</a></p></div>
+    <a class="tech" href="https://torqevents.com" target="_blank" rel="noopener" aria-label="Ticketing by TORQ Technologies"><img src="/brand/torq-technologies.png" alt="" onerror="this.src='/favicon.png'"><span><small>TICKETING BY</small><b>TORQ TECHNOLOGIES</b></span></a>
+  </div></footer>`;
+}
+function countdown() {
+  const el = $('#count'); if (!el || !EV) return;
+  const tick = () => {
+    let s = Math.max(0, Math.floor((Date.parse(EV.starts_at) - Date.now()) / 1000));
+    if (!document.body.contains(el)) return;
+    if (!s) { el.innerHTML = `<div style="min-width:auto;padding:10px 16px"><b style="font-size:16px;color:var(--red2)">${Date.now() < Date.parse(EV.ends_at || EV.starts_at) ? 'HAPPENING NOW' : 'SHOW ENDED'}</b></div>`; return; }
+    const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    el.innerHTML = v.map((x, i) => `<div><b>${String(x).padStart(2, '0')}</b><span>${['DAYS', 'HRS', 'MIN', 'SEC'][i]}</span></div>`).join('');
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+function reveal() {
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io ? io.observe(el) : el.classList.add('in'); });
+}
+function ics(e) {
+  const f = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TorqEvents//Tickets//EN', 'BEGIN:VEVENT', `UID:${e.id}@torqevents.com`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(e.starts_at)}`, `DTEND:${f(e.ends_at || e.starts_at)}`, `SUMMARY:${e.name}`, `LOCATION:${[e.venue, e.address, e.city].filter(Boolean).join(', ').replace(/,/g, '\\,')}`, `DESCRIPTION:Your TorqEvents tickets: ${location.origin}`, 'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:TORQ today', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = 'torq-show.ics'; a.click();
+}
+async function saveTickets(tickets, e) {
+  // Draws each ticket as an image the buyer can keep in their photos.
+  for (const [i, t] of tickets.entries()) {
+    const c = document.createElement('canvas'), W = 720, H = 1100; c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#0b0a09'; x.fillRect(0, 0, W, H);
+    x.fillStyle = /vip/i.test(t.type_name) ? '#e2222c' : '#1a1716'; x.fillRect(0, 0, W, 230);
+    const logo = await img('/email/logo.png'); if (logo) x.drawImage(logo, 48, 50, 200, 49);
+    x.fillStyle = '#fff'; x.font = '700 58px Sora, sans-serif'; x.fillText(t.type_name.toUpperCase(), 48, 180);
+    x.fillStyle = '#f6f3ef'; roundRect(x, 48, 270, W - 96, W - 96, 28); x.fill();
+    const q = $(`[data-qr="${CSS.escape(t.url)}"] canvas`) || $(`[data-qr="${CSS.escape(t.url)}"] img`);
+    if (q) { x.imageSmoothingEnabled = false; x.drawImage(q, 88, 310, W - 176, W - 176); }
+    x.fillStyle = '#fff'; x.font = '700 44px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.fillText(t.code.split('').join(' '), W / 2, 960);
+    x.font = '600 26px Manrope, sans-serif'; x.fillStyle = '#a39b94'; x.fillText(`${e.name} · ${fDate(e.starts_at)} · ${t.holder}`, W / 2, 1020);
+    x.fillText(`${e.venue}${tickets.length > 1 ? ` · Ticket ${i + 1} of ${tickets.length}` : ''}`, W / 2, 1060);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `torq-ticket-${t.code}.png`; a.click();
+    await new Promise(r => setTimeout(r, 350));
+  }
+  toast(tickets.length > 1 ? `${tickets.length} tickets saved` : 'Ticket saved');
+}
+const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+async function shareTickets(tickets, e) {
+  const text = tickets.map((t, i) => `Ticket ${i + 1} (${t.type_name}): ${t.url}`).join('\n');
+  try { if (navigator.share) return await navigator.share({ title: e.name + ' tickets', text }); } catch (x) { return; }
+  try { await navigator.clipboard.writeText(text); toast('Ticket links copied. Send one to each friend.'); } catch (x) { toast('Open each ticket and share its link.'); }
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.id = 'confetti'; document.body.appendChild(c);
+  const x = c.getContext('2d'), dpr = devicePixelRatio || 1; c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const cols = ['#e2222c', '#ff4d55', '#ffffff', '#f5c76b', '#c11f1d'];
+  const P = Array.from({ length: 160 }, () => ({ x: innerWidth / 2, y: innerHeight * .28, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
+  let f = 0;
+  (function loop() {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    P.forEach(p => { p.vy += .38; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    if (++f < 170) requestAnimationFrame(loop); else c.remove();
+  })();
+  vibe([20, 40, 20]);
+}
+
+
+/* ---------- motion ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function intro(done) {
+  const el = $('#intro');
+  let seen = false; try { seen = sessionStorage.getItem('torq_intro') === '1'; } catch (e) {}
+  if (RM || seen || PREVIEW_NOINTRO()) { done(); return; }
+  try { sessionStorage.setItem('torq_intro', '1'); } catch (e) {}
+  el.classList.remove('gone'); document.documentElement.style.overflow = 'hidden';
+  let finished = false;
+  const end = () => { if (finished) return; finished = true; el.classList.add('open'); setTimeout(() => { el.classList.add('gone'); el.className = 'gone'; document.documentElement.style.overflow = ''; }, 1000); setTimeout(done, 250); };
+  $('.skip', el).onclick = end;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
+  // A real start-up: starter crank, catch and flare, settle at idle, one rev to the limiter, door opens.
+  const n = $('#rpmN'), bar = $('#rpmBar'), st = $('#rpmS'), t0 = performance.now();
+  const K = [[0, 0], [300, 0], [340, 220], [420, 300], [500, 200], [580, 310], [660, 240], [760, 1950], [980, 1100], [1180, 820], [1320, 860], [1440, 840], [1820, 7200], [1880, 6950], [1940, 7200], [2000, 6950], [2060, 7150], [2300, 2600]];
+  const at = t => { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [a, va] = K[i - 1], [b, vb] = K[i], k = (t - a) / (b - a), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return va + (vb - va) * e; } return K[K.length - 1][1]; };
+  const label = t => t < 300 ? 'IGNITION' : t < 700 ? 'CRANKING' : t < 1440 ? 'IDLE' : t < 2060 ? 'REDLINE' : 'LET’S GO';
+  let fl = false;
+  (function tick(now) {
+    const t = now - t0, r = at(t) + (t > 1100 && t < 1440 ? Math.sin(t / 23) * 14 : 0);
+    n.textContent = Math.max(0, Math.round(r / 10) * 10).toLocaleString('en-US'); bar.style.width = Math.min(100, r / 80) + '%'; st.textContent = label(t);
+    el.classList.toggle('limit', r > 6000);
+    if (r > 7000 && !fl) { fl = true; el.classList.add('flash'); try { navigator.vibrate && navigator.vibrate([20, 30, 20]); } catch (e) {} }
+    if (t < 2300 && !finished) requestAnimationFrame(tick);
+  })(t0);
+  setTimeout(end, 2120);
+}
+const PREVIEW_NOINTRO = () => !!(PREVIEW && PREVIEW.nointro);
+function alive() {
+  const hero = $('#hero');
+  $$('.hero .in > *:not(h1)').forEach((el, i) => el.style.setProperty('--d', 380 + i * 110 + 'ms'));
+  const start = () => hero && hero.classList.add('live');
+  if (!window.__introDone) { window.__introDone = 1; intro(start); } else requestAnimationFrame(start);
+  // hero photo slideshow with slow zoom
+  const imgs = $$('#slides img'), dots = $$('#sdots i');
+  if (imgs.length > 1 && !RM) {
+    let i = 0;
+    clearInterval(window.__slideT);
+    window.__slideT = setInterval(() => {
+      if (!document.body.contains(imgs[0])) return clearInterval(window.__slideT);
+      imgs[i].classList.remove('on'); dots[i] && dots[i].classList.remove('on');
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add('on'); if (dots[i]) { dots[i].classList.remove('on'); void dots[i].offsetWidth; dots[i].classList.add('on'); }
+    }, 5500);
+  }
+  // spotlight that follows the cursor on cards
+  if (matchMedia('(hover:hover)').matches) {
+    app.onmousemove = e => { const c = e.target.closest('.pass,.f'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); };
+    const cta = $('#heroCta');
+    if (cta) { cta.classList.add('mag'); cta.onmousemove = e => { const r = cta.getBoundingClientRect(); cta.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; }; cta.onmouseleave = () => cta.style.transform = ''; }
+  }
+  spinCard();
+  // numbers count up when they scroll in
+  const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const el = x.target, to = +el.dataset.to, f = el.dataset.fmt, t0 = performance.now(); (function step(t) { const k = Math.min(1, (t - t0) / 1100); el.textContent = f.replace('{}', Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); })(t0); }), { threshold: .6 });
+  if (io && !RM) $$('[data-to]').forEach(el => io.observe(el));
+  // photo lightbox
+  $$('[data-lb]').forEach(b => b.onclick = () => { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img src="${esc(b.dataset.lb)}" alt=""><button type="button" aria-label="Close">${I.x}</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); });
+}
+// Grab-and-spin VIP pass: mouse or finger, with momentum; it settles on the nearest side.
+function spinCard() {
+  const c = $('#cred'), f = $('#credF'), hint = $('#spinHint'); if (!c) return;
+  let ry = -16, rx = 4, vy = 0, vx = 0, drag = false, lx = 0, ly = 0, lt = 0, raf = 0, idle = true;
+  const draw = () => { c.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  const settle = () => {
+    cancelAnimationFrame(raf);
+    (function step() {
+      if (drag) return;
+      ry += vy; rx += vx; vy *= .95; vx *= .9;
+      if (Math.abs(vy) < .25) { const target = Math.round(ry / 180) * 180 + (idle ? -16 : 0); ry += (target - ry) * .08; }
+      rx += ((idle ? 4 : 0) - rx) * .08;
+      draw();
+      if (Math.abs(vy) > .05 || Math.abs(vx) > .05 || Math.abs(ry - (Math.round(ry / 180) * 180 + (idle ? -16 : 0))) > .1) raf = requestAnimationFrame(step);
+    })();
+  };
+  c.addEventListener('pointerdown', e => { drag = true; idle = false; lx = e.clientX; ly = e.clientY; lt = performance.now(); vy = vx = 0; c.setPointerCapture(e.pointerId); f.classList.add('held'); cancelAnimationFrame(raf); if (hint) hint.style.opacity = 0; });
+  c.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly, now = performance.now(), dt = Math.max(8, now - lt);
+    ry += dx * .55; rx = Math.max(-28, Math.min(28, rx - dy * .35));
+    vy = dx * .55 * (16 / dt); vx = -dy * .2 * (16 / dt); lx = e.clientX; ly = e.clientY; lt = now; draw();
+  });
+  const up = () => { if (!drag) return; drag = false; f.classList.remove('held'); vy = Math.max(-40, Math.min(40, vy)); settle(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up);
+  c.addEventListener('dblclick', () => { idle = false; vy = 22; settle(); });
+  draw();
+  // A small teaser spin when it first scrolls into view, so people know it moves.
+  if (!RM && 'IntersectionObserver' in window) { const io2 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io2.disconnect(); setTimeout(() => { if (!drag) { vy = 18; idle = false; settle(); setTimeout(() => { idle = true; }, 1400); } }, 700); } }, { threshold: .6 }); io2.observe(c); }
+}
+// rev line + hero parallax on scroll
+addEventListener('scroll', () => {
+  const h = document.documentElement, k = h.scrollTop / Math.max(1, h.scrollHeight - innerHeight);
+  $('#rev').style.transform = `scaleX(${k})`;
+  const sl = $('#slides'); if (sl && !RM && scrollY < innerHeight * 1.2) sl.style.transform = `translateY(${scrollY * .28}px)`;
+}, { passive: true });
+
+/* ---------- route ---------- */
+const HOME = /^tickets?\./.test(location.hostname) ? '/' : '/tickets';
+$('#homeLink').href = HOME;
+addEventListener('scroll', () => $('#nav').classList.toggle('solid', scrollY > 40), { passive: true });
+window.torqRoute = function route() {
+  const p = curPath(), q = new URLSearchParams(curSearch());
+  let m;
+  if ((m = p.match(/^\/order\/([A-Za-z0-9_]+)/))) return viewOrder(m[1], q.get('k') || '');
+  if ((m = p.match(/^\/t\/([A-Za-z0-9]+)/))) return viewTicket(m[1]);
+  viewStore();
+};
+torqRoute();
+</script>
+</body>
+</html>
