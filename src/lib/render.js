@@ -60,10 +60,37 @@ function bodyHtml(body, style) {
       list = null;
     }
   };
+  let products = [];
+  const flushProducts = () => { if (products.length) { out.push(productGrid(products)); products = []; } };
   for (const raw of lines) {
     const line = raw.trim();
     let m;
+    if (line.startsWith('::product')) { flushPara(); flushList(); products.push(pipes(line)); continue; }
+    flushProducts();
     if (!line) { flushPara(); flushList(); continue; }
+    if (line.startsWith('::image')) {
+      // ::image | picture | link (optional) | caption (optional)
+      flushPara(); flushList();
+      const [src, href, cap] = pipes(line);
+      if (!/^https?:/.test(src || '')) continue;
+      const img = `<img src="${esc(src)}" width="520" alt="${esc(cap || 'TorqEvents')}" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:12px">`;
+      out.push(`<div style="margin:4px 0 ${cap ? 8 : 22}px">${/^https?:/.test(href || '') ? `<a href="${esc(href)}">${img}</a>` : img}</div>${cap ? `<p class="dm" style="margin:0 0 22px;font:13px/1.5 ${FONT};color:${L.dim};text-align:center">${inline(cap)}</p>` : ''}`);
+      continue;
+    }
+    if (line.startsWith('::event')) {
+      // ::event | name | date | time | venue  -> event details card
+      flushPara(); flushList();
+      const [name, date, time, venue] = pipes(line);
+      const row = (k, v) => v ? `<tr><td class="dm" style="padding:6px 0;font:700 11px ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${L.dim};width:80px;vertical-align:top">${k}</td><td class="tx" style="padding:6px 0;font:600 15px ${FONT};color:${L.text}">${esc(v)}</td></tr>` : '';
+      out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="ln" style="margin:6px 0 24px;border:1px solid ${L.line};border-left:4px solid ${L.red};border-radius:10px"><tr><td style="padding:16px 20px">${name ? `<p class="tx" style="margin:0 0 6px;font:800 18px ${FONT};color:${L.text}">${esc(name)}</p>` : ''}<table role="presentation" cellpadding="0" cellspacing="0">${row('Date', date)}${row('Time', time)}${row('Venue', venue)}</table></td></tr></table>`);
+      continue;
+    }
+    if (line === '---') { flushPara(); flushList(); out.push(`<hr class="ln" style="border:0;border-top:1px solid ${L.line};margin:26px 0">`); continue; }
+    if ((m = line.match(/^#\s+(.*)/))) {
+      flushPara(); flushList();
+      out.push(`<h1 class="tx" style="margin:6px 0 14px;font:800 32px/1.12 ${FONT};letter-spacing:-.02em;color:${L.text}">${inline(m[1])}</h1>`);
+      continue;
+    }
     if ((m = line.match(/^##\s+(.*)/))) {
       flushPara(); flushList();
       out.push(personal
@@ -94,13 +121,34 @@ function bodyHtml(body, style) {
     flushList();
     para.push(line);
   }
-  flushPara(); flushList();
+  flushProducts(); flushPara(); flushList();
   return out.join('\n');
+}
+
+const pipes = line => line.split('|').slice(1).map(x => x.trim());
+
+// ::product | picture | name | price | link   -> two-across product cards (one per row on phones)
+function productGrid(items) {
+  const card = ([img, name, price, href]) => {
+    const link = /^https?:/.test(href || '') ? href : 'https://torqevents.com/pages/merchandise';
+    return `<td class="pcell" width="50%" valign="top" style="padding:0 6px 14px;width:50%"><a href="${esc(link)}" style="text-decoration:none">
+      ${/^https?:/.test(img || '') ? `<img src="${esc(img)}" width="248" alt="${esc(name || 'Product')}" style="display:block;width:100%;max-width:248px;height:auto;border:0;border-radius:12px;background:#f3f1ee">` : `<div style="height:248px;border-radius:12px;background:#f3f1ee"></div>`}
+      <p class="tx" style="margin:12px 0 2px;font:700 15px/1.35 ${FONT};color:${L.text}">${esc(name || '')}</p>
+      ${price ? `<p class="dm" style="margin:0 0 6px;font:600 14px ${FONT};color:${L.dim}">${esc(price)}</p>` : ''}
+      <p class="lk" style="margin:0;font:800 12px ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${L.red}">Shop now &rarr;</p></a></td>`;
+  };
+  const rows = [];
+  for (let i = 0; i < items.length; i += 2) rows.push(`<tr>${card(items[i])}${items[i + 1] ? card(items[i + 1]) : '<td class="pcell" width="50%" style="width:50%"></td>'}</tr>`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px -6px 10px;width:calc(100% + 12px)">${rows.join('')}</table>`;
 }
 
 export function toText(body, { unsubscribeUrl } = {}) {
   const t = String(body)
     .replace(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/gm, '')
+    .replace(/^::product\s*\|(.*)$/gm, (m, r) => { const [, name, price, link] = r.split('|').map(x => x.trim()); return `- ${name}${price ? ' (' + price + ')' : ''}${link ? ': ' + link : ''}`; })
+    .replace(/^::event\s*\|(.*)$/gm, (m, r) => r.split('|').map(x => x.trim()).filter(Boolean).join(' · '))
+    .replace(/^::image.*$/gm, '').replace(/^---$/gm, '')
+    .replace(/^#\s+(.*)$/gm, (m, h) => h.toUpperCase())
     .replace(/^##\s+(.*)$/gm, (m, h) => `\n${h.toUpperCase()}`)
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/gm, '$1: $2')
@@ -121,7 +169,7 @@ const DARK_CSS = `
 [data-ogsc] .bg{background:${D.bg}!important}[data-ogsc] .card{background:${D.card}!important}
 [data-ogsc] .ft{background:${D.soft}!important}[data-ogsc] .tx,[data-ogsc] .tx strong{color:${D.text}!important}
 [data-ogsc] .dm{color:${D.dim}!important}[data-ogsc] .rd,[data-ogsc] .lk{color:${D.red}!important}
-@media (max-width:620px){.pad{padding-left:22px!important;padding-right:22px!important}}
+@media (max-width:620px){.pad{padding-left:22px!important;padding-right:22px!important}.pcell{display:block!important;width:100%!important;padding:0 0 18px!important}.pcell img{max-width:100%!important}}
 `;
 
 export function renderEmail({ subject, body, preheader = '', assetBase, unsubscribeUrl, mailingAddress, style = 'branded' }) {

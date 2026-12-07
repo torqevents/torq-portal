@@ -68,7 +68,7 @@ export async function buildMessage(env, { to, subject, body, data = {}, marketin
     to: [to],
     reply_to: env.MAIL_REPLY_TO,
     subject: s,
-    html: renderEmail({ subject: s, body: b, style, preheader: b.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/[#*\[\]()]/g, '').split('\n').find(l => l.trim() && !/^(hi|hey|hello)\b/i.test(l.trim())) || '', assetBase: String(logoUrl || '').replace(/\/email\/logo\.png$/, ''), unsubscribeUrl: unsub, mailingAddress: env.MAILING_ADDRESS }),
+    html: renderEmail({ subject: s, body: b, style, preheader: (b.split('\n').map(l => l.trim()).find(l => l && !/^(hi|hey|hello)\b/i.test(l) && !/^(::|---|#|\[|!\[|-\s|\d+\.)/.test(l)) || '').replace(/[*\[\]()]/g, ''), assetBase: String(logoUrl || '').replace(/\/email\/logo\.png$/, ''), unsubscribeUrl: unsub, mailingAddress: env.MAILING_ADDRESS }),
     text: toText(b, { unsubscribeUrl: unsub }),
   };
   if (unsub) msg.headers = { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };

@@ -623,36 +623,36 @@ ${SIGN}`,
   },
 
   // ── Campaigns (to subscribers) ──────────────────────────
+  // Built from design blocks: ::image, # headline, ## label, ::product, ::event, [button](link), ---
   {
     id: 'campaign_merch', group: 'Campaigns', name: 'New merch drop', marketing: true,
-    subject: 'New TORQ merch just dropped',
-    body: `![TORQ merch drop]({{asset_base}}/email/hero.jpg)
+    subject: 'The new TORQ drop is live',
+    body: `::image | {{asset_base}}/email/hero.jpg | https://torqevents.com/pages/merchandise
 
 ## New Drop
-The latest **TORQ** collection is live. Limited quantities, and once it's gone, it's gone.
+# Built for the culture.
+The latest **TORQ** collection just landed. Premium fits, limited runs, and once a size is gone, it's gone.
 
-- **Product name:** short description
-- **Product name:** short description
+::product | {{asset_base}}/email/product-black.jpg | TORQ Premium Tee · TorqBlack | $29.75 | https://torqevents.com/products/copy-of-torq-premium-t-shirt-ultrawhite-2
+::product | {{asset_base}}/email/product-white.jpg | TORQ Premium Tee · UltraWhite | $29.75 | https://torqevents.com/products/torq-premium-t-shirt-ultrawhite
 
-[Shop the Drop](https://torqevents.com/pages/merchandise)
+[Shop the Full Drop](https://torqevents.com/pages/merchandise)
 
-Wear it to **{{event_name}}** on {{event_date}} and tag **@thetorqevents** for a chance to be featured.
+---
+Rock it at **{{event_name}}** on {{event_date}} and tag **@thetorqevents** for a chance to be featured.
 
 ${SIGN}`,
   },
   {
     id: 'campaign_tickets', group: 'Campaigns', name: 'Tickets on sale', marketing: true,
     subject: 'Tickets are live: {{event_name}}',
-    body: `![{{event_name}}]({{asset_base}}/email/hero.jpg)
+    body: `::image | {{asset_base}}/email/hero.jpg | https://linktr.ee/torqevents
 
 ## Tickets Are Live
-**{{event_name}}** is coming, and tickets are on sale now.
+# Our biggest show yet.
+**{{event_name}}** is coming, and tickets are on sale now. Our shows sell out fast, so lock yours in early.
 
-- **Date:** {{event_date}}
-- **Time:** {{event_time}}
-- **Venue:** {{event_venue}}
-
-Our shows sell out fast, so grab yours early.
+::event | {{event_name}} | {{event_date}} | {{event_time}} | {{event_venue}}
 
 [Get Tickets](https://linktr.ee/torqevents)
 
@@ -661,13 +661,16 @@ ${SIGN}`,
   {
     id: 'campaign_lineup', group: 'Campaigns', name: 'Lineup / car reveal', marketing: true,
     subject: 'First look at the {{event_name}} lineup',
-    body: `![Lineup preview]({{asset_base}}/email/hero.jpg)
+    body: `::image | {{asset_base}}/email/hero.jpg
 
-## The Lineup Is Coming Together
-Here's a first look at some of the builds rolling into **{{event_name}}** on {{event_date}}.
+## Lineup Reveal
+# The builds are rolling in.
+Here's a first look at some of the cars pulling into **{{event_name}}**.
 
-- **Car:** owner / build details
-- **Car:** owner / build details
+::product | {{asset_base}}/email/hero.jpg | Car name | Owner · @handle | https://instagram.com/thetorqevents
+::product | {{asset_base}}/email/hero.jpg | Car name | Owner · @handle | https://instagram.com/thetorqevents
+
+::event | {{event_name}} | {{event_date}} | {{event_time}} | {{event_venue}}
 
 [Get Tickets](https://linktr.ee/torqevents)
 
@@ -676,16 +679,18 @@ ${SIGN}`,
   {
     id: 'campaign_update', group: 'Campaigns', name: 'General update / newsletter', marketing: true,
     subject: "What's new at TorqEvents",
-    body: `![TorqEvents]({{asset_base}}/email/hero.jpg)
+    body: `::image | {{asset_base}}/email/hero.jpg
 
-## What's New
-Here's what's happening at **TorqEvents**.
+## The TORQ Report
+# What's new at TorqEvents.
+Here's everything happening in the TORQ world right now.
 
 - **Headline:** one or two sentences
 - **Headline:** one or two sentences
 
+---
 ## Next Show
-**{{event_name}}** · {{event_date}} · {{event_venue}}
+::event | {{event_name}} | {{event_date}} | {{event_time}} | {{event_venue}}
 
 [Follow TorqEvents](https://linktr.ee/torqevents)
 
@@ -693,13 +698,12 @@ ${SIGN}`,
   },
   {
     id: 'campaign_recap', group: 'Campaigns', name: 'Show recap + photos', marketing: true,
-    subject: '{{event_name}} recap: photos are up',
-    body: `![Show recap]({{asset_base}}/email/hero.jpg)
+    subject: '{{event_name}} recap: the photos are up',
+    body: `::image | {{asset_base}}/email/hero.jpg | https://instagram.com/thetorqevents
 
-## Thank You
-**{{event_name}}** was one for the books. Thank you to every owner, sponsor, creator and fan who came out.
-
-Photos and videos are up now. Find yourself and tag **@thetorqevents**.
+## Show Recap
+# That was one for the books.
+Thank you to every owner, sponsor, creator and fan who pulled up to **{{event_name}}**. The photos and videos are live now. Find yourself and tag **@thetorqevents**.
 
 [See the Photos](https://instagram.com/thetorqevents)
 

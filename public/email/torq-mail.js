@@ -85,6 +85,23 @@
 .tm-go{background:#e2222c;color:#fff}.tm-go:disabled{opacity:.5;cursor:default}.tm-ghost{background:#1b1816;color:#f3efe9;border:1px solid #2a2622}
 .tm-msg{font:600 13px Manrope,system-ui,sans-serif}.tm-msg.err{color:#ff6b72}.tm-msg.ok{color:#4ade80}
 .tm-when{width:auto!important}
+.tb{background:#1b1816;border:1px solid #2a2622;border-radius:12px;margin-bottom:10px;overflow:hidden}.tb:hover{border-color:#3a3530}
+.tb-h{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:1px solid #2a2622;font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a39d95}
+.tb-h i{font-style:normal;color:#e2222c;font-size:13px}.tb-h .sp{flex:1}
+.tb-h button{background:none;border:0;color:#6f6962;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}.tb-h button:hover{color:#f3efe9;background:#2a2622}
+.tb-b{padding:10px 12px;display:grid;gap:8px}
+.tb input,.tb textarea{background:#141210!important}
+.tb-img{display:flex;gap:10px;align-items:center}.tb-img img{width:88px;height:64px;object-fit:cover;border-radius:8px;background:#0a0908;flex:none}
+.tb-up{background:#2a2622;border:1px dashed #3a3530;color:#f3efe9;border-radius:8px;padding:8px 12px;font:700 12px Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.tb-up:hover{border-color:#e2222c}
+.tb-prod{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tb-pi{background:#141210;border:1px solid #2a2622;border-radius:10px;padding:8px;display:grid;gap:6px;position:relative}
+.tb-pi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#0a0908;cursor:pointer}
+.tb-pi .x{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);border:0;color:#fff;cursor:pointer}
+.tb-pi input{padding:7px 9px!important;font-size:12.5px!important}
+.tb-add{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed #3a3530;border-radius:12px}
+.tb-add span{width:100%;font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6f6962}
+.tb-add button{background:#141210;border:1px solid #2a2622;color:#f3efe9;border-radius:999px;padding:6px 11px;font:700 12px Manrope,system-ui,sans-serif;cursor:pointer}.tb-add button:hover{border-color:#e2222c;color:#fff}
+.tb-note{color:#a39d95;font-size:12.5px}
 @media(max-width:860px){.tm-main{grid-template-columns:1fr}.tm-ed{border-right:0;border-bottom:1px solid #2a2622}.tm{height:100%}.tm-frame iframe{min-height:480px}}
 `;
 
@@ -153,9 +170,12 @@
         <div class="tm-row"><input data-f="event_time" placeholder="Time" value="${esc(state.fields.event_time)}"><input data-f="event_venue" placeholder="Venue" value="${esc(state.fields.event_venue)}"></div>
         <div style="margin-top:8px"><input data-f="deadline" placeholder="Deadline" value="${esc(state.fields.deadline)}"></div>
       </div>
-      <div><label>Message</label><textarea class="tm-body" data-k="body">${esc(state.body)}</textarea>
-        <p class="tm-hint"><code>**bold**</code> &nbsp;<code>## Heading</code> &nbsp;<code>- list</code> &nbsp;<code>[Button](https://…)</code> &nbsp;<code>![Photo](link)</code> &nbsp;<code>{{first_name}}</code> fills in each person's name.</p>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="tm-btn tm-ghost" data-img style="padding:7px 12px;font-size:12px">Add image</button><button type="button" class="tm-btn tm-ghost" data-btnins style="padding:7px 12px;font-size:12px">Add button</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-imgf></div></div>
+      <div><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><label style="margin:0;flex:1">Message</label><div class="tm-sw"><button type="button" data-edmode="design" class="on">Design</button><button type="button" data-edmode="text">Text</button></div></div>
+        <div data-builder></div>
+        <div data-textmode hidden><textarea class="tm-body" data-k="body">${esc(state.body)}</textarea>
+        <p class="tm-hint"><code>**bold**</code> &nbsp;<code># Big headline</code> &nbsp;<code>## Label</code> &nbsp;<code>- list</code> &nbsp;<code>[Button](https://…)</code> &nbsp;<code>{{first_name}}</code> fills in each person's name.</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="tm-btn tm-ghost" data-img style="padding:7px 12px;font-size:12px">Add image</button><button type="button" class="tm-btn tm-ghost" data-btnins style="padding:7px 12px;font-size:12px">Add button</button></div></div>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-imgf></div>
       <div><label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#f3efe9"><input type="checkbox" data-k="marketing" style="width:auto" ${state.marketing ? 'checked' : ''}> Promotional email (adds an unsubscribe link, skips people who unsubscribed)</label></div>`;
 
     pv.innerHTML = `<div class="tm-pvh"><span>Preview</span><b data-psubj></b><span class="sp"></span><div class="tm-dev"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div><div class="tm-dev"><button data-dev="desktop" class="on">Desktop</button><button data-dev="mobile">Phone</button></div></div><div class="tm-frame"><iframe title="Email preview" sandbox="allow-popups"></iframe></div>`;
@@ -210,6 +230,100 @@
       }
       preview();
     }
+    /* ---------- Design mode: visual blocks ---------- */
+    const BLOCKS = {
+      image: ['▣', 'Photo'], headline: ['H', 'Big headline'], label: ['—', 'Small red label'], text: ['¶', 'Text'],
+      products: ['▦', 'Products'], button: ['⬭', 'Button'], event: ['◷', 'Show details'], divider: ['―', 'Divider'], pass: ['⌗', 'Check-in QR pass'],
+    };
+    const pipe = l => l.split('|').slice(1).map(x => x.trim());
+    function parseBlocks(body) {
+      const out = []; let text = [];
+      const flush = () => { while (text.length && !text[text.length - 1].trim()) text.pop(); while (text.length && !text[0].trim()) text.shift(); if (text.length) out.push({ t: 'text', text: text.join('\n') }); text = []; };
+      for (const raw of String(body).replace(/\r/g, '').split('\n')) {
+        const l = raw.trim(); let m;
+        if (l.startsWith('::product')) { flush(); const [img, name, price, link] = pipe(l); const last = out[out.length - 1]; const it = { img: img || '', name: name || '', price: price || '', link: link || '' }; if (last && last.t === 'products' && !last.closed) last.items.push(it); else out.push({ t: 'products', items: [it] }); continue; }
+        if (out.length && out[out.length - 1].t === 'products' && l) out[out.length - 1].closed = true;
+        if (l.startsWith('::image')) { flush(); const [src, link, caption] = pipe(l); out.push({ t: 'image', src: src || '', link: link || '', caption: caption || '' }); continue; }
+        if ((m = l.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/)) && !/qr/i.test(m[1])) { flush(); out.push({ t: 'image', src: m[2], link: '', caption: '' }); continue; }
+        if (l.startsWith('::event')) { flush(); out.push({ t: 'event' }); continue; }
+        if (/^\{\{\s*pass_block\s*\}\}$/.test(l)) { flush(); out.push({ t: 'pass' }); continue; }
+        if (l === '---') { flush(); out.push({ t: 'divider' }); continue; }
+        if ((m = l.match(/^#\s+(.*)/))) { flush(); out.push({ t: 'headline', text: m[1] }); continue; }
+        if ((m = l.match(/^##\s+(.*)/))) { flush(); out.push({ t: 'label', text: m[1] }); continue; }
+        if ((m = l.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/))) { flush(); out.push({ t: 'button', label: m[1], link: m[2] }); continue; }
+        text.push(raw);
+      }
+      flush();
+      return out;
+    }
+    const clean = v => String(v || '').replace(/\|/g, '/').trim();
+    function serialize(blocks) {
+      return blocks.map(b => ({
+        image: () => b.src ? `::image | ${clean(b.src)} | ${clean(b.link)} | ${clean(b.caption)}`.replace(/(\s\|\s)+$/, '') : '',
+        headline: () => b.text ? `# ${b.text.trim()}` : '',
+        label: () => b.text ? `## ${b.text.trim()}` : '',
+        text: () => (b.text || '').trim(),
+        products: () => b.items.filter(i => i.img || i.name).map(i => `::product | ${clean(i.img)} | ${clean(i.name)} | ${clean(i.price)} | ${clean(i.link)}`).join('\n'),
+        button: () => b.label && b.link ? `[${b.label.replace(/[\[\]]/g, '')}](${/^https?:/.test(b.link) ? b.link.trim() : 'https://' + b.link.trim()})` : '',
+        event: () => '::event | {{event_name}} | {{event_date}} | {{event_time}} | {{event_venue}}',
+        divider: () => '---',
+        pass: () => '{{pass_block}}',
+      })[b.t]()).filter(Boolean).join('\n\n');
+    }
+    let blocks = parseBlocks(state.body), edMode = 'design';
+    const builder = ed.querySelector('[data-builder]');
+    const pic = u => String(u || '').replace(/\{\{\s*asset_base\s*\}\}/g, location.origin);
+    const inp = (k, v, ph, extra = '') => `<input data-bf="${k}" value="${esc(v || '')}" placeholder="${esc(ph)}" ${extra}>`;
+    function blockBody(b, i) {
+      switch (b.t) {
+        case 'image': return `<div class="tb-img">${b.src ? `<img src="${esc(pic(b.src))}" alt="">` : ''}<button type="button" class="tb-up" data-upload="${i}">${b.src ? 'Replace photo' : 'Upload photo'}</button></div>${inp('link', b.link, 'Link when tapped (optional)')}${inp('caption', b.caption, 'Caption (optional)')}`;
+        case 'headline': return inp('text', b.text, 'Built for the culture.');
+        case 'label': return inp('text', b.text, 'New Drop');
+        case 'text': return `<textarea data-bf="text" rows="${Math.min(10, Math.max(3, (b.text || '').split('\n').length + 1))}" placeholder="Write here. **bold** and - lists work.">${esc(b.text || '')}</textarea>`;
+        case 'products': return `<div class="tb-prod">${b.items.map((it, j) => `<div class="tb-pi">${it.img ? `<img src="${esc(pic(it.img))}" alt="" data-upload="${i}:${j}" title="Replace photo">` : `<button type="button" class="tb-up" data-upload="${i}:${j}" style="aspect-ratio:1">Upload photo</button>`}<button type="button" class="x" data-delitem="${i}:${j}" title="Remove">×</button><input data-pf="${j}:name" value="${esc(it.name)}" placeholder="Product name"><input data-pf="${j}:price" value="${esc(it.price)}" placeholder="Price"><input data-pf="${j}:link" value="${esc(it.link)}" placeholder="Product link"></div>`).join('')}</div><button type="button" class="tb-up" data-additem="${i}">+ Add product</button>`;
+        case 'button': return `<div class="tm-row">${inp('label', b.label, 'Shop Now')}${inp('link', b.link, 'https://torqevents.com/…')}</div>`;
+        case 'event': return `<div class="tb-note">Shows the name, date, time and venue of the show picked above.</div>`;
+        case 'divider': return `<div class="tb-note">A thin line to separate sections.</div>`;
+        case 'pass': return `<div class="tb-note">Each person's own check-in QR code, pass code and parking spot.</div>`;
+      }
+    }
+    function drawBlocks() {
+      builder.innerHTML = blocks.map((b, i) => `<div class="tb" data-bi="${i}"><div class="tb-h"><i>${BLOCKS[b.t][0]}</i>${BLOCKS[b.t][1]}<span class="sp"></span><button type="button" data-mv="${i}:-1" title="Move up">↑</button><button type="button" data-mv="${i}:1" title="Move down">↓</button><button type="button" data-del="${i}" title="Remove">✕</button></div><div class="tb-b">${blockBody(b, i)}</div></div>`).join('') +
+        `<div class="tb-add"><span>Add a section</span>${Object.entries(BLOCKS).map(([k, [ic, n]]) => `<button type="button" data-addb="${k}">${ic}&nbsp; ${n}</button>`).join('')}</div>`;
+    }
+    function syncFromBlocks() { state.body = serialize(blocks); $('[data-k="body"]').value = state.body; refreshMeta(); preview(); }
+    let uploadTarget = null;
+    builder.addEventListener('input', e => {
+      const card = e.target.closest('[data-bi]'); if (!card) return; const b = blocks[+card.dataset.bi];
+      if (e.target.dataset.bf) b[e.target.dataset.bf] = e.target.value;
+      if (e.target.dataset.pf) { const [j, k] = e.target.dataset.pf.split(':'); b.items[+j][k] = e.target.value; }
+      syncFromBlocks();
+    });
+    builder.addEventListener('click', e => {
+      const t = e.target.closest('button,img'); if (!t) return;
+      const d = t.dataset;
+      if (d.addb) { const nb = { t: d.addb }; if (d.addb === 'products') nb.items = [{ img: '', name: '', price: '', link: '' }, { img: '', name: '', price: '', link: '' }]; if (d.addb === 'button') { nb.label = 'Shop Now'; nb.link = 'https://torqevents.com/pages/merchandise'; } blocks.push(nb); drawBlocks(); syncFromBlocks(); builder.querySelector(`[data-bi="${blocks.length - 1}"]`).scrollIntoView({ block: 'nearest' }); return; }
+      if (d.del !== undefined) { blocks.splice(+d.del, 1); drawBlocks(); return syncFromBlocks(); }
+      if (d.mv) { const [i, dir] = d.mv.split(':').map(Number), j = i + dir; if (j < 0 || j >= blocks.length) return; [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; drawBlocks(); return syncFromBlocks(); }
+      if (d.additem) { blocks[+d.additem].items.push({ img: '', name: '', price: '', link: '' }); drawBlocks(); return syncFromBlocks(); }
+      if (d.delitem) { const [i, j] = d.delitem.split(':').map(Number); blocks[i].items.splice(j, 1); if (!blocks[i].items.length) blocks.splice(i, 1); drawBlocks(); return syncFromBlocks(); }
+      if (d.upload !== undefined) { uploadTarget = d.upload; $('[data-imgf]').click(); }
+    });
+    async function uploadFile(f) {
+      const blob = await shrink(f);
+      const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': blob.type, 'x-file-name': f.name.slice(0, 80), authorization: 'Bearer ' + (token() || '') }, body: blob });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed.');
+      return j.url;
+    }
+    function setEdMode(m) {
+      if (m === edMode) return;
+      if (m === 'design') { blocks = parseBlocks($('[data-k="body"]').value); drawBlocks(); }
+      edMode = m;
+      builder.hidden = m !== 'design'; ed.querySelector('[data-textmode]').hidden = m !== 'text';
+      ed.querySelectorAll('[data-edmode]').forEach(b => b.classList.toggle('on', b.dataset.edmode === m));
+    }
+    ed.querySelectorAll('[data-edmode]').forEach(b => b.onclick = () => setEdMode(b.dataset.edmode));
+    drawBlocks();
     function paintStyle() {}
     function insertAtCursor(text) {
       const ta = $('[data-k="body"]'), st = ta.selectionStart ?? ta.value.length;
@@ -236,6 +350,16 @@
       if (!e.target.matches('[data-imgf]')) return;
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       msg('Uploading image…');
+      if (uploadTarget !== null) {
+        const tgt = String(uploadTarget); uploadTarget = null;
+        try {
+          const url = await uploadFile(f);
+          if (tgt.includes(':')) { const [i, j] = tgt.split(':').map(Number); blocks[i].items[j].img = url; if (!blocks[i].items[j].name) blocks[i].items[j].name = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' '); }
+          else blocks[+tgt].src = url;
+          drawBlocks(); syncFromBlocks(); msg('Photo added', 'ok');
+        } catch (x) { msg(x.message, 'err'); }
+        return;
+      }
       try {
         const blob = await shrink(f);
         const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': blob.type, 'x-file-name': f.name.slice(0, 80), authorization: 'Bearer ' + (token() || '') }, body: blob });
@@ -251,7 +375,7 @@
       const t = tplOf(e.target.value);
       const dirty = state.body !== tplOf(state.template).body || state.subject !== tplOf(state.template).subject;
       if (dirty && !confirm('Switch template? Your edits to this message will be replaced.')) { e.target.value = state.template; return; }
-      state.template = t.id; state.subject = t.subject; state.body = t.body; state.marketing = !!t.marketing; state.style = t.style || 'branded'; paintStyle();
+      state.template = t.id; state.subject = t.subject; state.body = t.body; state.marketing = !!t.marketing; state.style = t.style || 'branded'; paintStyle(); blocks = parseBlocks(t.body); drawBlocks();
       $('[data-k="subject"]').value = t.subject; $('[data-k="body"]').value = t.body; $('[data-k="marketing"]').checked = state.marketing;
       refreshMeta(); preview();
     });
