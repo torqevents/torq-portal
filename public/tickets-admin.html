@@ -75,6 +75,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .modal .card{width:min(460px,100%)}
 @media(max-width:900px){.g5{grid-template-columns:1fr 1fr}.g2,.g2e,.scan{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.hide-m{display:none}}
+@media(max-width:420px){.card{overflow-x:auto}.card ol b{overflow-wrap:anywhere}th,td{padding:8px 6px}.g5{grid-template-columns:1fr}.wrap{padding:20px 14px 80px}.card{padding:14px}.kpi b{font-size:24px}.banner{flex-direction:column;align-items:flex-start}}
 @media(max-width:560px){h1{font-size:28px}.top{flex-wrap:wrap}.tabs{order:3;width:100%;overflow-x:auto}.tabs button{flex:1}}
 </style>
 </head>
@@ -358,7 +359,7 @@ async function viewSetup() {
     <div class="card" style="margin-bottom:12px"><div class="row"><h2>Promo codes</h2><span class="sp"></span><button class="btn sm" id="addP" ${ro}>+ Code</button></div><div id="promos"></div></div>
 
     <div class="card"><h2>Payments (Stripe)</h2><p style="color:var(--dim);margin:0">Status: <span class="pill ${S.pay}">${{ live: 'Live', test: 'Test mode', demo: 'Preview (not connected)', off: 'Not connected' }[S.pay]}</span> ${S.webhook ? '<span class="pill ok">Webhook set</span>' : '<span class="pill off">No webhook</span>'}</p>
-      <ol style="color:var(--dim);line-height:1.9;margin:12px 0 0;padding-left:20px"><li>Stripe Dashboard → Developers → API keys → copy the <b>Secret key</b>.</li><li>Cloudflare → torq-portal → Settings → Variables and Secrets → add secret <b>STRIPE_SECRET_KEY</b>.</li><li>Stripe → Developers → Webhooks → Add endpoint <b>https://tickets.torqevents.com/api/tix/stripe</b> with events <b>checkout.session.completed</b>, <b>checkout.session.expired</b>, <b>charge.refunded</b>.</li><li>Copy its signing secret into secret <b>STRIPE_WEBHOOK_SECRET</b>.</li></ol></div>`;
+      <ol style="color:var(--dim);line-height:1.9;margin:12px 0 0;padding-left:20px;overflow-wrap:anywhere"><li>Stripe Dashboard → Developers → API keys → copy the <b>Secret key</b>.</li><li>Cloudflare → torq-portal → Settings → Variables and Secrets → add secret <b>STRIPE_SECRET_KEY</b>.</li><li>Stripe → Developers → Webhooks → Add endpoint <b>https://tickets.torqevents.com/api/tix/stripe</b> with events <b>checkout.session.completed</b>, <b>checkout.session.expired</b>, <b>charge.refunded</b>.</li><li>Copy its signing secret into secret <b>STRIPE_WEBHOOK_SECRET</b>.</li></ol></div>`;
   let PH = [ev.image, ...(() => { try { return JSON.parse(ev.gallery || '[]'); } catch (e) { return []; } })()].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i);
   const drawPh = () => {
     $('#photos').innerHTML = PH.map((u, i) => `<div class="p"><img src="${esc(u)}" alt="">${i ? '' : '<span class="pill ok c">Cover</span>'}${SET.admin ? `<div class="a">${i ? `<button type="button" data-cov="${i}">Make cover</button>` : ''}<button type="button" data-rm="${i}">Remove</button></div>` : ''}</div>`).join('') + (SET.admin ? `<label class="up"><input type="file" accept="image/*" multiple hidden id="phIn"><span>+ Add photos</span></label>` : '');
