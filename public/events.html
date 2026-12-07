@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Events · TORQ Team</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--sans:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Sora',var(--sans)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 380px at 50% -160px,rgba(226,34,44,.16),transparent 70%)}
+a{color:var(--red2)}button{font:inherit;color:inherit;cursor:pointer}
+h1{font:600 clamp(28px,4vw,38px)/1.1 var(--disp);letter-spacing:-.02em;margin:8px 0 6px}h2{font:700 16px var(--sans);margin:0 0 4px}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(10,9,8,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{height:20px}.top .tag{font:700 10px var(--mono);letter-spacing:.2em;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 9px;border-radius:999px}.top .sp{flex:1}
+.wrap{position:relative;max-width:1080px;margin:0 auto;padding:26px 20px 110px}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+.lede{color:var(--dim);margin:0 0 22px;max-width:640px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 14px;font:800 13px var(--sans);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--dim2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}.btn:disabled{opacity:.5;cursor:default}.btn.warn{color:var(--red2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:800 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--panel2);color:var(--dim2)}
+.pill.on{background:var(--okbg);color:var(--ok)}.pill.draft{background:var(--warnbg);color:var(--warn)}.pill.past{background:var(--panel2);color:var(--dim)}
+.shows{display:grid;gap:14px}
+.show{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.show .cov{min-height:150px;background:linear-gradient(135deg,#2a0b0d,#0e0b0a);background-size:cover;background-position:center;position:relative}
+.show .cov .tq{position:absolute;inset:0;display:grid;place-items:center}.show .cov .tq img{width:70px;opacity:.6}
+.show .body{padding:18px 20px;display:grid;gap:10px}
+.show h3{margin:0;font:600 21px/1.2 var(--disp)}
+.show .meta{color:var(--dim);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.nums{display:flex;gap:18px;color:var(--dim);font-size:13px}.nums b{color:var(--text);font-size:15px}
+.empty{color:var(--dim);text-align:center;padding:30px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{background:none;border:0;color:var(--dim);padding:6px 14px;border-radius:999px;font:700 13px var(--sans)}.seg button.on{background:var(--text);color:#0a0908}
+/* editor */
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.sec .n{font:700 11px var(--mono);letter-spacing:.18em;color:var(--dim2);margin-bottom:4px}
+.sec p.h{color:var(--dim);margin:0 0 14px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.g2{grid-column:span 2}.g4{grid-column:1/-1}
+label.l{display:block;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font:15px var(--sans);outline:none}.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.16)}
+textarea.in{resize:vertical;min-height:80px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.ph .p{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}.ph .p img{width:100%;height:100%;object-fit:cover}.ph .p .c{position:absolute;left:6px;top:6px}.ph .p .a{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}.ph .p .a button{border:0;border-radius:7px;background:rgba(0,0,0,.72);color:#fff;font:800 11px var(--sans);padding:5px 7px}
+.ph label.up{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed var(--line2);border-radius:12px;color:var(--dim);font-weight:800;cursor:pointer;text-align:center;padding:8px}.ph label.up:hover{border-color:var(--red);color:var(--text)}
+.pub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tog{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--line2);border-radius:14px;background:var(--panel2);cursor:pointer;transition:border-color .2s,background .2s}
+.tog.on{border-color:rgba(74,222,128,.45);background:linear-gradient(160deg,rgba(74,222,128,.08),var(--panel2))}
+.tog input{display:none}
+.sw{flex:none;width:40px;height:24px;border-radius:99px;background:#3a3530;position:relative;transition:background .2s;margin-top:2px}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on .sw{background:var(--ok)}.tog.on .sw::after{transform:translateX(16px)}
+.tog b{display:block;font-size:14.5px}.tog span{color:var(--dim);font-size:12.5px}
+.always{margin-top:12px;color:var(--dim);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(10,9,8,.9);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.savebar .in2{max-width:1080px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--text);color:#0a0908;padding:10px 16px;border-radius:10px;font-weight:800;z-index:90}
+.err{color:var(--red2);font-weight:700}
+.legacy{margin-top:26px}
+@media(max-width:760px){.show{grid-template-columns:1fr}.show .cov{min-height:140px}.grid{grid-template-columns:1fr 1fr}.pub{grid-template-columns:1fr}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.g2{grid-column:auto}.wrap{padding:20px 14px 110px}}
+</style>
+</head>
+<body>
+<div class="top"><a href="/"><img src="/email/logo.png" alt="TORQ"></a><span class="tag">EVENTS</span><span class="sp"></span><a class="btn sm" href="/">← Portal</a></div>
+<div class="wrap" id="app"><div class="empty">Loading…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script>
+const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ET = 'America/New_York';
+const app = $('#app');
+const toast = t => { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); };
+const money = c => '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const TICKETS = location.hostname.endsWith('torqevents.com') ? 'https://tickets.torqevents.com' : location.origin + '/tickets';
+function token() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v && v.access_token) return v.access_token; } } } catch (e) {} return null; }
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j;
+}
+// Atlanta-time helpers for <input type="datetime-local">
+const toLocal = iso => { if (!iso) return ''; const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
+const fromLocal = v => { if (!v) return ''; const g = new Date(v + ':00Z'); const off = new Date(g.toLocaleString('en-US', { timeZone: ET })) - new Date(g.toLocaleString('en-US', { timeZone: 'UTC' })); return new Date(g.getTime() - off).toISOString(); };
+const fWhen = e => { if (!e.starts_at) return 'Date to be set'; const d = new Date(e.starts_at), t = x => x.toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' }); return `${d.toLocaleDateString('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · ${t(d)}${e.ends_at ? ' – ' + t(new Date(e.ends_at)) : ''}`; };
+
+let SHOWS = [], LEGACY = [], ADMIN = false, VIEW = 'upcoming';
+
+async function load() {
+  const [a, f] = await Promise.all([api('/api/shows/all'), sb.from('events').select('*').order('created_at', { ascending: false })]);
+  SHOWS = a.shows || [];
+  const linked = new Set(SHOWS.map(s => String(s.supa_id || '')));
+  LEGACY = (f.data || []).filter(e => !linked.has(String(e.id)));
+  try { const { data: { session } } = await sb.auth.getSession(); const { data: p } = await sb.from('team_profiles').select('role,is_super').eq('id', session.user.id).maybeSingle(); ADMIN = !!(p && (p.role === 'admin' || p.is_super)); } catch (e) {}
+}
+
+/* ---------------- list ---------------- */
+function list() {
+  document.title = 'Events · TORQ Team';
+  const now = new Date().toISOString();
+  const by = { upcoming: SHOWS.filter(s => !s.archived && (s.ends_at || s.starts_at || '9') >= now), past: SHOWS.filter(s => !s.archived && (s.ends_at || s.starts_at || '9') < now), archived: SHOWS.filter(s => s.archived) };
+  const rows = by[VIEW];
+  app.innerHTML = `<div class="row"><div><div class="eyebrow">Team · Events</div><h1>Events</h1></div><span class="sp"></span>${ADMIN ? `<a class="btn red" href="#new">+ New show</a>` : ''}</div>
+    <p class="lede">Create a show once and choose where it goes live: VIP tickets, car submissions and media passes. Check-in, TORQ VOTE, the Team Hub and the Email Center list every show automatically.</p>
+    <div class="row" style="margin-bottom:14px"><div class="seg">${[['upcoming', 'Upcoming'], ['past', 'Past'], ['archived', 'Archived']].map(([k, n]) => `<button class="${VIEW === k ? 'on' : ''}" data-v="${k}">${n} (${by[k].length})</button>`).join('')}</div></div>
+    <div class="shows">${rows.map(showCard).join('') || `<div class="card empty">${VIEW === 'upcoming' ? 'No upcoming shows yet. Click “New show” to create one.' : 'Nothing here.'}</div>`}</div>
+    ${LEGACY.length ? `<div class="legacy"><h2>Older shows in the forms</h2><p class="lede" style="font-size:13.5px">These were created before the Events page (in Vehicle Submissions). Import one to manage it here and sell tickets for it.</p><div class="card" style="padding:6px 14px">${LEGACY.map(e => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(e.name)}</b><div style="color:var(--dim);font-size:13px">${esc([e.event_date, e.location].filter(Boolean).join(' · '))}${e.active ? ' · <span style="color:var(--ok)">open for car submissions</span>' : ''}</div></div><span class="sp"></span>${ADMIN ? `<button class="btn sm" data-imp="${esc(e.id)}">Import</button>` : ''}</div>`).join('')}</div></div>` : ''}`;
+  $$('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; list(); });
+  $$('[data-imp]').forEach(b => b.onclick = () => { location.hash = 'import/' + b.dataset.imp; });
+  $$('[data-arch]').forEach(b => b.onclick = () => archive(SHOWS.find(s => s.id === b.dataset.arch), !!b.dataset.restore));
+  $$('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Ticket link copied'); } catch (e) { prompt('Copy this link:', b.dataset.copy); } });
+}
+function showCard(s) {
+  const vip = (s.types || [])[0], sec = s.sectors || {}, past = (s.ends_at || s.starts_at || '9') < new Date().toISOString();
+  const link = `${TICKETS}/?e=${encodeURIComponent(s.slug)}`;
+  const live = sec.tickets || sec.vehicles || sec.media;
+  return `<article class="show"><div class="cov" style="${s.image ? `background-image:url('${esc(s.image)}')` : ''}">${s.image ? '' : '<div class="tq"><img src="/favicon.png" alt=""></div>'}</div>
+    <div class="body"><div class="row"><h3>${esc(s.name)}</h3><span class="pill ${s.archived ? 'past' : past ? 'past' : live ? 'on' : 'draft'}">${s.archived ? 'Archived' : past ? 'Past' : live ? 'Published' : 'Draft'}</span></div>
+      <div class="meta">${esc(fWhen(s))}${s.venue ? ' · ' + esc(s.venue) : ''}${s.city ? ', ' + esc(s.city) : ''}</div>
+      <div class="chips"><span class="pill ${sec.tickets ? 'on' : ''}">${sec.tickets ? '●' : '○'} VIP tickets</span><span class="pill ${sec.vehicles ? 'on' : ''}">${sec.vehicles ? '●' : '○'} Car submissions</span><span class="pill ${sec.media ? 'on' : ''}">${sec.media ? '●' : '○'} Media passes</span>${s.supa_id ? '<span class="pill on">● Check-in &amp; voting</span>' : ''}</div>
+      <div class="nums">${vip ? `<span><b>${vip.sold || 0}</b>${vip.capacity ? ' / ' + vip.capacity : ''} VIP sold</span><span><b>${money(s.sales.gross)}</b> revenue</span><span>VIP ${money(vip.price_cents)}</span>` : '<span>No VIP ticket yet</span>'}</div>
+      <div class="row">${ADMIN ? `<a class="btn sm red" href="#edit/${esc(s.id)}">Edit</a>` : ''}<a class="btn sm" href="/tickets-admin">Sales</a>${sec.tickets ? `<button class="btn sm" data-copy="${esc(link)}">Copy ticket link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">View ticket page</a>` : ''}<span class="sp"></span>${ADMIN ? (s.archived ? `<button class="btn sm" data-arch="${esc(s.id)}" data-restore="1">Restore</button>` : `<button class="btn sm warn" data-arch="${esc(s.id)}">Archive</button>`) : ''}</div>
+    </div></article>`;
+}
+async function archive(s, restore) {
+  if (!s) return;
+  if (!restore && !confirm(`Archive ${s.name}? It comes off the ticket site and every form. Sales and check-ins stay saved.`)) return;
+  try {
+    await api('/api/shows/archive', { id: s.id, restore });
+    if (s.supa_id && !restore) await sb.from('events').update({ active: false }).eq('id', s.supa_id);
+    toast(restore ? 'Restored. Edit it to publish again.' : 'Archived'); await load(); list();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------------- editor ---------------- */
+let PH = [];
+function editor(s, legacy) {
+  const isNew = !s;
+  s = s || {};
+  if (legacy) s = { name: legacy.name, about: legacy.description, supa_id: legacy.id, confirmed_link: legacy.confirmed_link, starts_at: /^\d{4}-\d{2}-\d{2}/.test(legacy.event_date || '') ? fromLocal(legacy.event_date.slice(0, 10) + 'T12:00') : '', venue: (legacy.location || '').split(',')[0], city: (legacy.location || '').split(',').slice(1).join(',').trim(), sectors: { vehicles: legacy.active ? 1 : 0 } };
+  const sec = s.sectors || { tickets: 1, vehicles: 1, media: 1 };
+  const vip = (s.types || []).find(t => /vip/i.test(t.name)) || (s.types || [])[0] || { name: 'VIP', price_cents: 2999, capacity: 150, max_per_order: 6, perks: 'Early entry at 11:30 AM, check in at the TORQ booth|VIP lanyard + surprise gift (while supplies last)|15% off eligible TORQ merch at the show|Exclusive sponsor perks unlocked at checkout' };
+  PH = [s.image, ...(s.gallery || [])].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i);
+  document.title = (isNew ? 'New show' : s.name) + ' · TORQ Events';
+  app.innerHTML = `<a class="btn sm" href="#">← All events</a>
+    <div class="eyebrow" style="margin-top:16px">${isNew ? (legacy ? 'Import show' : 'New show') : 'Edit show'}</div><h1>${esc(s.name || 'New show')}</h1>
+    <p class="lede">Fill this in once. The toggles at the bottom decide where it goes live. Times are Atlanta time.</p>
+    <form id="f" novalidate>
+      <div class="sec"><div class="n">01</div><h2>The show</h2><p class="h">Shown on the ticket page, in forms and in emails.</p>
+        <div class="grid"><div class="g2"><label class="l">Show name</label><input class="in" name="name" value="${esc(s.name || '')}" placeholder="TORQ: Spring 2027" required></div>
+        <div class="g2"><label class="l">Headline</label><input class="in" name="tagline" value="${esc(s.tagline || '')}" placeholder="The first and biggest show of 2027."></div>
+        <div class="g4"><label class="l">About the show</label><textarea class="in" name="about" rows="3" placeholder="Builds, vendors, activations, music…">${esc(s.about || '')}</textarea></div></div></div>
+      <div class="sec"><div class="n">02</div><h2>When and where</h2><p class="h">The address powers the Directions buttons and the reminder emails.</p>
+        <div class="grid"><div class="g2"><label class="l">Starts</label><input class="in" type="datetime-local" name="starts" value="${esc(toLocal(s.starts_at))}" required></div><div class="g2"><label class="l">Ends</label><input class="in" type="datetime-local" name="ends" value="${esc(toLocal(s.ends_at))}"></div>
+        <div class="g2"><label class="l">Venue</label><input class="in" name="venue" value="${esc(s.venue || '')}" placeholder="The Forum"></div><div class="g2"><label class="l">Street address</label><input class="in" name="address" value="${esc(s.address || '')}" placeholder="5155 Peachtree Pkwy"></div>
+        <div class="g2"><label class="l">City, state, ZIP</label><input class="in" name="city" value="${esc(s.city || '')}" placeholder="Peachtree Corners, GA 30092"></div></div></div>
+      <div class="sec"><div class="n">03</div><h2>Photos</h2><p class="h">The first photo is the cover. They rotate across the top of the ticket page and fill the “See it live” strip.</p><div class="ph" id="photos"></div></div>
+      <div class="sec"><div class="n">04</div><h2>VIP tickets</h2><p class="h">Entry is free. This is the paid VIP ticket people buy on the ticket site.</p>
+        <div class="grid"><div><label class="l">Price ($)</label><input class="in" name="price" type="number" min="0" step="0.01" value="${(vip.price_cents / 100).toFixed(2)}"></div><div><label class="l">How many</label><input class="in" name="capacity" type="number" min="1" value="${esc(vip.capacity ?? '')}" placeholder="No limit"></div>
+        <div><label class="l">Max per order</label><input class="in" name="maxper" type="number" min="1" value="${esc(vip.max_per_order || 6)}"></div><div><label class="l">Sales end</label><input class="in" type="datetime-local" name="salesend" value="${esc(toLocal(vip.sales_end))}"></div>
+        <div class="g4"><label class="l">VIP perks · one per line</label><textarea class="in" name="perks" rows="4">${esc(String(vip.perks || '').split('|').join('\n'))}</textarea></div></div>
+        <p class="h" style="margin:10px 0 0">Sponsor perks, promo codes and extra ticket types live in <a href="/tickets-admin#setup">Tickets → Setup</a>.</p></div>
+      <div class="sec"><div class="n">05</div><h2>Publish to</h2><p class="h">Turn on each place this show should appear. Saving applies it right away.</p>
+        <div class="pub">
+          ${tog('tickets', 'VIP tickets', 'On sale at tickets.torqevents.com', sec.tickets)}
+          ${tog('vehicles', 'Car submissions', 'Listed on the vehicle submission form', sec.vehicles)}
+          ${tog('media', 'Media passes', 'Listed on the media pass form', sec.media)}
+        </div>
+        <div class="always">✓ <span>Check-in, TORQ VOTE, the Team Hub and the Email Center always include this show.</span></div>
+        <div class="grid" style="margin-top:14px"><div class="g4"><label class="l">Confirmed cars link (optional)</label><input class="in" name="confirmed_link" value="${esc(s.confirmed_link || '')}" placeholder="Used in car approval emails"></div></div></div>
+      <p class="err" id="er"></p>
+    </form>
+    <div class="savebar"><div class="in2"><span style="color:var(--dim);font-size:13px" id="sum"></span><span style="flex:1"></span><a class="btn" href="#">Cancel</a><button class="btn red" id="save">${isNew ? 'Create show' : 'Save changes'}</button></div></div>`;
+  drawPh();
+  const f = $('#f');
+  const sum = () => { const on = $$('.tog', f).filter(t => t.classList.contains('on')).map(t => $('b', t).textContent); $('#sum').textContent = on.length ? 'Live on: ' + on.join(', ') : 'Saved as a draft (not live anywhere)'; };
+  $$('.tog', f).forEach(t => t.onclick = e => { e.preventDefault(); t.classList.toggle('on'); $('input', t).checked = t.classList.contains('on'); sum(); });
+  sum();
+  $('#save').onclick = () => saveShow(s, vip, f);
+}
+const tog = (k, title, sub, on) => `<label class="tog ${on ? 'on' : ''}"><input type="checkbox" name="s_${k}" ${on ? 'checked' : ''}><span class="sw"></span><span><b>${title}</b><span>${sub}</span></span></label>`;
+function drawPh() {
+  $('#photos').innerHTML = PH.map((u, i) => `<div class="p"><img src="${esc(u)}" alt="">${i ? '' : '<span class="pill on c">Cover</span>'}<div class="a">${i ? `<button type="button" data-cov="${i}">Make cover</button>` : ''}<button type="button" data-rm="${i}">Remove</button></div></div>`).join('') + `<label class="up"><input type="file" accept="image/*" multiple hidden id="phIn"><span>+ Add photos</span></label>`;
+  $$('[data-rm]').forEach(b => b.onclick = () => { PH.splice(+b.dataset.rm, 1); drawPh(); });
+  $$('[data-cov]').forEach(b => b.onclick = () => { const [x] = PH.splice(+b.dataset.cov, 1); PH.unshift(x); drawPh(); });
+  $('#phIn').onchange = async e => {
+    const files = [...e.target.files], lab = e.target.parentElement.querySelector('span');
+    for (const [k, file] of files.entries()) { lab.textContent = `Uploading ${k + 1} of ${files.length}…`; try { PH.push(await uploadPhoto(file)); } catch (x) { toast(x.message); } }
+    drawPh();
+  };
+}
+async function uploadPhoto(file) {
+  const bmp = await createImageBitmap(file).catch(() => null); if (!bmp) throw new Error('Couldn’t read ' + file.name);
+  const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .84, blob; do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 1700000 && q > .4);
+  const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-file-name': file.name, authorization: 'Bearer ' + (token() || '') }, body: blob });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed'); return new URL(j.url).pathname;
+}
+async function saveShow(s, vip, f) {
+  const er = $('#er'), btn = $('#save'); er.textContent = '';
+  const d = Object.fromEntries(new FormData(f));
+  if (!d.name.trim() || !d.starts) { er.textContent = 'Add a show name and when it starts.'; scrollTo(0, 0); return; }
+  const sectors = { tickets: f.s_tickets.checked, vehicles: f.s_vehicles.checked, media: f.s_media.checked };
+  const starts_at = fromLocal(d.starts), ends_at = d.ends ? fromLocal(d.ends) : '';
+  const city = d.city.trim(), cityNoZip = city.replace(/\s+\d{5}(-\d{4})?$/, '');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    // 1) The shared show list the forms read (vehicle submissions, check-in, media, voting, hub, email).
+    const formRow = { name: d.name.trim(), event_date: d.starts.slice(0, 10), location: [d.venue.trim(), cityNoZip].filter(Boolean).join(', '), description: d.about.trim(), confirmed_link: d.confirmed_link.trim(), active: !!sectors.vehicles };
+    let supa_id = s.supa_id || null, warn = '';
+    if (supa_id) { const r = await sb.from('events').update(formRow).eq('id', supa_id); if (r.error) warn = r.error.message; }
+    else { const r = await sb.from('events').insert(formRow).select('id').single(); if (r.error) warn = r.error.message; else supa_id = r.data.id; }
+    // 2) The show + VIP ticket (ticket site, sales, emails).
+    const r2 = await api('/api/shows/save', {
+      id: s.id, supa_id, name: d.name, tagline: d.tagline, about: d.about, starts_at, ends_at, venue: d.venue, address: d.address, city, confirmed_link: d.confirmed_link, gallery: PH, sectors,
+      vip: { id: vip.id, name: vip.name || 'VIP', description: vip.description, price_cents: Math.round(parseFloat(d.price || 0) * 100), capacity: d.capacity, max_per_order: d.maxper, sales_end: d.salesend ? fromLocal(d.salesend) : '', perks: d.perks.split('\n').map(x => x.trim()).filter(Boolean).join('|'), badge: vip.badge || 'Limited' },
+    });
+    toast(warn ? 'Saved, but the forms list didn’t update: ' + warn : 'Saved and published');
+    await load(); location.hash = 'edit/' + r2.id;
+  } catch (x) { er.textContent = x.message; btn.disabled = false; btn.textContent = 'Save changes'; }
+}
+
+/* ---------------- start ---------------- */
+async function route() {
+  const h = location.hash.slice(1);
+  if (h === 'new') return ADMIN ? editor(null) : list();
+  if (h.startsWith('edit/')) { const s = SHOWS.find(x => x.id === h.slice(5)); return s && ADMIN ? editor(s) : list(); }
+  if (h.startsWith('import/')) { const e = LEGACY.find(x => String(x.id) === h.slice(7)); return e && ADMIN ? editor(null, e) : list(); }
+  list(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+(async () => {
+  window.torqMfaGate && window.torqMfaGate(sb);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="card empty"><div class="eyebrow">Team only</div><h1>Sign in first</h1><p class="lede" style="margin:0 auto 16px">Sign in to the TORQ Team Portal, then open Events again.</p><a class="btn red" href="/?next=events">Open the Team Portal</a></div>`; return; }
+  try { await load(); } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  route();
+})();
+</script>
+</body>
+</html>

@@ -63,6 +63,13 @@ const fmtDate = d => d ? new Date(String(d).length <= 10 ? d + 'T12:00:00' : d).
 let SHOWS = [];
 async function loadShows() {
   try { const { data } = await sb.from('events').select('id,name,event_date,location,active').order('event_date', { ascending: true }); SHOWS = data || []; } catch { SHOWS = []; }
+  // Shows managed in the portal's Events page decide whether media passes are open for them.
+  try {
+    const { shows } = await fetch('/api/shows').then(r => r.json());
+    const managed = new Map((shows || []).filter(x => x.supa_id).map(x => [String(x.supa_id), x]));
+    SHOWS = SHOWS.filter(s => !managed.has(String(s.id)) || managed.get(String(s.id)).sectors.media);
+    for (const x of managed.values()) if (x.sectors.media && !SHOWS.some(s => String(s.id) === String(x.supa_id))) SHOWS.push({ id: x.supa_id, name: x.name, event_date: (x.starts_at || '').slice(0, 10), location: [x.venue, x.city].filter(Boolean).join(', ') });
+  } catch {}
 }
 const upcomingShows = () => { const t = new Date().toISOString().slice(0, 10); return SHOWS.filter(s => !s.event_date || s.event_date >= t); };
 

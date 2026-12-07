@@ -460,7 +460,8 @@ async function viewStore() {
   document.title = 'Tickets · TorqEvents';
   app.innerHTML = `<section class="hero"><div class="lines"></div><div class="wrap in"><div class="skel" style="height:320px;max-width:640px"></div></div></section>`;
   let d;
-  try { d = await api('event'); } catch (e) { app.innerHTML = `<div class="wrap page"><div class="done-head"><div class="eyebrow">TorqEvents</div><h1 class="disp">Tickets drop soon.</h1><p>Follow <a href="https://instagram.com/thetorqevents">@thetorqevents</a> to be first in line.</p></div></div>`; return; }
+  const want = new URLSearchParams(curSearch()).get('e');
+  try { d = await api('event' + (want ? '?e=' + encodeURIComponent(want) : '')); } catch (e) { app.innerHTML = `<div class="wrap page"><div class="done-head"><div class="eyebrow">TorqEvents</div><h1 class="disp">Tickets drop soon.</h1><p>Follow <a href="https://instagram.com/thetorqevents">@thetorqevents</a> to be first in line.</p></div></div>`; return; }
   EV = d.event; TYPES = d.types; PAY = d.pay; PERKS = d.perks; STRIPE_PK = d.stripe_pk;
   GALLERY = (EV.gallery || []).filter(Boolean); PHOTOS = [EV.image, ...GALLERY].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).slice(0, 6);
   const saved = store.get('torq_cart'); CART = saved && saved.e === EV.id ? saved.c : {};

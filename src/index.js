@@ -12,6 +12,7 @@ import * as media from './media.js';
 import * as audience from './audience.js';
 import { runDueJobs } from './jobs.js';
 import * as tix from './tickets.js';
+import * as shows from './shows.js';
 import { runTicketJobs } from './tickets-mail.js';
 import { json } from './lib/server.js';
 
@@ -63,6 +64,12 @@ export default {
       return hub(c);
     }
     if (p === '/api/qr.png') return qr.onRequestGet(c);
+
+    // Events manager (one show record for tickets and every form)
+    if (p === '/api/shows') return shows.publicList(c);
+    if (p === '/api/shows/all') return shows.all(c);
+    if (p === '/api/shows/save' && request.method === 'POST') return shows.save(c);
+    if (p === '/api/shows/archive' && request.method === 'POST') return shows.archive(c);
 
     // TORQ Tickets
     if (p.startsWith('/api/tix/')) {

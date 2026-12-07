@@ -340,6 +340,7 @@ async function viewSetup() {
   const field = (k, l, v, t = 'text', cls = 'half', extra = '') => `<div class="${cls}"><label class="l">${l}</label><input class="in" name="${k}" type="${t}" value="${esc(v ?? '')}" ${ro} ${extra}></div>`;
   app.querySelector('.empty').outerHTML = `
     ${SET.admin ? '' : '<div class="banner warn">Only admins can change ticket setup. You can view it.</div>'}
+    <div class="banner ok" style="margin-bottom:12px"><span class="pill ok">Tip</span><span>Create and publish shows in <a href="/events">Events</a>. Its date, place, photos, VIP price and where it's live all sync here.</span></div>
     <div class="card" style="margin-bottom:12px"><div class="row"><h2>Show</h2><span class="sp"></span><button class="btn sm" id="newEv" ${ro}>+ New show</button></div>
       <form id="evf" class="fgrid">${field('name', 'Show name', ev.name)}${field('slug', 'Short name (link)', ev.slug, 'text', '')}
         <div><label class="l">Status</label><select class="in" name="status" style="width:100%" ${ro}>${[['draft', 'Draft (hidden)'], ['on_sale', 'On sale'], ['paused', 'Paused'], ['sold_out', 'Sold out'], ['ended', 'Ended']].map(([v, n]) => `<option value="${v}" ${ev.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
