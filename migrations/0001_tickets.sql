@@ -43,13 +43,13 @@ CREATE TABLE IF NOT EXISTS tix_promos (
 CREATE TABLE IF NOT EXISTS tix_mail (ref TEXT, kind TEXT, sent_at TEXT, PRIMARY KEY (ref, kind));
 CREATE TABLE IF NOT EXISTS tix_scans (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT, code TEXT, result TEXT, by_name TEXT, at TEXT);
 
--- First show of 2027. Prices: GA matches the last show ($12.99); VIP price is a placeholder to confirm.
+-- First show of 2027. General Admission is free (QR ticket for entry); only VIP is paid. VIP price is a placeholder to confirm.
 INSERT OR IGNORE INTO tix_events (id, slug, name, tagline, about, starts_at, ends_at, venue, address, city, fee_cents, status) VALUES
  ('evt_winter27', 'winter-2027', 'TORQ: Winter 2027', 'The first and biggest show of 2027.',
   'Exclusive builds and showcase cars, automotive vendors and brand partners, live activations, music and Metro Atlanta''s car community in one place.',
   '2027-01-30T17:00:00Z', '2027-01-30T20:00:00Z', 'The Forum', '5155 Peachtree Pkwy', 'Peachtree Corners, GA 30092', 0, 'on_sale');
 INSERT OR IGNORE INTO tix_types (id, event_id, name, description, perks, price_cents, capacity, max_per_order, sales_end, badge, sort) VALUES
- ('tt_ga27', 'evt_winter27', 'General Admission', 'Full access to the show, 12:00 – 3:00 PM.', 'Entry to the full show|Every build, vendor and activation|Access to sponsor perks after checkout', 1299, 2500, 10, NULL, NULL, 1),
+ ('tt_ga27', 'evt_winter27', 'General Admission', 'Free entry to the full show, 12:00 – 3:00 PM.', 'Entry to the full show|Every build, vendor and activation|Access to sponsor perks after checkout', 0, 2500, 10, NULL, NULL, 1),
  ('tt_vip27', 'evt_winter27', 'VIP', 'Early entry and VIP extras. Limited.', 'Early entry at 11:30 AM, check in at the TORQ booth|VIP lanyard + surprise gift (while supplies last)|15% off eligible TORQ merch at the show|Every General Admission perk', 2999, 150, 6, '2027-01-30T04:59:00Z', 'Limited', 2);
 INSERT OR IGNORE INTO tix_offers (id, event_id, sponsor, title, details, code, url, cta, sample, sort, created_at) VALUES
  ('of_s1', 'evt_winter27', 'CMD Detailing', '15% off any detail package', 'Book within 30 days of the show. One use per customer.', 'TORQ15', 'https://instagram.com/thetorqevents', 'Book now', 1, 1, strftime('%Y-%m-%dT%H:%M:%fZ','now')),

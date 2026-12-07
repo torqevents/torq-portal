@@ -65,7 +65,7 @@ async function typesWithStock(env, eventId) {
     return { ...x, held: held[x.id] || 0, remaining, ended, on_sale: !!x.active && !ended && remaining !== 0 };
   });
 }
-const publicType = x => ({ id: x.id, name: x.name, description: x.description, perks: String(x.perks || '').split('|').filter(Boolean), price_cents: x.price_cents, max_per_order: x.max_per_order || 10, badge: x.badge, sales_end: x.sales_end, ended: x.ended, on_sale: x.on_sale, remaining: x.remaining != null && x.remaining <= 25 ? x.remaining : null, sold_out: x.remaining === 0 });
+const publicType = x => ({ id: x.id, name: x.name, description: x.description, perks: String(x.perks || '').split('|').filter(Boolean), price_cents: x.price_cents, max_per_order: x.max_per_order || 10, badge: x.badge, sales_end: x.sales_end, ended: x.ended, on_sale: x.on_sale, sold_out: x.remaining === 0 }); // counts stay private: the public page never learns how many are sold or left
 const publicEvent = e => e && ({ id: e.id, slug: e.slug, name: e.name, tagline: e.tagline, about: e.about, starts_at: e.starts_at, ends_at: e.ends_at, venue: e.venue, address: e.address, city: e.city, image: e.image, gallery: (() => { try { return JSON.parse(e.gallery || '[]'); } catch { return []; } })(), fee_cents: e.fee_cents || 0, status: e.status });
 
 async function promoFor(env, code, subtotal) {
@@ -98,7 +98,6 @@ export async function checkout({ request, env }) {
   const p = await request.json().catch(() => ({}));
   if (p.website) return json({ error: 'Something went wrong.' }, 400);
   const mode = payMode(env, request);
-  if (mode === 'off') return json({ error: 'Ticket sales open soon. Follow @thetorqevents for the drop.' }, 503);
   const e = await getEvent(env, s(p.event_id, 80));
   if (!e || e.status !== 'on_sale') return json({ error: 'Tickets for this show aren’t on sale right now.' }, 400);
   const name = s(p.name, 120), email = clean(p.email), phone = s(p.phone, 40);
@@ -112,7 +111,7 @@ export async function checkout({ request, env }) {
     const t = stock.find(x => x.id === it.type_id);
     if (!t || !t.on_sale) return json({ error: `${t ? t.name : 'That ticket'} isn’t available anymore.` }, 409);
     if (qty > (t.max_per_order || 10)) return json({ error: `You can buy up to ${t.max_per_order} ${t.name} tickets per order.` }, 400);
-    if (t.remaining != null && qty > t.remaining) return json({ error: t.remaining ? `Only ${t.remaining} ${t.name} left.` : `${t.name} is sold out.` }, 409);
+    if (t.remaining != null && qty > t.remaining) return json({ error: t.remaining ? `Not enough ${t.name} tickets left for that many. Try fewer.` : `${t.name} is sold out.` }, 409);
     items.push({ type_id: t.id, name: t.name, qty, price_cents: t.price_cents });
   }
   if (!items.length) return json({ error: 'Pick at least one ticket.' }, 400);
@@ -123,6 +122,8 @@ export async function checkout({ request, env }) {
   const discount = pr ? pr.off : 0;
   const fee = subtotal - discount > 0 ? (e.fee_cents || 0) * qty : 0;
   const total = subtotal - discount + fee;
+  // Free tickets (General Admission) never need Stripe; paid ones do.
+  if (total > 0 && mode === 'off') return json({ error: 'VIP sales open soon. Free General Admission is available now.' }, 503);
   const origin = new URL(request.url).origin;
   const order = { id: 'ord_' + rid(14), key: rid(24), event_id: e.id, email, name, phone, items: JSON.stringify(items), qty, subtotal_cents: subtotal, fee_cents: fee, discount_cents: discount, total_cents: total, promo: pr ? pr.code : null, status: 'pending', source: 'web', marketing: p.marketing ? 1 : 0, demo: mode === 'demo' ? 1 : 0, origin, created_at: now() };
   const cols = Object.keys(order);
@@ -322,8 +323,9 @@ export async function stats({ request, env }) {
   const offers = (await env.DB.prepare('SELECT id, sponsor, title, views, clicks, claims, active, sample FROM tix_offers WHERE event_id = ? OR event_id IS NULL ORDER BY sort').bind(e.id).all()).results || [];
   const recent = (await env.DB.prepare(`SELECT id, name, email, qty, total_cents, status, source, paid_at, created_at, items, demo FROM tix_orders WHERE ${W} AND status IN ('paid','refunded') ORDER BY COALESCE(paid_at, created_at) DESC LIMIT 8`).bind(e.id, demo).all()).results || [];
   const sources = (await env.DB.prepare(`SELECT source, COUNT(*) orders, SUM(qty) tickets FROM tix_orders WHERE ${W} AND status = 'paid' GROUP BY source`).bind(e.id, demo).all()).results || [];
+  const promos = (await env.DB.prepare(`SELECT p.code, p.pct_off, p.amount_off_cents, p.max_uses, p.active, p.note, COUNT(o.id) orders, COALESCE(SUM(o.qty),0) tickets, COALESCE(SUM(o.total_cents),0) gross, COALESCE(SUM(o.discount_cents),0) discount FROM tix_promos p LEFT JOIN tix_orders o ON o.promo = p.code AND o.event_id = ? AND o.status = 'paid' AND (o.demo = 0 OR ? = 1) GROUP BY p.code ORDER BY orders DESC, p.code`).bind(e.id, demo).all()).results || [];
   const mail = (await env.DB.prepare("SELECT kind, COUNT(*) n FROM tix_mail m JOIN tix_orders o ON o.id = m.ref WHERE o.event_id = ? GROUP BY kind").bind(e.id).all()).results || [];
-  return json({ events: events.map(publicEvent), event: { ...publicEvent(e) }, totals, refunds, pending: pending.n, daily, byType, hourly, offers, recent, sources, mail, pay: payMode(env, request), webhook: !!env.STRIPE_WEBHOOK_SECRET });
+  return json({ events: events.map(publicEvent), event: { ...publicEvent(e) }, totals, refunds, pending: pending.n, daily, byType, hourly, offers, recent, sources, mail, promos, pay: payMode(env, request), webhook: !!env.STRIPE_WEBHOOK_SECRET });
 }
 
 export async function orders({ request, env }) {

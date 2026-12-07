@@ -56,7 +56,7 @@ function compose(env, kind, { ord, e, tickets, offers }) {
   const tips = `## Good to know\n${vip}- Each QR code lets one person in. Forward a ticket to a friend by sending them its link.\n- Screenshot your codes in case signal is weak at the venue.\n- Address: **${[e.address, e.city].filter(Boolean).join(', ')}** · [Directions](${maps(e)})\n- Questions? Just reply to this email.`;
   if (kind === 'confirmation' || kind === 'resend') {
     const items = JSON.parse(ord.items || '[]');
-    const receipt = ord.source === 'comp' ? `- ${items.map(i => `${i.qty} × ${i.name}`).join(', ')} (complimentary)` :
+    const receipt = ord.source === 'comp' || (!ord.total_cents && !ord.discount_cents) ? (ord.source === 'comp' ? null : `- ${items.map(i => `${i.qty} × ${i.name}`).join(', ')} (free)`) ||  `- ${items.map(i => `${i.qty} × ${i.name}`).join(', ')} (complimentary)` :
       `${items.map(i => `- ${i.qty} × ${i.name}: ${$(i.qty * i.price_cents)}`).join('\n')}${ord.discount_cents ? `\n- Code ${ord.promo}: −${$(ord.discount_cents)}` : ''}${ord.fee_cents ? `\n- Service fee: ${$(ord.fee_cents)}` : ''}\n- **Total paid: ${$(ord.total_cents)}**`;
     return {
       subject: kind === 'resend' ? `Your tickets: ${e.name}` : `You're in! ${n} ticket${s} for ${e.name}`,

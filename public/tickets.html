@@ -349,7 +349,7 @@ const curSearch = () => PREVIEW ? PREVIEW.search : location.search;
 const navTo = url => PREVIEW ? PREVIEW.go(url) : (location.href = url);
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = c => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');
+const money = c => c ? '$' + (c / 100).toFixed(2).replace(/\.00$/, '') : 'Free';
 const money2 = c => '$' + (c / 100).toFixed(2);
 const app = $('#app');
 const ET = 'America/New_York';
@@ -423,7 +423,7 @@ async function viewStore() {
   <div class="marq" aria-hidden="true"><div class="tr">${Array(2).fill(['Exclusive builds', 'Showcase cars', 'Vendors', 'Brand activations', 'Music', 'Meetups', '2,000–3,000 attendees']).flat().map(x => `<span>${x}</span>`).join('')}</div></div>
 
   <section id="tickets"><div class="wrap">
-    <div class="sh reveal"><div><div class="eyebrow">01 · Tickets</div><h2 class="disp">Pick your pass</h2></div><p>Your QR ticket lands in your inbox the second you check out. ${EV.fee_cents ? '' : 'The price you see is the price you pay.'}</p></div>
+    <div class="sh reveal"><div><div class="eyebrow">01 · Tickets</div><h2 class="disp">Pick your pass</h2></div><p>${TYPES.some(t => !t.price_cents) ? 'General Admission is free. Reserve yours to get a QR ticket for entry, or go VIP for early access and extras.' : 'Your QR ticket lands in your inbox the second you check out.'}</p></div>
     <div class="tix">${TYPES.map(passCard).join('')}</div>
     ${PERKS ? `<div class="perkbar reveal"><div class="gift">${I.gift}</div><div><b>Every ticket unlocks ${PERKS} sponsor perk${PERKS === 1 ? '' : 's'}</b><span>Discounts and extras from TORQ partners, revealed right after checkout.</span></div></div>` : ''}
   </div></section>
@@ -453,7 +453,7 @@ async function viewStore() {
 
   <section style="padding-top:0"><div class="wrap faq">
     <div class="sh reveal"><div><div class="eyebrow">04 · Questions</div><h2 class="disp">Good to know</h2></div></div>
-    ${[['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does entry work?', 'Show your QR code at the gate and the TORQ team scans you in. Each code gets one person in, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    ${[['Is it free?', 'General Admission is free. You still reserve a ticket so you get a QR code for entry. VIP is a paid upgrade with early entry and extras.'], ['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does entry work?', 'Show your QR code at the gate and the TORQ team scans you in. Each code gets one person in, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   </div></section>
   ${footer()}`;
   bindStore();
@@ -471,13 +471,13 @@ function passCard(t) {
     <h3 class="disp">${esc(t.name)}</h3><p class="desc">${esc(t.description || '')}</p>
     <div class="perf"></div>
     <ul>${t.perks.map(p => `<li>${I.ok}<span>${esc(p)}</span></li>`).join('')}</ul>
-    <div class="buy"><div class="price"><b>${money(t.price_cents)}</b><small>${EV.fee_cents ? `+ ${money2(EV.fee_cents)} fee` : 'per ticket'}</small></div>
+    <div class="buy"><div class="price"><b>${money(t.price_cents)}</b><small>${!t.price_cents ? 'Reserve your spot' : EV.fee_cents ? `+ ${money2(EV.fee_cents)} fee` : 'per ticket'}</small></div>
       <div class="step"><button type="button" data-m aria-label="Remove one" ${!q ? 'disabled' : ''}>−</button><output>${q}</output><button type="button" class="plus" data-p aria-label="Add one" ${disabled || q >= maxFor(t) ? 'disabled' : ''}>+</button></div></div>
-    ${t.ended ? `<div class="low" style="color:var(--dim)">Sales ended</div>` : t.remaining != null && !t.sold_out ? `<div class="low"><i></i>Only ${t.remaining} left</div>` : t.sales_end ? `<div class="low" style="color:var(--dim)">Sales end ${esc(fDate(t.sales_end))}, ${esc(fTime(t.sales_end))}</div>` : ''}
+    ${t.ended ? `<div class="low" style="color:var(--dim)">Sales ended</div>` : t.sales_end ? `<div class="low" style="color:var(--dim)">Sales end ${esc(fDate(t.sales_end))}, ${esc(fTime(t.sales_end))}</div>` : ''}
     ${t.sold_out ? `<div class="soldout disp">Sold out</div>` : ''}
   </article>`;
 }
-const maxFor = t => Math.min(t.max_per_order || 10, t.remaining == null ? 99 : t.remaining);
+const maxFor = t => t.max_per_order || 10;
 function bindStore() {
   $$('.pass').forEach(card => {
     const t = TYPES.find(x => x.id === card.dataset.t);
@@ -501,7 +501,7 @@ function totals() {
 function updateBar() {
   const T = totals(), bar = $('#bar');
   bar.classList.toggle('show', T.qty > 0 && !!EV && !curPath().match(/^\/(t|order)\//));
-  $('#barSum').innerHTML = `<b>${money2(T.total)}</b><span>${T.lines.map(x => `${x.q} × ${esc(x.t.name)}`).join(' · ')}</span>`;
+  $('#barSum').innerHTML = `<b>${T.total ? money2(T.total) : 'Free'}</b><span>${T.lines.map(x => `${x.q} × ${esc(x.t.name)}`).join(' · ')}</span>`;
 }
 $('#barGo').onclick = () => openSheet();
 
@@ -521,7 +521,7 @@ function openSheet() {
         <div class="fld"><label for="em">Email · tickets go here</label><input class="in2" id="em" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(me.email || '')}" required></div>
         <div class="fld"><label for="ph">Phone (optional)</label><input class="in2" id="ph" name="phone" type="tel" autocomplete="tel" value="${esc(me.phone || '')}"></div>
       </div>
-      <div class="fld"><label for="pc">Promo code</label><div class="promo"><input class="in2" id="pc" name="promo" autocomplete="off" value="${esc(PROMO ? PROMO.code : '')}"><button type="button" id="applyPc">Apply</button></div></div>
+      <div class="fld promo-f"><label for="pc">Promo code</label><div class="promo"><input class="in2" id="pc" name="promo" autocomplete="off" value="${esc(PROMO ? PROMO.code : '')}"><button type="button" id="applyPc">Apply</button></div></div>
       <label class="check"><input type="checkbox" name="marketing" ${me.marketing === false ? '' : 'checked'}> Send me TorqEvents show drops and updates. Unsubscribe anytime.</label>
       <div id="payBox"></div>
       <p class="err" id="coErr" role="alert"></p>
@@ -538,11 +538,12 @@ function openSheet() {
 }
 function renderSum() {
   const T = totals();
-  $('#sumBox').innerHTML = T.lines.map(x => `<div><span>${x.q} × ${esc(x.t.name)}</span><span>${money2(x.q * x.t.price_cents)}</span></div>`).join('')
+  $('#sumBox').innerHTML = T.lines.map(x => `<div><span>${x.q} × ${esc(x.t.name)}</span><span>${x.t.price_cents ? money2(x.q * x.t.price_cents) : 'Free'}</span></div>`).join('')
     + (T.disc ? `<div class="disc"><span>Code ${esc(PROMO.code)}</span><span>−${money2(T.disc)}</span></div>` : '')
     + (T.fee ? `<div><span>Service fee</span><span>${money2(T.fee)}</span></div>` : '')
-    + `<div><span>Total</span><span>${money2(T.total)}</span></div>`;
-  $('#payBtn').innerHTML = T.total ? `${I.lock} Pay ${money2(T.total)}` : 'Get my tickets';
+    + `<div><span>Total</span><span>${T.total ? money2(T.total) : 'Free'}</span></div>`;
+  $('#payBtn').innerHTML = T.total ? `${I.lock} Pay ${money2(T.total)}` : 'Get my free tickets';
+  $$('.paywith,.secure,.promo-f').forEach(el => el.style.display = T.total ? '' : 'none');
 }
 async function applyPromo() {
   const code = $('#pc').value.trim(), er = $('#coErr'); er.textContent = '';
