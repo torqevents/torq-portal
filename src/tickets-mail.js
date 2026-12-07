@@ -77,7 +77,7 @@ function compose(env, kind, { ord, e, tickets, offers }) {
   };
   if (kind === 'thanks') return {
     subject: `Thanks for pulling up to ${e.name}`,
-    body: `# Thank you, ${firstName(ord.name)}.\nYou helped make **${e.name}** what it was. Tag **@thetorqevents** in your photos and videos. We share our favorites.\n\n${perksBlock(env, ord, offers, 'Your perks are still live')}\n## What's next\nTORQ runs eight shows a year. Follow **@thetorqevents** so you're first to know when the next one drops.\n\n[Follow @thetorqevents](https://instagram.com/thetorqevents)`,
+    body: `# Thank you, ${firstName(ord.name)}.\nYou helped make **${e.name}** what it was. Tag **@thetorqevents** in your photos and videos. We share our favorites.\n\n${perksBlock(env, ord, offers, 'Your perks are still live')}\n## What's next\nFollow **@thetorqevents** so you're first to know when the next show drops.\n\n[Follow @thetorqevents](https://instagram.com/thetorqevents)`,
   };
   return null;
 }
