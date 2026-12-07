@@ -5,7 +5,7 @@
 //   dayof         about 3 hours before doors
 //   thanks        the day after: thank-you + sponsor perks still valid
 //   abandoned     checkout started but not paid (once, 45 min later)
-//   digest        daily 9 AM (Atlanta) sales summary to the team
+//   digest        monthly sales summary to the team (1st of the month, 9 AM Atlanta)
 import { storeUrl } from './tickets.js';
 import { buildMessage, sendBatch, logResults, suppressedSet } from './lib/server.js';
 
@@ -167,25 +167,26 @@ async function abandoned(env, budget) {
   }
 }
 
+// Monthly sales summary to the team: on the 1st at 9 AM Atlanta time, covering last month.
 async function digest(env) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { ...ET, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(p => [p.type, p.value]));
-  if (Number(parts.hour) < 9) return;
-  const today = `${parts.year}-${parts.month}-${parts.day}`;
-  const events = (await env.DB.prepare("SELECT * FROM tix_events WHERE status IN ('on_sale','sold_out') AND starts_at > ?").bind(now()).all()).results || [];
-  for (const e of events) {
-    const c = await env.DB.prepare("INSERT OR IGNORE INTO tix_mail (ref, kind, sent_at) VALUES (?, 'digest', ?)").bind(`digest:${e.id}:${today}`, now()).run();
-    if (!c.meta.changes) continue;
-    const since = new Date(Date.now() - 24 * H).toISOString();
-    const day = await env.DB.prepare("SELECT COUNT(*) orders, COALESCE(SUM(qty),0) tickets, COALESCE(SUM(total_cents),0) gross FROM tix_orders WHERE event_id = ? AND status = 'paid' AND demo = 0 AND paid_at > ?").bind(e.id, since).first();
-    const all = await env.DB.prepare("SELECT COUNT(*) orders, COALESCE(SUM(qty),0) tickets, COALESCE(SUM(total_cents),0) gross FROM tix_orders WHERE event_id = ? AND status = 'paid' AND demo = 0").bind(e.id).first();
-    if (!all.orders) continue;
-    const types = (await env.DB.prepare('SELECT name, sold, capacity FROM tix_types WHERE event_id = ? ORDER BY sort').bind(e.id).all()).results || [];
-    const days = Math.max(0, Math.ceil((Date.parse(e.starts_at) - Date.now()) / 864e5));
-    const portal = env.PORTAL_URL || 'https://portal.torqevents.com';
-    const msg = {
-      subject: `Ticket sales: ${day.tickets} sold yesterday · ${all.tickets} total for ${e.name}`,
-      body: `# ${e.name}: ${days} day${days === 1 ? '' : 's'} out\n## Last 24 hours\n- **${day.tickets}** tickets · **${day.orders}** orders · **${$(day.gross)}**\n\n## Total so far\n- **${all.tickets}** tickets · **${all.orders}** orders · **${$(all.gross)}**\n${types.map(x => `- ${x.name}: ${x.sold}${x.capacity ? ` of ${x.capacity}` : ''} sold`).join('\n')}\n\n[Open the sales dashboard](${portal}/tickets-admin)`,
-    };
-    await deliver(env, { email: String(env.TEAM_ALERT_TO || 'support@torqevents.com').toLowerCase(), id: 'digest', origin: portal }, msg, 'digest').catch(() => {});
-  }
+  if (parts.day !== '01' || Number(parts.hour) < 9) return;
+  const y = Number(parts.year), m = Number(parts.month);
+  const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
+  const key = `${py}-${String(pm).padStart(2, '0')}`;
+  const c = await env.DB.prepare("INSERT OR IGNORE INTO tix_mail (ref, kind, sent_at) VALUES (?, 'digest', ?)").bind(`digest:${key}`, now()).run();
+  if (!c.meta.changes) return;
+  // Last month in Atlanta time (paid_at is UTC, Atlanta is UTC-5/-4; -5h is close enough for a monthly total).
+  const month = (await env.DB.prepare("SELECT e.name, COUNT(o.id) orders, COALESCE(SUM(o.qty),0) tickets, COALESCE(SUM(o.total_cents),0) gross FROM tix_orders o JOIN tix_events e ON e.id = o.event_id WHERE o.status = 'paid' AND o.demo = 0 AND substr(datetime(o.paid_at, '-5 hours'),1,7) = ? GROUP BY e.id ORDER BY gross DESC").bind(key).all()).results || [];
+  const refunds = await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(total_cents),0) amt FROM tix_orders WHERE status = 'refunded' AND demo = 0 AND substr(datetime(refunded_at, '-5 hours'),1,7) = ?").bind(key).first();
+  const upcoming = (await env.DB.prepare("SELECT e.id, e.name, e.starts_at, (SELECT COALESCE(SUM(sold),0) FROM tix_types t WHERE t.event_id = e.id) sold, (SELECT SUM(capacity) FROM tix_types t WHERE t.event_id = e.id) cap FROM tix_events e WHERE COALESCE(e.archived,0) = 0 AND e.starts_at > ? ORDER BY e.starts_at").bind(now()).all()).results || [];
+  if (!month.length && !upcoming.length) return;
+  const tot = month.reduce((a, r) => ({ orders: a.orders + r.orders, tickets: a.tickets + r.tickets, gross: a.gross + r.gross }), { orders: 0, tickets: 0, gross: 0 });
+  const label = new Date(Date.UTC(py, pm - 1, 15)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const portal = env.PORTAL_URL || 'https://portal.torqevents.com';
+  const msg = {
+    subject: `${label} ticket sales: ${tot.tickets} tickets · ${$(tot.gross)}`,
+    body: `# ${label} ticket sales\n- **${tot.tickets}** tickets · **${tot.orders}** orders · **${$(tot.gross)}**${refunds.n ? `\n- ${refunds.n} refund${refunds.n === 1 ? '' : 's'} · −${$(refunds.amt)}` : ''}\n${month.length ? `\n## By show\n${month.map(r => `- ${r.name}: ${r.tickets} tickets · ${$(r.gross)}`).join('\n')}\n` : ''}${upcoming.length ? `\n## Coming up\n${upcoming.map(u => `- ${u.name} (${new Date(u.starts_at).toLocaleDateString('en-US', { ...ET, month: 'short', day: 'numeric' })}): ${u.sold}${u.cap ? ` of ${u.cap}` : ''} sold`).join('\n')}\n` : ''}\n[Open the sales dashboard](${portal}/tickets-admin)`,
+  };
+  await deliver(env, { email: String(env.TEAM_ALERT_TO || 'support@torqevents.com').toLowerCase(), id: 'digest', origin: portal }, msg, 'digest').catch(() => {});
 }

@@ -80,7 +80,10 @@ async function promoFor(env, code, subtotal) {
 /* ---------------- Public ---------------- */
 export async function event({ request, env }) {
   const u = new URL(request.url);
-  const e = await getEvent(env, u.searchParams.get('e'));
+  const want = u.searchParams.get('e');
+  const e = want
+    ? await env.DB.prepare("SELECT * FROM tix_events WHERE (id = ? OR slug = ?) AND COALESCE(archived,0) = 0 AND status != 'draft'").bind(want, want).first()
+    : await env.DB.prepare("SELECT * FROM tix_events WHERE COALESCE(archived,0) = 0 AND status IN ('on_sale','sold_out','paused') AND COALESCE(ends_at, starts_at) > ? ORDER BY starts_at LIMIT 1").bind(now()).first();
   if (!e) return json({ error: 'No upcoming show yet.' }, 404);
   const types = await typesWithStock(env, e.id);
   const offers = await env.DB.prepare('SELECT COUNT(*) n FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL)').bind(e.id).first();
