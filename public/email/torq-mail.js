@@ -62,27 +62,27 @@
 .tm-main{flex:1;display:grid;grid-template-columns:minmax(320px,440px) 1fr;min-height:0}
 .tm-ed{padding:16px 18px;overflow:auto;border-right:1px solid #2a2622;display:flex;flex-direction:column;gap:12px}
 .tm-pv{background:#0a0908;display:flex;flex-direction:column;min-height:0}
-.tm-pvh{padding:10px 16px;border-bottom:1px solid #2a2622;font:600 12px Manrope,sans-serif;color:#a39d95;display:flex;gap:10px;align-items:center}
+.tm-pvh{padding:10px 16px;border-bottom:1px solid #2a2622;font:600 12px Manrope,system-ui,sans-serif;color:#a39d95;display:flex;gap:10px;align-items:center}
 .tm-pvh b{color:#f3efe9;font-weight:600}.tm-pvh .sp{flex:1}
-.tm-dev{display:flex;gap:4px}.tm-dev button{background:#1b1816;border:1px solid #2a2622;color:#a39d95;border-radius:6px;padding:4px 9px;font:600 11px Manrope,sans-serif;cursor:pointer}.tm-dev button.on{color:#fff;border-color:#e2222c}
+.tm-dev{display:flex;gap:4px}.tm-dev button{background:#1b1816;border:1px solid #2a2622;color:#a39d95;border-radius:6px;padding:4px 9px;font:600 11px Manrope,system-ui,sans-serif;cursor:pointer}.tm-dev button.on{color:#fff;border-color:#e2222c}
 .tm-frame{flex:1;display:flex;justify-content:center;overflow:auto;padding:16px}
 .tm-frame iframe{border:0;background:#0a0908;width:100%;max-width:680px;height:100%;min-height:560px;border-radius:8px;transition:max-width .2s}
 .tm-frame.mobile iframe{max-width:390px}
-.tm label{display:block;font:700 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a39d95;margin:0 0 6px}
+.tm label{display:block;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a39d95;margin:0 0 6px}
 .tm input,.tm select,.tm textarea{width:100%;box-sizing:border-box;background:#1b1816;border:1px solid #2a2622;border-radius:8px;color:#f3efe9;padding:10px 12px;font:14px/1.5 Manrope,Inter,sans-serif;outline:none}
 .tm textarea{resize:vertical}.tm input:focus,.tm select:focus,.tm textarea:focus{border-color:#e2222c;box-shadow:0 0 0 3px rgba(226,34,44,.18)}
 .tm-body{min-height:260px;font-family:"JetBrains Mono",ui-monospace,monospace!important;font-size:13px!important}
 .tm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tm-hint{font:12px/1.5 Manrope,sans-serif;color:#7d776f;margin:4px 0 0}.tm-hint code{color:#f3efe9;background:#1b1816;padding:1px 5px;border-radius:4px}
-.tm-chip{display:inline-flex;align-items:center;gap:6px;background:#1b1816;border:1px solid #2a2622;border-radius:999px;padding:4px 10px;font:600 12px Manrope,sans-serif;color:#f3efe9}
-.tm-tag{font:700 10px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(226,34,44,.14);color:#ff6b72}
+.tm-chip{display:inline-flex;align-items:center;gap:6px;background:#1b1816;border:1px solid #2a2622;border-radius:999px;padding:4px 10px;font:600 12px Manrope,system-ui,sans-serif;color:#f3efe9}
+.tm-tag{font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(226,34,44,.14);color:#ff6b72}
 .tm-foot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #2a2622;background:#141210;flex-wrap:wrap}
 .tm-foot .sp{flex:1}
 .tm-sw{display:flex;background:#1b1816;border:1px solid #2a2622;border-radius:8px;padding:3px}
-.tm-sw button{background:none;border:0;color:#a39d95;padding:7px 12px;border-radius:6px;font:700 12px Manrope,sans-serif;cursor:pointer}.tm-sw button.on{background:#2a2622;color:#fff}
-.tm-btn{border:0;border-radius:8px;padding:11px 18px;font:700 14px Manrope,sans-serif;cursor:pointer;letter-spacing:.02em}
+.tm-sw button{background:none;border:0;color:#a39d95;padding:7px 12px;border-radius:6px;font:700 12px Manrope,system-ui,sans-serif;cursor:pointer}.tm-sw button.on{background:#2a2622;color:#fff}
+.tm-btn{border:0;border-radius:8px;padding:11px 18px;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;letter-spacing:.02em}
 .tm-go{background:#e2222c;color:#fff}.tm-go:disabled{opacity:.5;cursor:default}.tm-ghost{background:#1b1816;color:#f3efe9;border:1px solid #2a2622}
-.tm-msg{font:600 13px Manrope,sans-serif}.tm-msg.err{color:#ff6b72}.tm-msg.ok{color:#4ade80}
+.tm-msg{font:600 13px Manrope,system-ui,sans-serif}.tm-msg.err{color:#ff6b72}.tm-msg.ok{color:#4ade80}
 .tm-when{width:auto!important}
 @media(max-width:860px){.tm-main{grid-template-columns:1fr}.tm-ed{border-right:0;border-bottom:1px solid #2a2622}.tm{height:100%}.tm-frame iframe{min-height:480px}}
 `;
@@ -251,7 +251,7 @@
       if (!confirm(`Send "${state.subject}" to ${check.will_send} ${check.will_send === 1 ? 'person' : 'people'}${whenTxt}?${notes ? `\n\nSkipping: ${notes}.` : ''}`)) return;
 
       const btn = $('[data-send]'); btn.disabled = true;
-      const size = when ? 40 : 1000;
+      const size = /\{\{\s*pass_block\s*\}\}/.test(state.body) ? 20 : when ? 40 : 1000;
       let sent = 0, failed = [];
       try {
         for (let i = 0; i < list.length; i += size) {

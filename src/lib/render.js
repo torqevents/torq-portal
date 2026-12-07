@@ -57,6 +57,12 @@ function bodyHtml(body) {
       out.push(`<h2 style="margin:26px 0 10px;font:700 13px/1.3 ${FONT};letter-spacing:.14em;text-transform:uppercase;color:${C.red}">${inline(m[1])}</h2>`);
       continue;
     }
+    if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/))) {
+      // Image on its own line (used for the check-in QR code): white tile so phones' scanners read it.
+      flushPara(); flushList();
+      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:6px auto 14px"><tr><td style="background:#ffffff;border-radius:12px;padding:14px"><img src="${esc(m[2])}" width="220" height="220" alt="${esc(m[1])}" style="display:block;width:220px;height:220px;border:0"></td></tr></table>`);
+      continue;
+    }
     if ((m = line.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/))) {
       flushPara(); flushList();
       out.push(`<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:${C.red};border-radius:6px"><a href="${esc(m[2])}" style="display:inline-block;padding:14px 26px;font:700 15px ${FONT};color:#ffffff;text-decoration:none;letter-spacing:.03em">${esc(m[1])}</a></td></tr></table>`);
@@ -73,6 +79,7 @@ function bodyHtml(body) {
 
 export function toText(body, { unsubscribeUrl } = {}) {
   const t = String(body)
+    .replace(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/gm, '')
     .replace(/^##\s+(.*)$/gm, (m, h) => `\n${h.toUpperCase()}`)
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/gm, '$1: $2')

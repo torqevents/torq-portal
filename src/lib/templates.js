@@ -142,7 +142,9 @@ Your **{{vehicle}}** has been approved for **{{event_name}}**. We're excited to 
 - **Time:** {{event_time}}
 - **Venue:** {{event_venue}}
 
-We'll send arrival times and your check-in pass closer to the date. Please remember: **no drifting, burnouts or takeovers.** We have zero tolerance.
+{{pass_block}}
+
+We'll send your arrival time and parking spot closer to the date. Please remember: **no drifting, burnouts or takeovers.** We have zero tolerance.
 
 See you there.
 
@@ -182,12 +184,142 @@ Here's everything you need for **{{event_name}}**.
 - **Show hours:** {{event_time}}
 - **Venue:** {{event_venue}}
 
+{{pass_block}}
+
 ## Arrival
-- Arrive at your assigned time and have your check-in pass ready to scan.
+- Arrive at your assigned time and have your QR pass ready to scan at the gate.
 - Follow staff directions to your spot.
 - **No drifting, burnouts or takeovers.** Anyone who breaks this rule will be removed.
 
 Reply to this email if you have any questions.
+
+${SIGN}`,
+  },
+  {
+    id: 'vehicle_reminder', group: 'Vehicle Submissions', name: 'Show reminder with pass (day before)',
+    subject: 'Tomorrow: {{event_name}}. Your check-in pass is inside',
+    body: `Hi {{first_name}},
+
+**{{event_name}}** is tomorrow, and your **{{vehicle}}** is on the lineup.
+
+- **Date:** {{event_date}}
+- **Show hours:** {{event_time}}
+- **Venue:** {{event_venue}}
+
+{{pass_block}}
+
+## Before You Roll Out
+- Clean car, full tank, and your pass saved to your phone.
+- Arrive at your arrival time. Late arrivals may lose their spot.
+- **No drifting, burnouts or takeovers.**
+
+See you tomorrow.
+
+${SIGN}`,
+  },
+  {
+    id: 'vehicle_spot_open', group: 'Vehicle Submissions', name: 'Waitlist: a spot opened',
+    subject: "A spot opened up: you're in for {{event_name}}",
+    body: `Hi {{first_name}},
+
+Good news: a spot opened up and your **{{vehicle}}** is now confirmed for **{{event_name}}**.
+
+- **Date:** {{event_date}}
+- **Time:** {{event_time}}
+- **Venue:** {{event_venue}}
+
+{{pass_block}}
+
+Reply to this email if you can no longer make it so we can offer the spot to someone else.
+
+${SIGN}`,
+  },
+  {
+    id: 'vehicle_thank_you', group: 'Vehicle Submissions', name: 'Thanks for showing (after the show)',
+    subject: 'Thanks for bringing your {{vehicle}} to {{event_name}}',
+    body: `Hi {{first_name}},
+
+Thank you for showcasing your **{{vehicle}}** at **{{event_name}}**. The lineup wouldn't be the same without you.
+
+- Photos and videos are going up on **@thetorqevents**. Tag us in yours.
+- Submissions for our next show open soon, and returning cars get priority review.
+
+${SIGN}`,
+  },
+
+  {
+    id: 'sponsor_agreement', group: 'Sponsors', name: 'Agreement & invoice sent',
+    subject: 'Your TorqEvents sponsorship agreement',
+    body: `Hi {{first_name}},
+
+Thank you for choosing to sponsor **TorqEvents**. Your sponsorship agreement and invoice for **{{company}}** are attached or linked below.
+
+## Next Steps
+1. Review and sign the agreement.
+2. Complete payment by the date on the invoice.
+3. Send us your logo (PNG or SVG) and any offer you'd like attendees to redeem.
+
+Once everything is in, we'll confirm your vendor space and add you to our post-ticket sponsor offers.
+
+${SIGN}`,
+  },
+  {
+    id: 'sponsor_confirmed', group: 'Sponsors', name: 'Sponsorship confirmed (paid)',
+    subject: "You're confirmed as a TorqEvents sponsor",
+    body: `Hi {{first_name}},
+
+Payment received. Thank you. **{{company}}** is officially confirmed as a sponsor for **{{event_name}}**.
+
+## What Happens Now
+- Your offer goes live in our post-ticket sponsor offers.
+- Our social team will reach out to schedule your feature.
+- We'll send load-in times and your vendor space location before the show.
+
+Welcome to the TorqEvents family.
+
+${SIGN}`,
+  },
+  {
+    id: 'sponsor_assets', group: 'Sponsors', name: 'Request logo & offer',
+    subject: 'Quick request: your logo and attendee offer',
+    body: `Hi {{first_name}},
+
+To get **{{company}}** set up across our tickets, social media and event signage, please reply with:
+
+- Your logo (PNG or SVG, transparent background if possible)
+- The offer you'd like attendees to redeem (for example, 15% off with a code)
+- Your Instagram and TikTok handles
+
+${SIGN}`,
+  },
+  {
+    id: 'sponsor_load_in', group: 'Sponsors', name: 'Event-day load-in details',
+    subject: 'Load-in details for {{event_name}}',
+    body: `Hi {{first_name}},
+
+Here's everything **{{company}}** needs for event day.
+
+- **Date:** {{event_date}}
+- **Venue:** {{event_venue}}
+- **Show hours:** {{event_time}}
+
+## Load-in
+- Arrive at your load-in time and check in with the TorqEvents team at the entrance.
+- Bring your own tent, table and signage unless we've agreed otherwise.
+- Your space must be set up before the show opens and stay up until close.
+
+Reply to this email with any questions.
+
+${SIGN}`,
+  },
+  {
+    id: 'sponsor_thank_you', group: 'Sponsors', name: 'Thank you after the show',
+    subject: 'Thank you for sponsoring {{event_name}}',
+    body: `Hi {{first_name}},
+
+Thank you for sponsoring **{{event_name}}**. Having **{{company}}** with us made a real difference.
+
+We'll send a short recap with attendance and social numbers soon. If you'd like to lock in your spot for next season before it opens to the public, just reply to this email.
 
 ${SIGN}`,
   },
@@ -366,6 +498,97 @@ Thanks for getting your ticket to **{{event_name}}** on **{{event_date}}**. We c
 - **Sponsor name:** offer details
 
 Show this email at the sponsor's booth or use the code listed to redeem.
+
+${SIGN}`,
+  },
+
+  {
+    id: 'volunteer_reminder', group: 'TeamTORQ Volunteers', name: 'Volunteer shift reminder',
+    subject: 'Reminder: your TeamTORQ shift at {{event_name}}',
+    body: `Hi {{first_name}},
+
+Quick reminder that you're volunteering at **{{event_name}}**.
+
+- **Date:** {{event_date}}
+- **Venue:** {{event_venue}}
+
+Wear your TeamTORQ shirt if you have one, bring water, and check in with the team lead when you arrive. Make sure your parent or guardian consent form is signed.
+
+${SIGN}`,
+  },
+  {
+    id: 'media_reminder', group: 'Media Passes', name: 'Media day-before reminder',
+    subject: 'Tomorrow: media check-in for {{event_name}}',
+    body: `Hello,
+
+You're on the media list for **{{event_name}}** tomorrow.
+
+- **Date:** {{event_date}}
+- **Venue:** {{event_venue}}
+
+Arrive early to check in at the media table. Please tag **@thetorqevents** when you post, and send us your best shots after the show.
+
+${SIGN}`,
+  },
+  {
+    id: 'event_update', group: 'Attendees', name: 'Event update / change (weather, time, venue)',
+    subject: 'Important update: {{event_name}}',
+    body: `Hello,
+
+We have an important update about **{{event_name}}**.
+
+## What's Changed
+- **Date:** {{event_date}}
+- **Time:** {{event_time}}
+- **Venue:** {{event_venue}}
+
+Everything else stays the same. Your tickets and passes are still valid. Reply to this email if you have any questions.
+
+${SIGN}`,
+  },
+  {
+    id: 'attendee_thank_you', group: 'Attendees', name: 'Thanks for coming (after the show)',
+    subject: 'Thanks for coming to {{event_name}}',
+    body: `Hello,
+
+Thank you for coming out to **{{event_name}}**. Photos and videos are going up on **@thetorqevents** this week, so tag yourself.
+
+Our next show is coming soon. Follow us so you're first to know when tickets drop.
+
+[Follow TorqEvents](https://linktr.ee/torqevents)
+
+${SIGN}`,
+  },
+  {
+    id: 'team_welcome', group: 'Team', name: 'Welcome to the team (portal login)',
+    subject: 'Welcome to the TorqEvents team',
+    body: `Hi {{first_name}},
+
+Welcome to **TorqEvents**. Your team account is ready.
+
+## Get Started
+1. Sign in at the TORQ Team Portal with this email address.
+2. Set up two-step sign-in with an authenticator app when it asks.
+3. Open the **Team Hub** to see your schedule, tasks and calendar, and to clock in.
+
+[Open the Team Portal](https://portal.torqevents.com)
+
+${SIGN}`,
+  },
+  {
+    id: 'team_announcement', group: 'Team', name: 'Team announcement',
+    subject: 'Team update: {{event_name}}',
+    body: `Hi {{first_name}},
+
+Here's what the team needs to know for **{{event_name}}** on **{{event_date}}**.
+
+## Key Points
+-
+-
+
+Check the **Team Hub** for your shift and tasks.
+
+[Open the Team Hub](https://portal.torqevents.com/hub)
 
 ${SIGN}`,
   },

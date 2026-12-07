@@ -1,0 +1,16 @@
+{
+  "name": "torq-portal",
+  "private": true,
+  "type": "module",
+  "description": "TorqEvents team portal, public forms, email system and Team Hub (Cloudflare Worker)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "qrcode-generator": "1.4.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

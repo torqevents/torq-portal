@@ -7,6 +7,7 @@ import * as cancel from './email/cancel.js';
 import * as notify from './email/notify.js';
 import * as unsubscribe from './unsubscribe.js';
 import { onRequest as hub } from './hub.js';
+import * as qr from './qr.js';
 import { json } from './lib/server.js';
 
 // Each public form keeps its own link; portal.torqevents.com is the employee portal.
@@ -43,6 +44,7 @@ export default {
       c.params.path = p.slice('/api/hub/'.length).split('/').filter(Boolean);
       return hub(c);
     }
+    if (p === '/api/qr.png') return qr.onRequestGet(c);
     if (p === '/unsubscribe') {
       const fn = pick(unsubscribe, request.method);
       return fn ? fn(c) : new Response('Method not allowed', { status: 405 });

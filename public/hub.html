@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Team Hub · TORQ</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/email/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--wash:#0f0d0c;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--blue:#60a5fa;--bluebg:rgba(96,165,250,.14);--display:Sora,Manrope,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Manrope,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:#070606;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;flex-direction:column;gap:6px;padding:0 10px 18px}.brand img{height:26px;width:auto;align-self:flex-start}
+.brand span{font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.22em;color:var(--red)}
+.grp{font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);padding:16px 12px 6px}
+.nav{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--dim);font-weight:600;font-size:14px;border:1px solid transparent}
+.nav svg{width:18px;height:18px;flex:none}
+.nav:hover{color:var(--text);background:var(--panel)}
+.nav.on{background:var(--red);color:#fff;box-shadow:0 6px 24px rgba(226,34,44,.25)}
+.nav .badge{margin-left:auto;background:var(--redbg);color:var(--red2);font:700 11px Manrope,system-ui,sans-serif;padding:1px 7px;border-radius:999px}.nav.on .badge{background:rgba(255,255,255,.2);color:#fff}
+.me{margin-top:auto;border-top:1px solid var(--line);padding:16px 12px 4px}.me b{display:block}.me span{color:var(--dim);font-size:12px}.me button{background:none;border:0;color:var(--dim);padding:8px 0 0;cursor:pointer;font-weight:600}.me button:hover{color:var(--text)}
+/* main */
+main{min-width:0;padding:34px 40px 80px;max-width:1180px;width:100%}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.ph>div{flex:1;min-width:260px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+h1{font:700 34px/1.15 var(--display);letter-spacing:-.02em;margin:6px 0 6px;text-wrap:balance}
+h2{font:700 19px var(--display);margin:0;letter-spacing:-.01em}
+.lede{color:var(--dim);margin:0;max-width:640px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:14px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}.card-h h2{flex:1}.card-h a,.card-h .lnk{color:var(--dim);font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;background:none;border:0}.card-h a:hover{color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 14px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--line2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:#c91c25}.btn.sm{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin-bottom:14px}.seg button{background:none;border:0;color:var(--dim);padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}.seg button.on{background:var(--text);color:#0a0908}
+.row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:700}.row .t span{color:var(--dim);font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim2)}.dot.high{background:var(--red)}.dot.normal{background:var(--blue)}.dot.low{background:var(--dim2)}
+.pill{display:inline-block;font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--dim);white-space:nowrap}
+.pill.todo{background:#22201e;color:var(--dim)}.pill.doing{background:var(--redbg);color:var(--red2)}.pill.waiting{background:var(--bluebg);color:var(--blue)}.pill.review{background:var(--warnbg);color:var(--warn)}.pill.done{background:var(--okbg);color:var(--ok)}
+.pill.pending{background:var(--warnbg);color:var(--warn)}.pill.approved{background:var(--okbg);color:var(--ok)}.pill.denied{background:var(--redbg);color:var(--red2)}
+.due{color:var(--dim);font-size:12.5px;white-space:nowrap}.due.late{color:var(--red2);font-weight:700}
+.muted{color:var(--dim)}.small{font-size:12.5px}.empty{color:var(--dim);padding:6px 0}
+.big{font:700 40px/1 var(--display);letter-spacing:-.02em}.big small{font:700 13px Manrope,system-ui,sans-serif;color:var(--dim);margin-left:6px;letter-spacing:.1em}
+.clock-card{border-color:var(--red);background:linear-gradient(135deg,rgba(226,34,44,.12),transparent 55%),var(--panel);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.clock-card.off{border-color:var(--line);background:var(--panel)}
+.stat b{display:block;font:700 28px var(--display)}.stat span{color:var(--dim);font-size:12.5px}
+.lbl{display:block;font:700 10.5px Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+input.in,select.in,textarea.in{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;font:14px Manrope,system-ui,sans-serif;outline:none}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.18)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fgrid .full{grid-column:1/-1}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{font:700 10.5px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);text-align:center;padding:4px}
+.day{min-height:96px;background:var(--panel2);border:1px solid transparent;border-radius:8px;padding:6px;cursor:pointer;overflow:hidden}
+.day:hover{border-color:var(--line2)}.day.out{opacity:.35}.day.sel{border-color:var(--red)}
+.day .n{font:700 12px Manrope,system-ui,sans-serif;color:var(--dim);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%}
+.day.today .n{background:var(--red);color:#fff}
+.chip{display:block;font:700 10.5px Manrope,system-ui,sans-serif;padding:2px 6px;border-radius:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.event{background:var(--red);color:#fff}.chip.task{border:1px solid var(--line2);color:var(--text)}.chip.shift{background:var(--text);color:#0a0908}.chip.away{background:repeating-linear-gradient(45deg,#2a2622 0 4px,#1b1816 4px 8px);color:var(--dim)}.chip.show{background:var(--warn);color:#0a0908}.chip.more{color:var(--dim)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:var(--dim);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* kanban */
+.board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:10px;overflow:auto;padding-bottom:6px}
+.col{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:220px}
+.col h3{font:800 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:2px 4px 10px;display:flex;justify-content:space-between}
+.col.over{border-color:var(--red)}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab}.kc b{display:block;font-size:13.5px;margin-bottom:4px}.kc span{color:var(--dim);font-size:12px;display:block}
+/* schedule grid */
+.sg{width:100%;border-collapse:separate;border-spacing:0;min-width:860px}
+.sg th,.sg td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+.sg th{font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.sg th.today{color:var(--red2)}
+.sg td.cell{cursor:pointer;min-width:100px;height:62px}.sg td.cell:hover{background:var(--panel2)}
+.sg td.offday{background:repeating-linear-gradient(45deg,#1b1816 0 6px,#141210 6px 12px)}
+.sh{display:block;border-radius:6px;padding:4px 7px;font:700 11.5px Manrope,system-ui,sans-serif;margin-bottom:4px}.sh.pub{background:var(--text);color:#0a0908}.sh.draft{border:1.5px dashed var(--red);color:var(--red2)}.sh small{display:block;font-weight:600;opacity:.75}
+.addc{color:var(--dim2);font-size:18px;line-height:1}
+.wkbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}.wkbar h2{flex:1;text-align:center}
+.round{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);cursor:pointer}
+table.t{width:100%;border-collapse:collapse}table.t th,table.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}table.t th{font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.person{display:flex;align-items:center;gap:12px}.av{width:36px;height:36px;border-radius:50%;background:var(--redbg);color:var(--red2);display:grid;place-items:center;font:800 13px Manrope,system-ui,sans-serif;flex:none}
+.tz{font:600 12px var(--mono);color:var(--dim)}.tz.away{color:var(--warn)}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h2{margin-bottom:14px}.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;align-items:center}.mfoot .sp{flex:1}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:700;z-index:60}
+.toast.err{border-color:var(--red);color:var(--red2)}
+.topbar{display:none}
+.spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
+@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}
+.topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:12px 16px;background:rgba(7,6,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.topbar img{height:20px}.topbar button{background:none;border:0;cursor:pointer}
+main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-template-columns:1fr}h1{font-size:28px}.day{min-height:64px}.chip{font-size:9.5px}}
+</style>
+</head>
+<body>
+<div class="topbar"><button id="menu" aria-label="Menu"><svg width="22" height="22" fill="none" stroke="#f3efe9" stroke-width="2"><path d="M3 6h16M3 11h16M3 16h16"/></svg></button><img src="/email/logo.png" alt="TORQ"><span class="eyebrow" style="font-size:10px">Team Hub</span></div>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main id="main"><div style="display:grid;place-items:center;min-height:60vh"><span class="spin"></span></div></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script src="/email/torq-mail.js"></script>
+<script>
+const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); window.torqMfaGate && window.torqMfaGate(sb);
+const ET = 'America/New_York';
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  home: sv('<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/>'),
+  cal: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  check: sv('<path d="M5 12l5 5L20 7"/>'),
+  clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  grid: sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+  plane: sv('<path d="M10.5 13.5L3 11l18-8-8 18-2.5-7.5z"/>'),
+  bars: sv('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  people: sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.4 4.6 4"/>'),
+  car: sv('<path d="M5 17h14M6 17l-1.5-4.5L6.5 7h11l2 5.5L18 17M7 17v2M17 17v2"/><circle cx="8" cy="13.5" r="1"/><circle cx="16" cy="13.5" r="1"/>'),
+  hand: sv('<path d="M7 11l3-3 4 1 3-3 4 4-6 6-3-1-2 2-5-5z"/><path d="M3 14l4 4"/>'),
+  star: sv('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+  brief: sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>'),
+  qr: sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4"/>'),
+  trophy: sv('<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4M12 13v4M8 21h8"/>'),
+  mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+  key: sv('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  l: sv('<path d="M15 6l-6 6 6 6"/>'), r: sv('<path d="M9 6l6 6-6 6"/>'),
+};
+
+/* ---------- state ---------- */
+const S = { me: null, team: [], open: null, here: {}, data: { tasks: [], events: [], shifts: [], timeoff: [], punches: [] }, showEvents: [], calMonth: null, calSel: null, taskView: 'mine', taskMode: 'list', week: null, tsWeek: null };
+
+function token() {
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v && v.access_token) return v.access_token; } } } catch (e) {}
+  return null;
+}
+async function api(path, body, method) {
+  const r = await fetch('/api/hub/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+  return j;
+}
+function toast(t, err) { const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+
+/* ---------- time helpers (everything shown in Atlanta time) ---------- */
+const fmt = (iso, o, tz) => new Date(iso).toLocaleString('en-US', { timeZone: tz || ET, ...o });
+const tShort = iso => fmt(iso, { hour: 'numeric', minute: '2-digit' });
+const dShort = iso => fmt(iso, { weekday: 'short', month: 'short', day: 'numeric' });
+const ymdET = d => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); return p; };
+function etOffsetMin(date) { const s = new Date(date).toLocaleString('en-US', { timeZone: ET, timeZoneName: 'shortOffset' }); const m = s.match(/GMT([+-]\d+)(?::(\d+))?/); return m ? (+m[1]) * 60 + (m[1][0] === '-' ? -1 : 1) * (+(m[2] || 0)) : -300; }
+// "2026-12-08" + "09:00" in Atlanta -> ISO UTC
+function etToISO(ymd, hm) { const guess = new Date(`${ymd}T${hm || '00:00'}:00Z`); const off = etOffsetMin(guess); return new Date(guess.getTime() - off * 60000).toISOString(); }
+const isoToEtParts = iso => ({ ymd: ymdET(new Date(iso)), hm: fmt(iso, { hour: '2-digit', minute: '2-digit', hour12: false }).replace(/^24/, '00') });
+const addDays = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const weekStart = ymd => { const d = new Date(ymd + 'T12:00:00Z'); return addDays(ymd, -((d.getUTCDay() + 6) % 7)); }; // Monday
+const todayET = () => ymdET(new Date());
+const hrs = ms => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+const dueTxt = iso => { const late = new Date(iso) < new Date(); return `<span class="due ${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${fmt(iso, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>`; };
+const initials = n => String(n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+const person = id => S.team.find(p => p.id === id) || { name: 'Unknown' };
+function awayNow(uid) { const t = todayET(); return S.data.timeoff.find(x => x.user_id === uid && x.status === 'approved' && x.starts_on <= t && x.ends_on >= t); }
+
+/* ---------- boot ---------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = '/'; return; }
+  try {
+    const b = await api('boot');
+    Object.assign(S, { me: b.me, team: b.team, open: b.open, here: b.here || {} });
+  } catch (e) { $('#main').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  await load();
+  window.addEventListener('hashchange', route);
+  $('#menu').onclick = () => $('#side').classList.toggle('open');
+  setInterval(tick, 1000);
+  route();
+}
+async function load() {
+  const from = new Date(Date.now() - 70 * 864e5).toISOString(), to = new Date(Date.now() + 120 * 864e5).toISOString();
+  const [d, ev] = await Promise.all([
+    api(`data?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+    sb.from('events').select('id,name,event_date,location').then(r => r.data || []).catch(() => []),
+  ]);
+  S.data = d; S.showEvents = ev || [];
+}
+async function refresh() { await load(); route(); }
+
+/* ---------- nav ---------- */
+const PAGES = [
+  ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
+  ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'],
+];
+const TOOLS = [
+  ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
+  ['/careers#admin', 'Careers', 'brief'], ['/checkin#/team/scan', 'Check-in', 'qr'], ['/vote#/admin', 'TORQ VOTE', 'trophy'], ['/email', 'Email Center', 'mail'], ['/', 'Team & permissions', 'key'],
+];
+function side(cur) {
+  const pend = S.me.admin ? S.data.timeoff.filter(t => t.status === 'pending').length : 0;
+  const mine = S.data.tasks.filter(t => t.assignee_id === S.me.id && t.status !== 'done').length;
+  $('#side').innerHTML = `<div class="brand"><img src="/email/logo.png" alt="TORQ"><span>TEAM HUB</span></div>
+    ${PAGES.filter(p => !p[3] || S.me.admin).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}</a>`).join('')}
+    <div class="grp">Team tools</div>
+    ${TOOLS.map(([h, n, ic]) => `<a class="nav" href="${h}">${I[ic]}${n}</a>`).join('')}
+    <div class="me"><b>${esc(S.me.name)}</b><span>${S.me.admin ? 'Admin' : 'Team member'}</span><br><button id="so">Sign out</button></div>`;
+  $('#so').onclick = async () => { await sb.auth.signOut(); location.href = '/'; };
+  $$('.nav', $('#side')).forEach(a => a.addEventListener('click', () => $('#side').classList.remove('open')));
+}
+function route() {
+  const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people }[id] || home;
+  if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
+  side(id); pg(); window.scrollTo(0, 0);
+}
+const header = (eb, title, lede, actions = '') => `<div class="ph"><div><div class="eyebrow">${eb}</div><h1>${title}</h1><p class="lede">${lede}</p></div>${actions}</div>`;
+
+/* ---------- clock card ---------- */
+function clockCard() {
+  const o = S.open;
+  const where = [S.here.city, S.here.country].filter(Boolean).join(', ');
+  if (o) return `<div class="card clock-card"><div style="flex:1"><span class="lbl">Clocked in</span><div class="big">since ${tShort(o.clock_in)}<small>ET</small></div><div class="muted small" style="margin-top:6px">From ${esc([o.city, o.country].filter(Boolean).join(', ') || 'unknown location')} · <span data-elapsed>${hrs(Date.now() - new Date(o.clock_in))}</span> so far</div></div><button class="btn" data-clock="out">Clock out</button></div>`;
+  return `<div class="card clock-card off"><div style="flex:1"><span class="lbl">Not clocked in</span><div class="big" data-now>${fmt(new Date(), { hour: 'numeric', minute: '2-digit', second: '2-digit' })}<small>ET</small></div><div class="muted small" style="margin-top:6px">${where ? `You're connecting from ${esc(where)}.` : ''} Clock in works from the US, or from a country on an approved travel notice.</div></div><button class="btn red" data-clock="in">Clock in</button></div>`;
+}
+function bindClock(root) {
+  $$('[data-clock]', root).forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api('clock', { action: b.dataset.clock }); const boot = await api('boot'); S.open = boot.open; toast(b.dataset.clock === 'in' ? 'Clocked in' : 'Clocked out'); await refresh(); }
+    catch (e) { toast(e.message, true); b.disabled = false; }
+  });
+}
+function tick() {
+  $$('[data-now]').forEach(el => el.innerHTML = `${fmt(new Date(), { hour: 'numeric', minute: '2-digit', second: '2-digit' })}<small>ET</small>`);
+  if (S.open) $$('[data-elapsed]').forEach(el => el.textContent = hrs(Date.now() - new Date(S.open.clock_in)));
+  $$('[data-tz]').forEach(el => el.textContent = fmt(new Date(), { hour: 'numeric', minute: '2-digit' }, el.dataset.tz));
+}
+
+/* ---------- Home ---------- */
+function home() {
+  const me = S.me, t = todayET();
+  const myTasks = S.data.tasks.filter(x => x.assignee_id === me.id && x.status !== 'done').slice(0, 5);
+  const nextShift = S.data.shifts.find(s => s.user_id === me.id && s.published && new Date(s.ends_at) > new Date());
+  const pending = S.data.timeoff.filter(x => x.status === 'pending');
+  const away = S.team.filter(p => awayNow(p.id));
+  const show = S.showEvents.filter(e => e.event_date && e.event_date >= t).sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
+  const clockedIn = me.admin ? S.data.punches.filter(p => !p.clock_out) : [];
+  $('#main').innerHTML = header(fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' }), `Welcome, ${esc(me.name.split(' ')[0])}.`, 'Your shifts, tasks and anything that needs you, all in one place. Times are Atlanta time (ET).') +
+    clockCard() +
+    `<div class="grid3">
+      <div class="card stat"><span class="lbl">Next show</span><b>${show ? esc(show.name) : 'Not set'}</b><span>${show ? `${new Date(show.event_date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${show.location ? ' · ' + esc(show.location) : ''} · ${Math.max(0, Math.round((new Date(show.event_date + 'T12:00:00') - new Date()) / 864e5))} days away` : 'Add events in Vehicle submissions.'}</span></div>
+      <div class="card stat"><span class="lbl">Your open tasks</span><b>${S.data.tasks.filter(x => x.assignee_id === me.id && x.status !== 'done').length}</b><span>${S.data.tasks.filter(x => x.assignee_id === me.id && x.status !== 'done' && x.due_at && new Date(x.due_at) < new Date()).length} overdue</span></div>
+      <div class="card stat"><span class="lbl">${me.admin ? 'On the clock now' : 'Away today'}</span><b>${me.admin ? clockedIn.length : away.length}</b><span>${me.admin ? (clockedIn.map(p => esc(p.user_name.split(' ')[0])).join(', ') || 'Nobody yet') : (away.map(p => esc(p.name.split(' ')[0])).join(', ') || 'Everyone is in')}</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-h"><h2>Your tasks</h2><a href="#/tasks">See all</a></div>
+        ${nextShift ? `<div class="row"><span class="dot" style="background:var(--text)"></span><div class="t"><b>Next shift: ${dShort(nextShift.starts_at)}, ${tShort(nextShift.starts_at)}–${tShort(nextShift.ends_at)} ET</b><span>${esc(nextShift.label || 'Shift')}</span></div></div>` : ''}
+        ${myTasks.map(taskRow).join('') || (nextShift ? '' : '<div class="empty">Nothing assigned to you. Nice.</div>')}
+      </div>
+      <div class="card"><div class="card-h"><h2>${me.admin ? 'Needs your approval' : 'Your requests'}</h2><a href="#/timeoff">Time off &amp; travel</a></div>
+        ${(me.admin ? pending : S.data.timeoff.filter(x => x.user_id === me.id)).slice(0, 5).map(x => `<div class="row"><div class="t"><b>${x.kind === 'travel' ? 'Travel' : 'Time off'} · ${esc(x.user_name)}</b><span>${x.starts_on} → ${x.ends_on}${x.country ? ' · ' + esc(x.country) : ''}</span></div><span class="pill ${x.status}">${x.status}</span></div>`).join('') || '<div class="empty">Nothing waiting.</div>'}
+      </div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Coming up</h2><a href="#/calendar">Calendar</a></div>${upcoming(14).slice(0, 8).map(u => `<div class="row"><span class="dot" style="background:${u.color}"></span><div class="t"><b>${esc(u.title)}</b><span>${esc(u.sub)}</span></div><span class="due">${esc(u.when)}</span></div>`).join('') || '<div class="empty">Nothing in the next two weeks.</div>'}</div>`;
+  bindClock($('#main')); bindTaskRows($('#main'));
+}
+function upcoming(days) {
+  const now = new Date(), end = new Date(Date.now() + days * 864e5), out = [];
+  S.data.events.forEach(e => { const d = new Date(e.starts_at); if (d >= now && d <= end) out.push({ at: d, title: e.title, sub: [e.kind === 'interview' ? 'Interview' : 'Event', e.location].filter(Boolean).join(' · '), when: e.all_day ? dShort(e.starts_at) + ' · All day' : `${dShort(e.starts_at)} · ${tShort(e.starts_at)}`, color: 'var(--red)' }); });
+  S.data.tasks.forEach(t => { if (t.due_at && t.status !== 'done') { const d = new Date(t.due_at); if (d >= now && d <= end) out.push({ at: d, title: t.title, sub: `Task due${t.assignee_name ? ' · ' + t.assignee_name : ''}`, when: `${dShort(t.due_at)} · ${tShort(t.due_at)}`, color: 'var(--blue)' }); } });
+  S.showEvents.forEach(e => { if (!e.event_date) return; const d = new Date(e.event_date + 'T12:00:00'); if (d >= now && d <= end) out.push({ at: d, title: e.name, sub: 'TORQ show' + (e.location ? ' · ' + e.location : ''), when: dShort(d.toISOString()), color: 'var(--warn)' }); });
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/* ---------- Calendar ---------- */
+function calendar() {
+  const t = todayET();
+  S.calMonth = S.calMonth || t.slice(0, 7);
+  S.calSel = S.calSel || t;
+  const [y, m] = S.calMonth.split('-').map(Number);
+  const first = `${S.calMonth}-01`, startDow = new Date(first + 'T12:00:00Z').getUTCDay();
+  const gridStart = addDays(first, -startDow);
+  const items = dayItems();
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(gridStart, i), list = items[d] || [];
+    cells.push(`<div class="day ${d.slice(0, 7) !== S.calMonth ? 'out' : ''} ${d === t ? 'today' : ''} ${d === S.calSel ? 'sel' : ''}" data-d="${d}"><span class="n">${+d.slice(8)}</span>${list.slice(0, 3).map(x => `<span class="chip ${x.k}">${esc(x.label)}</span>`).join('')}${list.length > 3 ? `<span class="chip more">+${list.length - 3} more</span>` : ''}</div>`);
+  }
+  const sel = items[S.calSel] || [];
+  $('#main').innerHTML = header('Team', 'Calendar', 'Shows, interviews, shifts, task deadlines and time away in one place. Times are Atlanta time.', `<button class="btn red" id="addEv">${I.plus}Add event</button>`) +
+    `<div class="card" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div style="flex:1"><span class="lbl">Atlanta, GA · team time</span><div class="big" data-now></div><div class="muted small" style="margin-top:4px">${fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">${S.team.filter(p => awayNow(p.id) && awayNow(p.id).timezone).slice(0, 4).map(p => `<div><span class="lbl">${esc(p.name.split(' ')[0])} · ${esc(cname(awayNow(p.id).country))}</span><div style="font:700 20px var(--display)" data-tz="${esc(awayNow(p.id).timezone)}"></div></div>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px" class="calwrap">
+      <div class="card"><div class="wkbar"><button class="round" data-m="-1">${I.l}</button><h2>${new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2><button class="btn sm" data-m="0">Today</button><button class="round" data-m="1">${I.r}</button></div>
+        <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dow">${d}</div>`).join('')}${cells.join('')}</div>
+        <div class="legend"><span><i style="background:var(--warn)"></i>TORQ show</span><span><i style="background:var(--red)"></i>Event / interview</span><span><i style="border:1px solid var(--line2)"></i>Task due</span><span><i style="background:var(--text)"></i>Shift</span><span><i style="background:repeating-linear-gradient(45deg,#3a3530 0 3px,#1b1816 3px 6px)"></i>Time away</span></div>
+      </div>
+      <div class="card"><h2 style="margin-bottom:10px">${new Date(S.calSel + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
+        ${sel.map(x => `<div class="row" ${x.ev ? `data-ev="${x.ev}" style="cursor:pointer"` : ''}><span class="dot" style="background:${x.color}"></span><div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div></div>`).join('') || '<div class="empty">Nothing on this day.</div>'}
+        <button class="btn sm" style="margin-top:10px" id="addOn">${I.plus}Add on this day</button>
+      </div>
+    </div>`;
+  if (innerWidth < 960) $('.calwrap').style.gridTemplateColumns = '1fr';
+  $$('[data-m]').forEach(b => b.onclick = () => { const v = +b.dataset.m; if (!v) { S.calMonth = t.slice(0, 7); S.calSel = t; } else { const d = new Date(Date.UTC(y, m - 1 + v, 1)); S.calMonth = d.toISOString().slice(0, 7); } calendar(); });
+  $$('.day').forEach(c => c.onclick = () => { S.calSel = c.dataset.d; calendar(); });
+  $('#addEv').onclick = () => eventModal({ day: S.calSel });
+  $('#addOn').onclick = () => eventModal({ day: S.calSel });
+  $$('[data-ev]').forEach(r => r.onclick = () => eventModal({ ev: S.data.events.find(e => e.id === r.dataset.ev) }));
+  tick();
+}
+function dayItems() {
+  const out = {}, add = (d, x) => (out[d] = out[d] || []).push(x);
+  S.showEvents.forEach(e => e.event_date && add(e.event_date.slice(0, 10), { k: 'show', label: e.name, title: e.name, sub: 'TORQ show' + (e.location ? ' · ' + e.location : ''), color: 'var(--warn)' }));
+  S.data.events.forEach(e => { const d = ymdET(new Date(e.starts_at)); add(d, { k: 'event', ev: e.id, label: (e.all_day ? '' : tShort(e.starts_at) + ' ') + e.title, title: e.title, sub: `${e.kind === 'interview' ? 'Interview' : e.kind === 'meeting' ? 'Meeting' : 'Event'} · ${e.all_day ? 'All day' : tShort(e.starts_at) + (e.ends_at ? '–' + tShort(e.ends_at) : '') + ' ET'}${e.location ? ' · ' + e.location : ''}`, color: 'var(--red)' }); });
+  S.data.tasks.forEach(t => { if (!t.due_at || t.status === 'done') return; add(ymdET(new Date(t.due_at)), { k: 'task', label: t.title, title: t.title, sub: `Task due ${tShort(t.due_at)} ET${t.assignee_name ? ' · ' + t.assignee_name : ''}`, color: 'var(--blue)' }); });
+  S.data.shifts.forEach(s => { if (!s.published && !S.me.admin) return; add(ymdET(new Date(s.starts_at)), { k: 'shift', label: `${tShort(s.starts_at)} ${s.user_name.split(' ')[0]}`, title: `${s.user_name}: ${tShort(s.starts_at)}–${tShort(s.ends_at)} ET`, sub: (s.label || 'Shift') + (s.published ? '' : ' · draft'), color: 'var(--text)' }); });
+  S.data.timeoff.filter(x => x.status === 'approved').forEach(x => { for (let d = x.starts_on; d <= x.ends_on; d = addDays(d, 1)) add(d, { k: 'away', label: `${x.user_name.split(' ')[0]} away`, title: `${x.user_name}: ${x.kind === 'travel' ? 'traveling' + (x.working ? ', working' : '') : 'time off'}`, sub: x.country ? cname(x.country) : 'Time off', color: 'var(--dim2)' }); });
+  return out;
+}
+function eventModal({ day, ev }) {
+  const p = ev ? isoToEtParts(ev.starts_at) : { ymd: day || todayET(), hm: '10:00' };
+  const e2 = ev && ev.ends_at ? isoToEtParts(ev.ends_at) : { hm: '11:00' };
+  modal(`<h2>${ev ? 'Edit event' : 'Add to calendar'}</h2><div class="fgrid">
+    <div class="full"><label class="lbl">Title</label><input class="in" id="et" value="${esc(ev ? ev.title : '')}" placeholder="Venue walkthrough at The Forum"></div>
+    <div><label class="lbl">Type</label><select class="in" id="ek">${[['event', 'Event'], ['meeting', 'Meeting'], ['interview', 'Interview'], ['deadline', 'Deadline']].map(([v, n]) => `<option value="${v}" ${ev && ev.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div><label class="lbl">Date</label><input class="in" type="date" id="ed" value="${p.ymd}"></div>
+    <div><label class="lbl">Starts (ET)</label><input class="in" type="time" id="es" value="${p.hm}"></div>
+    <div><label class="lbl">Ends (ET)</label><input class="in" type="time" id="ee" value="${e2.hm}"></div>
+    <div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ea" ${ev && ev.all_day ? 'checked' : ''}> All day</label></div>
+    <div class="full"><label class="lbl">Location</label><input class="in" id="el" value="${esc(ev ? ev.location : '')}"></div>
+    <div class="full"><label class="lbl">Notes</label><textarea class="in" id="en" rows="3">${esc(ev ? ev.notes : '')}</textarea></div>
+  </div><div class="mfoot">${ev ? '<button class="btn ghost" id="del">Delete</button>' : ''}<span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn red" id="sv">Save</button></div>`, m => {
+    if (ev) $('#del', m).onclick = async () => { if (!confirm('Delete this event?')) return; await api('events?id=' + ev.id, null, 'DELETE'); close(m); refresh(); };
+    $('#sv', m).onclick = async () => {
+      const all = $('#ea', m).checked, d = $('#ed', m).value;
+      try {
+        await api('events', { id: ev && ev.id, title: $('#et', m).value, kind: $('#ek', m).value, all_day: all, starts_at: etToISO(d, all ? '00:00' : $('#es', m).value), ends_at: all ? null : etToISO(d, $('#ee', m).value), location: $('#el', m).value, notes: $('#en', m).value });
+        close(m); toast('Saved'); refresh();
+      } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+/* ---------- Tasks ---------- */
+const STATUSES = [['todo', 'To do'], ['doing', 'In progress'], ['waiting', 'Waiting'], ['review', 'Needs approval'], ['done', 'Done']];
+const stName = s => (STATUSES.find(x => x[0] === s) || [, s])[1];
+function taskRow(t) {
+  return `<div class="row" data-task="${t.id}" style="cursor:pointer"><span class="dot ${t.priority}"></span><div class="t"><b>${esc(t.title)}</b><span>${esc([t.team, t.assignee_name || 'Unassigned'].filter(Boolean).join(' · '))}</span></div>${t.due_at ? dueTxt(t.due_at) : ''}<span class="pill ${t.status}">${stName(t.status)}</span></div>`;
+}
+function bindTaskRows(root) { $$('[data-task]', root).forEach(r => r.onclick = () => taskModal(S.data.tasks.find(t => t.id === r.dataset.task))); }
+function tasks() {
+  const me = S.me;
+  const views = { mine: t => t.assignee_id === me.id, created: t => t.created_by === me.id, all: () => true };
+  const list = S.data.tasks.filter(views[S.taskView]);
+  const open = list.filter(t => t.status !== 'done'), done = list.filter(t => t.status === 'done');
+  $('#main').innerHTML = header('Team', 'Tasks', 'What needs doing, by when, and who\'s on it. Times are Atlanta time.', `<button class="btn red" id="newT">${I.plus}New task</button>`) +
+    `<div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg">${[['mine', `My tasks (${S.data.tasks.filter(t => t.assignee_id === me.id && t.status !== 'done').length})`], ['created', 'I assigned'], ['all', 'Everything']].map(([v, n]) => `<button data-v="${v}" class="${S.taskView === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+     <div class="seg">${[['list', 'List'], ['board', 'Board']].map(([v, n]) => `<button data-mode="${v}" class="${S.taskMode === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` +
+    (S.taskMode === 'list'
+      ? `<div class="card">${open.map(taskRow).join('') || '<div class="empty">No open tasks here.</div>'}</div>${done.length ? `<div class="card"><div class="card-h"><h2>Done</h2></div>${done.slice(0, 20).map(taskRow).join('')}</div>` : ''}`
+      : `<div class="board">${STATUSES.map(([s, n]) => `<div class="col" data-col="${s}"><h3>${n}<span>${list.filter(t => t.status === s).length}</span></h3>${list.filter(t => t.status === s).map(t => `<div class="kc" draggable="true" data-task="${t.id}"><b>${esc(t.title)}</b><span>${esc([t.team, t.assignee_name || 'Unassigned'].filter(Boolean).join(' · '))}</span>${t.due_at ? `<span>${dueTxt(t.due_at)}</span>` : ''}</div>`).join('') || '<div class="empty small" style="padding:4px">Nothing here.</div>'}</div>`).join('')}</div>`);
+  $$('[data-v]').forEach(b => b.onclick = () => { S.taskView = b.dataset.v; tasks(); });
+  $$('[data-mode]').forEach(b => b.onclick = () => { S.taskMode = b.dataset.mode; tasks(); });
+  $('#newT').onclick = () => taskModal();
+  bindTaskRows($('#main'));
+  $$('.kc').forEach(k => k.ondragstart = e => e.dataTransfer.setData('text', k.dataset.task));
+  $$('.col').forEach(c => {
+    c.ondragover = e => { e.preventDefault(); c.classList.add('over'); }; c.ondragleave = () => c.classList.remove('over');
+    c.ondrop = async e => { e.preventDefault(); c.classList.remove('over'); const id = e.dataTransfer.getData('text'), t = S.data.tasks.find(x => x.id === id); if (!t || t.status === c.dataset.col) return; t.status = c.dataset.col; tasks(); try { await api('tasks/status', { id, status: c.dataset.col }); } catch (er) { toast(er.message, true); refresh(); } };
+  });
+}
+const TEAMS = ['Operations', 'Sponsorships', 'Marketing & Social', 'Media', 'Check-in & Parking', 'Vendors', 'Ambassadors', 'Hiring'];
+function taskModal(t) {
+  const due = t && t.due_at ? isoToEtParts(t.due_at) : { ymd: '', hm: '17:00' };
+  modal(`<h2>${t ? 'Task' : 'New task'}</h2><div class="fgrid">
+    <div class="full"><label class="lbl">What needs doing</label><input class="in" id="tt" value="${esc(t ? t.title : '')}" placeholder="Confirm vendor booth sizes"></div>
+    <div><label class="lbl">Assign to</label><select class="in" id="ta"><option value="">Unassigned</option>${S.team.map(p => `<option value="${p.id}" ${(t ? t.assignee_id : S.me.id) === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div><label class="lbl">Team</label><input class="in" id="tm" list="teams" value="${esc(t ? t.team : '')}"><datalist id="teams">${TEAMS.map(x => `<option>${x}</option>`).join('')}</datalist></div>
+    <div><label class="lbl">Due date</label><input class="in" type="date" id="td" value="${due.ymd}"></div>
+    <div><label class="lbl">Due time (ET)</label><input class="in" type="time" id="th" value="${due.hm}"></div>
+    <div><label class="lbl">Priority</label><select class="in" id="tp">${[['high', 'High'], ['normal', 'Normal'], ['low', 'Low']].map(([v, n]) => `<option value="${v}" ${(t ? t.priority : 'normal') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div><label class="lbl">Status</label><select class="in" id="ts">${STATUSES.map(([v, n]) => `<option value="${v}" ${(t ? t.status : 'todo') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="full"><label class="lbl">Notes</label><textarea class="in" id="tn" rows="4">${esc(t ? t.notes : '')}</textarea></div>
+  </div><p class="muted small">The person you assign gets an email with the task.</p>
+  <div class="mfoot">${t ? '<button class="btn ghost" id="del">Delete</button>' : ''}<span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn red" id="sv">${t ? 'Save' : 'Create task'}</button></div>`, m => {
+    if (t) $('#del', m).onclick = async () => { if (!confirm('Delete this task?')) return; try { await api('tasks?id=' + t.id, null, 'DELETE'); close(m); refresh(); } catch (e) { toast(e.message, true); } };
+    $('#sv', m).onclick = async () => {
+      const d = $('#td', m).value;
+      try {
+        await api('tasks', { id: t && t.id, title: $('#tt', m).value, assignee_id: $('#ta', m).value || null, team: $('#tm', m).value, due_at: d ? etToISO(d, $('#th', m).value || '17:00') : null, priority: $('#tp', m).value, status: $('#ts', m).value, notes: $('#tn', m).value });
+        close(m); toast(t ? 'Saved' : 'Task created'); refresh();
+      } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+/* ---------- My schedule ---------- */
+function schedule() {
+  const mine = S.data.shifts.filter(s => s.user_id === S.me.id && s.published && new Date(s.ends_at) > new Date()).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const week = mine.filter(s => new Date(s.starts_at) < new Date(Date.now() + 7 * 864e5)).reduce((a, s) => a + (new Date(s.ends_at) - new Date(s.starts_at)), 0);
+  $('#main').innerHTML = header('Team', 'My schedule', 'Your shifts in Atlanta time. You also get them by email when they\'re published.', S.me.admin ? `<a class="btn red" href="#/maker">Schedule maker</a>` : '') +
+    clockCard() +
+    `<div class="card"><div class="card-h"><h2>Coming up</h2><span class="muted">${hrs(week)} in the next 7 days</span></div>
+      ${mine.map(s => `<div class="row"><div style="width:110px" class="lbl" >${dShort(s.starts_at)}</div><div style="width:170px;font-weight:700">${tShort(s.starts_at)}–${tShort(s.ends_at)} <span class="muted small">ET</span></div><div class="t"><b>${esc(s.label || 'Shift')}</b></div></div>`).join('') || '<div class="empty">No shifts scheduled.</div>'}</div>`;
+  bindClock($('#main'));
+}
+
+/* ---------- Schedule maker (admin) ---------- */
+function maker() {
+  const t = todayET();
+  S.week = S.week || weekStart(t);
+  const days = [...Array(7)].map((_, i) => addDays(S.week, i));
+  const from = etToISO(S.week, '00:00'), to = etToISO(addDays(S.week, 7), '00:00');
+  const inWeek = S.data.shifts.filter(s => s.starts_at >= from && s.starts_at < to);
+  const drafts = inWeek.filter(s => !s.published).length;
+  $('#main').innerHTML = `<a class="btn sm" href="#/schedule" style="margin-bottom:14px">${I.l} My schedule</a>` +
+    header('Schedule', 'Schedule maker', 'Click a box to add a shift. Drafts are only visible to admins until you publish. Publishing emails each person their shifts.', `<div style="display:flex;gap:8px"><button class="btn" id="copy">Copy last week</button><button class="btn red" id="pub" ${drafts ? '' : 'disabled'}>Publish ${drafts || ''} &amp; email</button></div>`) +
+    `<div class="wkbar"><button class="round" data-w="-7">${I.l}</button><h2>Week of ${new Date(S.week + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</h2><button class="btn sm" data-w="0">This week</button><button class="round" data-w="7">${I.r}</button></div>
+    <div class="card" style="padding:0;overflow:auto"><table class="sg"><thead><tr><th style="width:190px">Person</th>${days.map(d => `<th class="${d === t ? 'today' : ''}">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' })}</th>`).join('')}</tr></thead><tbody>
+    ${S.team.map(p => { const ps = inWeek.filter(s => s.user_id === p.id); const tot = ps.reduce((a, s) => a + (new Date(s.ends_at) - new Date(s.starts_at)), 0);
+      return `<tr><td><b>${esc(p.name)}</b><div class="muted small">${esc(p.title || (p.admin ? 'Admin' : 'Team'))} · ${hrs(tot)}</div></td>${days.map(d => { const off = S.data.timeoff.find(x => x.user_id === p.id && x.status === 'approved' && x.starts_on <= d && x.ends_on >= d && !(x.kind === 'travel' && x.working));
+        return `<td class="cell ${off ? 'offday' : ''}" data-u="${p.id}" data-d="${d}">${ps.filter(s => ymdET(new Date(s.starts_at)) === d).map(s => `<span class="sh ${s.published ? 'pub' : 'draft'}" data-s="${s.id}">${tShort(s.starts_at)}–${tShort(s.ends_at)}<small>${esc(s.label || '')}</small></span>`).join('')}<span class="addc">+</span></td>`; }).join('')}</tr>`; }).join('')}
+    </tbody></table></div><p class="muted small">Dashed = draft (not sent). Solid = published. Striped days = approved time off. Total hours this week are next to each name.</p>`;
+  $$('[data-w]').forEach(b => b.onclick = () => { const v = +b.dataset.w; S.week = v ? addDays(S.week, v) : weekStart(t); maker(); });
+  $$('td.cell').forEach(c => c.onclick = e => { const sid = e.target.closest('[data-s]'); shiftModal(sid ? S.data.shifts.find(s => s.id === sid.dataset.s) : { user_id: c.dataset.u, day: c.dataset.d }); });
+  $('#pub').onclick = async () => { if (!confirm(`Publish ${drafts} shift${drafts === 1 ? '' : 's'} and email everyone their schedule?`)) return; try { const r = await api('shifts/publish', { from, to }); toast(`Published ${r.published}`); refresh(); } catch (e) { toast(e.message, true); } };
+  $('#copy').onclick = async () => { try { const r = await api('shifts/copy', { from_prev: etToISO(addDays(S.week, -7), '00:00'), from }); toast(`Copied ${r.copied} shift${r.copied === 1 ? '' : 's'} as drafts`); refresh(); } catch (e) { toast(e.message, true); } };
+}
+function shiftModal(s) {
+  const st = s.starts_at ? isoToEtParts(s.starts_at) : { ymd: s.day, hm: '10:00' }, en = s.ends_at ? isoToEtParts(s.ends_at) : { hm: '16:00' };
+  modal(`<h2>${s.id ? 'Edit shift' : 'Add shift'}</h2><div class="fgrid">
+    <div class="full"><label class="lbl">Person</label><select class="in" id="su">${S.team.map(p => `<option value="${p.id}" ${p.id === s.user_id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="full"><label class="lbl">Date</label><input class="in" type="date" id="sd" value="${st.ymd}"></div>
+    <div><label class="lbl">Starts (ET)</label><input class="in" type="time" id="ss" value="${st.hm}"></div>
+    <div><label class="lbl">Ends (ET)</label><input class="in" type="time" id="se" value="${en.hm}"></div>
+    <div class="full"><label class="lbl">Role / where</label><input class="in" id="sl" list="roles" value="${esc(s.label || '')}" placeholder="Check-in crew"><datalist id="roles">${['Office', 'Remote', 'Show day: check-in', 'Show day: parking', 'Show day: vendor area', 'Setup crew', 'Teardown crew', 'Social media'].map(x => `<option>${x}</option>`).join('')}</datalist></div>
+  </div><div class="mfoot">${s.id ? '<button class="btn ghost" id="del">Delete</button>' : ''}<span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn red" id="sv">Save draft</button></div>`, m => {
+    if (s.id) $('#del', m).onclick = async () => { await api('shifts?id=' + s.id, null, 'DELETE'); close(m); refresh(); };
+    $('#sv', m).onclick = async () => {
+      const d = $('#sd', m).value, a = etToISO(d, $('#ss', m).value); let b = etToISO(d, $('#se', m).value);
+      if (new Date(b) <= new Date(a)) b = etToISO(addDays(d, 1), $('#se', m).value); // overnight shift
+      try { await api('shifts', { id: s.id, user_id: $('#su', m).value, starts_at: a, ends_at: b, label: $('#sl', m).value }); close(m); refresh(); } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+/* ---------- Time off & travel ---------- */
+const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['MX', 'Mexico'], ['GB', 'United Kingdom'], ['AE', 'United Arab Emirates'], ['PK', 'Pakistan'], ['IN', 'India'], ['SA', 'Saudi Arabia'], ['TR', 'Türkiye'], ['DE', 'Germany'], ['FR', 'France'], ['IT', 'Italy'], ['ES', 'Spain'], ['JP', 'Japan'], ['KR', 'South Korea'], ['CN', 'China'], ['AU', 'Australia'], ['BR', 'Brazil'], ['NG', 'Nigeria'], ['JM', 'Jamaica'], ['DO', 'Dominican Republic'], ['BD', 'Bangladesh'], ['EG', 'Egypt'], ['QA', 'Qatar']];
+const TZ_GUESS = { CA: 'America/Toronto', MX: 'America/Mexico_City', GB: 'Europe/London', AE: 'Asia/Dubai', PK: 'Asia/Karachi', IN: 'Asia/Kolkata', SA: 'Asia/Riyadh', TR: 'Europe/Istanbul', DE: 'Europe/Berlin', FR: 'Europe/Paris', IT: 'Europe/Rome', ES: 'Europe/Madrid', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', CN: 'Asia/Shanghai', AU: 'Australia/Sydney', BR: 'America/Sao_Paulo', NG: 'Africa/Lagos', JM: 'America/Jamaica', DO: 'America/Santo_Domingo', BD: 'Asia/Dhaka', EG: 'Africa/Cairo', QA: 'Asia/Qatar', US: 'America/New_York' };
+const cname = c => (COUNTRIES.find(x => x[0] === c) || [, c])[1];
+function timeoff() {
+  const me = S.me, t = todayET();
+  const pend = S.data.timeoff.filter(x => x.status === 'pending' && me.admin);
+  const mine = S.data.timeoff.filter(x => x.user_id === me.id);
+  const appr = S.data.timeoff.filter(x => x.status === 'approved' && x.ends_on >= t);
+  const line = x => `<b>${x.kind === 'travel' ? `Traveling${x.working ? ', working' : ''}` : 'Time off'} · ${esc(x.user_name)}</b><span>${x.starts_on} → ${x.ends_on}${x.country ? ' · ' + esc(cname(x.country)) : ''}${x.reason ? ' · ' + esc(x.reason) : ''}</span>`;
+  $('#main').innerHTML = header('Team', 'Time off &amp; travel', 'Ask for time off, and tell us before you travel outside the US. Clock in only works from the US unless a travel notice for that country is approved.', `<button class="btn red" id="newR">${I.plus}New request</button>`) +
+    (me.admin ? `<div class="card"><div class="card-h"><h2>Waiting for approval</h2></div>${pend.map(x => `<div class="row"><div class="t">${line(x)}</div><button class="btn sm" data-dec="denied" data-id="${x.id}">Deny</button><button class="btn sm red" data-dec="approved" data-id="${x.id}">Approve</button></div>`).join('') || '<div class="empty">Nothing waiting.</div>'}</div>` : '') +
+    `<div class="card"><div class="card-h"><h2>My requests</h2></div>${mine.map(x => `<div class="row"><div class="t">${line(x)}</div><span class="pill ${x.status}">${x.status}</span>${x.status !== 'cancelled' && x.ends_on >= t ? `<button class="btn sm ghost" data-cancel="${x.id}">Cancel</button>` : ''}</div>`).join('') || '<div class="empty">Nothing yet.</div>'}</div>
+     <div class="card"><div class="card-h"><h2>Everyone's approved time away</h2></div>${appr.map(x => `<div class="row"><div class="t">${line(x)}</div>${x.timezone ? `<span class="tz away">Local <span data-tz="${esc(x.timezone)}"></span></span>` : ''}</div>`).join('') || '<div class="empty">Nobody\'s away.</div>'}</div>`;
+  $('#newR').onclick = requestModal;
+  $$('[data-dec]').forEach(b => b.onclick = async () => { try { await api('timeoff/decide', { id: b.dataset.id, status: b.dataset.dec }); toast(b.dataset.dec === 'approved' ? 'Approved and emailed' : 'Denied and emailed'); refresh(); } catch (e) { toast(e.message, true); } });
+  $$('[data-cancel]').forEach(b => b.onclick = async () => { if (!confirm('Cancel this request?')) return; await api('timeoff/cancel', { id: b.dataset.cancel }); refresh(); });
+  tick();
+}
+function requestModal() {
+  const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : Object.values(TZ_GUESS));
+  modal(`<h2>New request</h2><div class="seg" id="kind"><button data-k="time_off" class="on">Time off</button><button data-k="travel">Travel notice</button></div><div class="fgrid">
+    <div><label class="lbl">From</label><input class="in" type="date" id="rf" value="${todayET()}"></div>
+    <div><label class="lbl">To</label><input class="in" type="date" id="rt" value="${todayET()}"></div>
+    <div class="full trv" hidden><label class="lbl">Country</label><select class="in" id="rc"><option value="">Pick a country</option>${COUNTRIES.filter(c => c[0] !== 'US').map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}<option value="OTHER">Other (write it in the note)</option></select></div>
+    <div class="full trv" hidden><label class="lbl">Time zone there</label><select class="in" id="rz">${zones.map(z => `<option ${z === 'America/New_York' ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
+    <div class="full trv" hidden><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="rw" checked> I'll be working while I'm away (clock in will work from there once approved)</label></div>
+    <div class="full"><label class="lbl">Note</label><textarea class="in" id="rr" rows="3" placeholder="Visiting family"></textarea></div>
+  </div><div class="mfoot"><span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn red" id="sv">Send request</button></div>`, m => {
+    let kind = 'time_off';
+    $$('[data-k]', m).forEach(b => b.onclick = () => { kind = b.dataset.k; $$('[data-k]', m).forEach(x => x.classList.toggle('on', x === b)); $$('.trv', m).forEach(x => x.hidden = kind !== 'travel'); });
+    $('#rc', m).onchange = () => { const g = TZ_GUESS[$('#rc', m).value]; if (g) $('#rz', m).value = g; };
+    $('#sv', m).onclick = async () => {
+      try {
+        await api('timeoff', { kind, starts_on: $('#rf', m).value, ends_on: $('#rt', m).value, country: kind === 'travel' ? $('#rc', m).value : '', timezone: kind === 'travel' ? $('#rz', m).value : '', working: kind === 'travel' && $('#rw', m).checked, reason: $('#rr', m).value });
+        close(m); toast('Request sent. Admins have been emailed.'); refresh();
+      } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+/* ---------- Timesheets ---------- */
+function timesheets() {
+  const t = todayET(), me = S.me;
+  S.tsWeek = S.tsWeek || weekStart(t);
+  const from = etToISO(S.tsWeek, '00:00'), to = etToISO(addDays(S.tsWeek, 7), '00:00');
+  const rows = S.data.punches.filter(p => p.clock_in >= from && p.clock_in < to && (me.admin || p.user_id === me.id));
+  const byUser = {};
+  rows.forEach(p => (byUser[p.user_id] = byUser[p.user_id] || []).push(p));
+  const total = l => l.reduce((a, p) => a + ((p.clock_out ? new Date(p.clock_out) : new Date()) - new Date(p.clock_in)), 0);
+  const csv = () => { const lines = [['Name', 'Date (ET)', 'In (ET)', 'Out (ET)', 'Hours', 'Location', 'Note', 'Approved']].concat(rows.map(p => [p.user_name, ymdET(new Date(p.clock_in)), tShort(p.clock_in), p.clock_out ? tShort(p.clock_out) : '', p.clock_out ? ((new Date(p.clock_out) - new Date(p.clock_in)) / 36e5).toFixed(2) : '', [p.city, p.country].filter(Boolean).join(' '), p.note || '', p.approved ? 'yes' : 'no'])); const blob = new Blob([lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `torq-timesheet-${S.tsWeek}.csv`; a.click(); };
+  $('#main').innerHTML = header('Team', 'Timesheets', me.admin ? 'Everyone\'s clock in and out for the week, in Atlanta time. Fix missed punches and approve the week.' : 'Your clock in and out for the week, in Atlanta time.',
+    `<div style="display:flex;gap:8px">${rows.length ? '<button class="btn" id="csv">Download CSV</button>' : ''}${me.admin ? `<button class="btn" id="addP">${I.plus}Add entry</button><button class="btn red" id="appr" ${rows.length ? '' : 'disabled'}>Approve week</button>` : ''}</div>`) +
+    clockCard() +
+    `<div class="wkbar"><button class="round" data-w="-7">${I.l}</button><h2>Week of ${new Date(S.tsWeek + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</h2><button class="btn sm" data-w="0">This week</button><button class="round" data-w="7">${I.r}</button></div>` +
+    (Object.keys(byUser).length ? Object.entries(byUser).map(([uid, l]) => `<div class="card"><div class="card-h"><h2>${esc(l[0].user_name)}</h2><span class="muted">${hrs(total(l))} this week</span></div>
+      <table class="t"><thead><tr><th>Day</th><th>In</th><th>Out</th><th>Hours</th><th>Where</th><th></th></tr></thead><tbody>${l.sort((a, b) => a.clock_in.localeCompare(b.clock_in)).map(p => `<tr><td>${dShort(p.clock_in)}</td><td>${tShort(p.clock_in)}</td><td>${p.clock_out ? tShort(p.clock_out) : '<span class="pill doing">On the clock</span>'}</td><td>${hrs((p.clock_out ? new Date(p.clock_out) : new Date()) - new Date(p.clock_in))}</td><td class="muted small">${esc([p.city, p.country].filter(Boolean).join(', ') || (p.edited_by ? 'Added by ' + p.edited_by : ''))}${p.note ? ' · ' + esc(p.note) : ''}</td><td style="text-align:right">${p.approved ? '<span class="pill approved">Approved</span>' : ''} ${me.admin ? `<button class="btn sm ghost" data-p="${p.id}">Edit</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('')
+      : '<div class="card"><div class="empty">No clock-ins this week.</div></div>');
+  bindClock($('#main'));
+  $$('[data-w]').forEach(b => b.onclick = () => { const v = +b.dataset.w; S.tsWeek = v ? addDays(S.tsWeek, v) : weekStart(t); timesheets(); });
+  $('#csv') && ($('#csv').onclick = csv);
+  if (me.admin) {
+    $('#appr').onclick = async () => { try { const r = await api('punches/approve', { from, to }); toast(`Approved ${r.approved} entries`); refresh(); } catch (e) { toast(e.message, true); } };
+    $('#addP').onclick = () => punchModal({});
+    $$('[data-p]').forEach(b => b.onclick = () => punchModal(S.data.punches.find(p => p.id === b.dataset.p)));
+  }
+}
+function punchModal(p) {
+  const a = p.clock_in ? isoToEtParts(p.clock_in) : { ymd: todayET(), hm: '10:00' }, b = p.clock_out ? isoToEtParts(p.clock_out) : { hm: p.id ? '' : '16:00' };
+  modal(`<h2>${p.id ? 'Fix entry' : 'Add missed entry'}</h2><div class="fgrid">
+    ${p.id ? `<div class="full"><b>${esc(p.user_name)}</b></div>` : `<div class="full"><label class="lbl">Person</label><select class="in" id="pu">${S.team.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`}
+    <div class="full"><label class="lbl">Date</label><input class="in" type="date" id="pd" value="${a.ymd}"></div>
+    <div><label class="lbl">In (ET)</label><input class="in" type="time" id="pi" value="${a.hm}"></div>
+    <div><label class="lbl">Out (ET)</label><input class="in" type="time" id="po" value="${b.hm}"></div>
+    <div class="full"><label class="lbl">Note</label><input class="in" id="pn" value="${esc(p.note || '')}" placeholder="Forgot to clock out"></div>
+  </div><div class="mfoot">${p.id ? '<button class="btn ghost" id="del">Delete</button>' : ''}<span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn red" id="sv">Save</button></div>`, m => {
+    if (p.id) $('#del', m).onclick = async () => { if (!confirm('Delete this entry?')) return; await api('punches?id=' + p.id, null, 'DELETE'); close(m); refresh(); };
+    $('#sv', m).onclick = async () => {
+      const d = $('#pd', m).value, ci = etToISO(d, $('#pi', m).value); let co = $('#po', m).value ? etToISO(d, $('#po', m).value) : null;
+      if (co && new Date(co) <= new Date(ci)) co = etToISO(addDays(d, 1), $('#po', m).value);
+      try { await api('punches', { id: p.id, user_id: p.id ? p.user_id : $('#pu', m).value, clock_in: ci, clock_out: co, note: $('#pn', m).value }); close(m); toast('Saved'); refresh(); } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+/* ---------- People ---------- */
+function people() {
+  const t = todayET();
+  $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Manage logins and permissions in Team &amp; permissions.', S.me.admin ? `<a class="btn" href="/">Team &amp; permissions</a>` : '') +
+    `<div class="card">${S.team.map(p => { const away = awayNow(p.id), on = S.data.punches.find(x => x.user_id === p.id && !x.clock_out), next = S.data.shifts.find(s => s.user_id === p.id && s.published && new Date(s.ends_at) > new Date());
+      return `<div class="row"><div class="person" style="flex:1;min-width:0"><span class="av">${esc(initials(p.name))}</span><div class="t"><b>${esc(p.name)}</b><span>${esc(p.email || '')}${p.title ? ' · ' + esc(p.title) : ''}</span></div></div>
+        <div style="text-align:right;min-width:150px">${away ? `<span class="tz away">${away.kind === 'travel' ? '✈ ' + esc(cname(away.country)) : 'Off until ' + away.ends_on}${away.timezone ? ` · <span data-tz="${esc(away.timezone)}"></span> local` : ''}</span>` : `<span class="tz">Atlanta · <span data-tz="${ET}"></span></span>`}
+        <div class="small muted">${on ? `<span class="pill doing">On the clock since ${tShort(on.clock_in)}</span>` : next ? `Next shift ${dShort(next.starts_at)} ${tShort(next.starts_at)}` : ''}</div></div></div>`; }).join('')}</div>`;
+  tick();
+}
+
+/* ---------- modal ---------- */
+function modal(html, bind) {
+  const bg = document.createElement('div'); bg.className = 'scrim'; bg.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.matches('[data-close]')) close(bg); });
+  bind && bind(bg);
+  const f = bg.querySelector('input,select,textarea'); f && f.focus();
+}
+const close = el => el.closest('.scrim').remove();
+
+boot();
+</script>
+</body>
+</html>

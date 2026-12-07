@@ -1326,7 +1326,7 @@ async function openSubmissionModal(id){
 }
 
 function openEmailModal(sub, ev, kind){
-  if (window.TorqMail) { const f = ev ? { event_name: ev.name, event_date: ev.event_date ? new Date(ev.event_date + (String(ev.event_date).length<=10?'T12:00:00':'')).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) : undefined, event_venue: ev.location || undefined } : {}; Object.keys(f).forEach(k=>f[k]===undefined&&delete f[k]); return TorqMail.compose({ title: kind==='approved'?'Send approval email':'Send decision email', template: kind==='approved'?'vehicle_approved':'vehicle_declined', recipients:[{ email: sub.email, name: sub.full_name, vehicle: sub.vehicle }], fields: f, editableRecipients:false, record_ref:'submissions:'+sub.id }); }
+  if (window.TorqMail) { const f = ev ? { event_name: ev.name, event_date: ev.event_date ? new Date(ev.event_date + (String(ev.event_date).length<=10?'T12:00:00':'')).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) : undefined, event_venue: ev.location || undefined } : {}; Object.keys(f).forEach(k=>f[k]===undefined&&delete f[k]); return TorqMail.compose({ title: kind==='approved'?'Send approval email':'Send decision email', template: kind==='approved'?'vehicle_approved':'vehicle_declined', recipients:[{ email: sub.email, name: sub.full_name, vehicle: sub.vehicle, event_id: sub.event_id, submission_id: sub.id }], fields: Object.assign({ event_id: sub.event_id }, f), editableRecipients:false, record_ref:'submissions:'+sub.id }); }
   const eventName = ev ? ev.name : 'the event';
   const confirmedLink = ev && ev.confirmed_link ? ev.confirmed_link : '(add your confirmed roster link in Events → Edit)';
   const subject = kind==='approved'

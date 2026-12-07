@@ -14,23 +14,23 @@ body{background:var(--bg);color:var(--text);font:14px/1.5 Manrope,Inter,system-u
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 400px at 50% -120px,rgba(226,34,44,.16),transparent 70%)}
 a{color:var(--red)}
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:14px 24px;background:rgba(10,9,8,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav img{height:22px}.nav .tag{font:700 10px Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 8px;border-radius:999px}
+.nav img{height:22px}.nav .tag{font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 8px;border-radius:999px}
 .nav .sp{flex:1}.nav a.back{color:var(--dim);text-decoration:none;font-weight:600}.nav a.back:hover{color:var(--text)}
 main{position:relative;max-width:1240px;margin:0 auto;padding:28px 24px 80px}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
 h1{font:700 30px Sora,sans-serif;margin:6px 0 6px;letter-spacing:-.01em}.lede{color:var(--dim);margin:0 0 22px;max-width:720px}
 .tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
-.tabs button{background:none;border:0;color:var(--dim);font:700 14px Manrope;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button{background:none;border:0;color:var(--dim);font:700 14px Manrope,system-ui,sans-serif;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--text);border-color:var(--red)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .aud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.aud b{font:700 11px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:4px}
-.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;font:700 13px Manrope;cursor:pointer}
+.aud b{font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}
 .btn:hover{border-color:#3a3530}.btn.red{background:var(--red);border-color:var(--red);color:#fff}
-select.in,input.in{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:13px Manrope}
+select.in,input.in{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:13px Manrope,system-ui,sans-serif}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:700 11px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-td .s{display:inline-block;font:700 10px Manrope;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+th{font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+td .s{display:inline-block;font:700 10px Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
 .s.sent{background:rgba(74,222,128,.12);color:var(--green)}.s.scheduled{background:rgba(245,176,65,.14);color:var(--amber)}.s.failed{background:rgba(226,34,44,.14);color:#ff6b72}.s.cancelled{background:#1b1816;color:var(--dim)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}.stat b{display:block;font:700 22px Sora}.stat span{color:var(--dim);font-size:12px}
 .muted{color:var(--dim)}.small{font-size:12px}
@@ -103,7 +103,7 @@ function addPeople(list) {
 
 function toast(t) {
   const d = document.createElement('div');
-  d.textContent = t; d.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#141210;border:1px solid #2a2622;color:#f3efe9;padding:10px 16px;border-radius:10px;font:600 13px Manrope;z-index:100000';
+  d.textContent = t; d.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#141210;border:1px solid #2a2622;color:#f3efe9;padding:10px 16px;border-radius:10px;font:600 13px Manrope,system-ui,sans-serif;z-index:100000';
   document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
 }
 

@@ -1,5 +1,6 @@
 import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, sendScheduled, logResults } from '../lib/server.js';
 import { byId } from '../lib/templates.js';
+import { findPass, passBlock } from '../lib/pass.js';
 
 // POST /api/email/send
 // { recipients: [{ email, name?, ...fields }], subject, body, template?, marketing?, fields?, record_ref?, dry_run?, allow_repeat? }
@@ -51,12 +52,18 @@ export async function onRequestPost({ request, env }) {
     if (toSend.length > 40) return json({ error: 'Scheduled sends go 40 at a time.' }, 400);
     when = t.toISOString();
   }
+  // {{pass_block}} adds each car's check-in QR pass (looked up per person, so these go 20 at a time).
+  const usesPass = /\{\{\s*pass_block\s*\}\}/.test(body);
+  if (usesPass && toSend.length > 20 && !p.dry_run) return json({ error: 'Emails with check-in passes go 20 at a time.' }, 400);
   if (p.dry_run) return json({ ok: true, will_send: toSend.length, skipped });
 
-  const logoUrl = `${new URL(request.url).origin}/email/logo.png`;
+  const origin = new URL(request.url).origin;
+  const logoUrl = `${origin}/email/logo.png`;
   const messages = [];
   for (const r of toSend) {
-    messages.push(await buildMessage(env, { to: r.email, subject, body, data: { ...(p.fields || {}), ...r }, marketing, logoUrl }));
+    const data = { ...(p.fields || {}), ...r };
+    if (usesPass) data.pass_block = passBlock(origin, await findPass(env, r.email, { eventId: r.event_id || p.fields?.event_id, submissionId: r.submission_id }));
+    messages.push(await buildMessage(env, { to: r.email, subject, body, data, marketing, logoUrl }));
   }
   const results = when ? await sendScheduled(env, messages, when) : await sendBatch(env, messages);
   await logResults(env, results.map((x, i) => ({
