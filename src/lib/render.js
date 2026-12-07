@@ -1,13 +1,24 @@
-// Branded TorqEvents email layout.
+// TorqEvents email layouts.
 // Message bodies are written in a tiny, staff-friendly format:
 //   ## Heading        -> section heading
 //   **bold**          -> bold text
 //   - item / 1. item  -> lists
 //   [Button](url)     -> red button (on its own line)
+//   ![alt](url)       -> image on its own line (check-in QR codes)
 //   {{name}}          -> filled from the recipient's data
+//
+// Two styles:
+//   branded  - TORQ header, red accents, buttons. Light by default; switches to TORQ black in dark mode.
+//   personal - looks like a normal email from a person: no header image, plain links. Best for cold
+//              outreach, because Gmail is much more likely to put it in Primary instead of Promotions.
+//
+// Dark mode: the design is light by default (what Gmail and most apps expect). Apple Mail, iOS Mail and
+// Outlook get a real dark version through the media query below. Gmail's app inverts colours itself, so
+// the logo lives inside a header image with its own black background; images are never inverted.
 
-const C = { bg: '#0a0908', card: '#141210', line: '#2a2622', text: '#f3efe9', dim: '#a39d95', red: '#e2222c' };
-const FONT = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+const L = { bg: '#f3f1ee', card: '#ffffff', line: '#e6e1db', text: '#151312', dim: '#6b6460', red: '#d81f29', soft: '#faf8f6' };
+const D = { bg: '#0a0908', card: '#141210', line: '#2a2622', text: '#f3efe9', dim: '#a39d95', red: '#ff4d55', soft: '#1b1816' };
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 export const LINKS = {
   website: 'https://torqevents.com',
@@ -31,20 +42,21 @@ export function fill(text, data = {}) {
 
 function inline(s) {
   return esc(s)
-    .replace(/\*\*(.+?)\*\*/g, `<strong style="color:${C.text}">$1</strong>`)
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, `<a href="$2" style="color:${C.red};text-decoration:underline">$1</a>`)
-    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, `$1<a href="$2" style="color:${C.red};text-decoration:underline">$2</a>`);
+    .replace(/\*\*(.+?)\*\*/g, `<strong class="tx" style="color:${L.text};font-weight:700">$1</strong>`)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, `<a class="lk" href="$2" style="color:${L.red};text-decoration:underline">$1</a>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, `$1<a class="lk" href="$2" style="color:${L.red};text-decoration:underline">$2</a>`);
 }
 
-function bodyHtml(body) {
+function bodyHtml(body, style) {
+  const personal = style === 'personal';
+  const P = `margin:0 0 16px;font:${personal ? '15px/1.6' : '16px/1.65'} ${FONT};color:${L.text}`;
   const lines = String(body).replace(/\r/g, '').split('\n');
   const out = [];
   let list = null, para = [];
-  const flushPara = () => { if (para.length) { out.push(`<p style="margin:0 0 16px;font:16px/1.6 ${FONT};color:${C.text}">${para.map(inline).join('<br>')}</p>`); para = []; } };
+  const flushPara = () => { if (para.length) { out.push(`<p class="tx" style="${P}">${para.map(inline).join('<br>')}</p>`); para = []; } };
   const flushList = () => {
     if (list) {
-      const tag = list.type;
-      out.push(`<${tag} style="margin:0 0 18px;padding-left:22px;font:16px/1.6 ${FONT};color:${C.text}">${list.items.map(i => `<li style="margin:0 0 6px">${inline(i)}</li>`).join('')}</${tag}>`);
+      out.push(`<${list.type} class="tx" style="margin:0 0 18px;padding-left:22px;font:${personal ? '15px/1.6' : '16px/1.6'} ${FONT};color:${L.text}">${list.items.map(i => `<li style="margin:0 0 6px">${inline(i)}</li>`).join('')}</${list.type}>`);
       list = null;
     }
   };
@@ -54,18 +66,21 @@ function bodyHtml(body) {
     if (!line) { flushPara(); flushList(); continue; }
     if ((m = line.match(/^##\s+(.*)/))) {
       flushPara(); flushList();
-      out.push(`<h2 style="margin:26px 0 10px;font:700 13px/1.3 ${FONT};letter-spacing:.14em;text-transform:uppercase;color:${C.red}">${inline(m[1])}</h2>`);
+      out.push(personal
+        ? `<p class="tx" style="margin:22px 0 8px;font:700 15px ${FONT};color:${L.text}">${inline(m[1])}</p>`
+        : `<h2 class="rd" style="margin:28px 0 10px;font:800 12px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${L.red}">${inline(m[1])}</h2>`);
       continue;
     }
     if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/))) {
-      // Image on its own line (used for the check-in QR code): white tile so phones' scanners read it.
       flushPara(); flushList();
-      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:6px auto 14px"><tr><td style="background:#ffffff;border-radius:12px;padding:14px"><img src="${esc(m[2])}" width="220" height="220" alt="${esc(m[1])}" style="display:block;width:220px;height:220px;border:0"></td></tr></table>`);
+      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:6px auto 14px"><tr><td style="background:#ffffff;border:1px solid ${L.line};border-radius:12px;padding:14px"><img src="${esc(m[2])}" width="220" height="220" alt="${esc(m[1])}" style="display:block;width:220px;height:220px;border:0"></td></tr></table>`);
       continue;
     }
     if ((m = line.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/))) {
       flushPara(); flushList();
-      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:${C.red};border-radius:6px"><a href="${esc(m[2])}" style="display:inline-block;padding:14px 26px;font:700 15px ${FONT};color:#ffffff;text-decoration:none;letter-spacing:.03em">${esc(m[1])}</a></td></tr></table>`);
+      out.push(personal
+        ? `<p class="tx" style="${P}"><a class="lk" href="${esc(m[2])}" style="color:${L.red};font-weight:700;text-decoration:underline">${esc(m[1])} &rarr;</a></p>`
+        : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td class="btn" style="background:${L.red};border-radius:8px"><a href="${esc(m[2])}" style="display:inline-block;padding:14px 26px;font:700 15px ${FONT};color:#ffffff;text-decoration:none;letter-spacing:.02em">${esc(m[1])}</a></td></tr></table>`);
       continue;
     }
     if ((m = line.match(/^[-•]\s+(.*)/))) { flushPara(); if (!list || list.type !== 'ul') { flushList(); list = { type: 'ul', items: [] }; } list.items.push(m[1]); continue; }
@@ -88,27 +103,51 @@ export function toText(body, { unsubscribeUrl } = {}) {
     (unsubscribeUrl ? `\n\nUnsubscribe: ${unsubscribeUrl}` : '');
 }
 
-export function renderEmail({ subject, body, preheader = '', logoUrl, unsubscribeUrl, mailingAddress }) {
+const DARK_CSS = `
+:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme: dark){
+  .bg{background:${D.bg}!important}.card{background:${D.card}!important;border-color:${D.line}!important}
+  .ft{background:${D.soft}!important;border-color:${D.line}!important}
+  .tx,.tx li,.tx strong{color:${D.text}!important}.dm{color:${D.dim}!important}
+  .rd{color:${D.red}!important}.lk{color:${D.red}!important}.btn{background:${D.red}!important}
+  .ln{border-color:${D.line}!important}
+}
+[data-ogsc] .bg{background:${D.bg}!important}[data-ogsc] .card{background:${D.card}!important}
+[data-ogsc] .ft{background:${D.soft}!important}[data-ogsc] .tx,[data-ogsc] .tx strong{color:${D.text}!important}
+[data-ogsc] .dm{color:${D.dim}!important}[data-ogsc] .rd,[data-ogsc] .lk{color:${D.red}!important}
+@media (max-width:620px){.pad{padding-left:22px!important;padding-right:22px!important}}
+`;
+
+export function renderEmail({ subject, body, preheader = '', assetBase, unsubscribeUrl, mailingAddress, style = 'branded' }) {
+  const personal = style === 'personal';
+  const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(subject)}</title><style>${DARK_CSS}</style></head>`;
+  const pre = `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}${'&#847; &zwnj; &nbsp; '.repeat(20)}</div>`;
+
+  if (personal) {
+    // Plain, letter-style email: no header image, no buttons, one quiet text footer.
+    return `${head}<body class="bg" style="margin:0;padding:0;background:#ffffff">${pre}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#ffffff"><tr><td style="padding:24px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td class="pad" style="padding:0 8px">
+${bodyHtml(body, 'personal')}
+<p class="dm" style="margin:22px 0 0;padding-top:14px;border-top:1px solid ${L.line};font:13px/1.6 ${FONT};color:${L.dim}" ><a class="lk" href="${LINKS.website}" style="color:${L.dim}">torqevents.com</a> · <a class="lk" href="${LINKS.instagram}" style="color:${L.dim}">@thetorqevents</a> · ${LINKS.phone}<br>${esc(mailingAddress || '')}${unsubscribeUrl ? ` · <a href="${esc(unsubscribeUrl)}" style="color:${L.dim}">Unsubscribe</a>` : ''}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  }
+
   const social = [['Website', LINKS.website], ['Instagram', LINKS.instagram], ['TikTok', LINKS.tiktok], ['Facebook', LINKS.facebook], ['All links', LINKS.linktree]]
-    .map(([n, u]) => `<a href="${u}" style="color:${C.text};text-decoration:none;font:600 12px ${FONT};letter-spacing:.06em;text-transform:uppercase">${n}</a>`)
-    .join(`<span style="color:${C.line}">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:${C.bg};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:28px 12px">
+    .map(([n, u]) => `<a class="tx" href="${u}" style="color:${L.text};text-decoration:none;font:700 11px ${FONT};letter-spacing:.08em;text-transform:uppercase">${n}</a>`)
+    .join(`<span class="dm" style="color:${L.line}">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`);
+  return `${head}<body class="bg" style="margin:0;padding:0;background:${L.bg}">${pre}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:${L.bg}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-  <tr><td style="height:4px;background:${C.red};border-radius:4px 4px 0 0;font-size:0;line-height:0">&nbsp;</td></tr>
-  <tr><td align="center" style="background:${C.card};padding:30px 32px 22px;border-left:1px solid ${C.line};border-right:1px solid ${C.line}">
-    <a href="${LINKS.website}"><img src="${esc(logoUrl)}" width="180" alt="TorqEvents" style="display:block;width:180px;max-width:60%;height:auto;border:0"></a>
+  <tr><td style="font-size:0;line-height:0;border-radius:10px 10px 0 0;overflow:hidden"><a href="${LINKS.website}"><img src="${esc(assetBase)}/email/header.png" width="600" alt="TorqEvents" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:10px 10px 0 0;background:#0a0908;color:#ffffff;font:700 22px ${FONT}"></a></td></tr>
+  <tr><td class="card pad" style="background:${L.card};padding:30px 40px 30px;border-left:1px solid ${L.line};border-right:1px solid ${L.line}">
+    ${bodyHtml(body, 'branded')}
   </td></tr>
-  <tr><td style="background:${C.card};padding:8px 36px 30px;border-left:1px solid ${C.line};border-right:1px solid ${C.line}">
-    ${bodyHtml(body)}
-  </td></tr>
-  <tr><td style="background:#0f0d0c;padding:24px 32px;border:1px solid ${C.line};border-top:1px solid ${C.line};border-radius:0 0 6px 6px" align="center">
+  <tr><td class="ft" style="background:${L.soft};padding:22px 32px;border:1px solid ${L.line};border-radius:0 0 10px 10px" align="center">
     <div style="margin:0 0 12px">${social}</div>
-    <p style="margin:0 0 6px;font:13px/1.5 ${FONT};color:${C.dim}">Questions? Just reply to this email · ${LINKS.phone}</p>
-    <p style="margin:0;font:12px/1.5 ${FONT};color:${C.dim}">${esc(mailingAddress || 'TorqEvents, LLC')}</p>
-    ${unsubscribeUrl ? `<p style="margin:10px 0 0;font:12px/1.5 ${FONT};color:${C.dim}">Don't want these emails? <a href="${esc(unsubscribeUrl)}" style="color:${C.dim};text-decoration:underline">Unsubscribe</a></p>` : ''}
+    <p class="dm" style="margin:0 0 6px;font:13px/1.5 ${FONT};color:${L.dim}">Questions? Just reply to this email · ${LINKS.phone}</p>
+    <p class="dm" style="margin:0;font:12px/1.5 ${FONT};color:${L.dim}">${esc(mailingAddress || 'TorqEvents, LLC')}</p>
+    ${unsubscribeUrl ? `<p class="dm" style="margin:10px 0 0;font:12px/1.5 ${FONT};color:${L.dim}">Don't want these emails? <a href="${esc(unsubscribeUrl)}" style="color:${L.dim};text-decoration:underline">Unsubscribe</a></p>` : ''}
   </td></tr>
 </table></td></tr></table></body></html>`;
 }

@@ -15,7 +15,7 @@ const SIGN = `Best regards,\n**The TorqEvents Team**`;
 export const TEMPLATES = [
   // ── Sponsors ─────────────────────────────────────────────
   {
-    id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true,
+    id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true, style: 'personal',
     subject: "Sponsorship Opportunity: TorqEvents' Biggest Show Yet, January 2027",
     body: `Hello,
 
@@ -50,7 +50,7 @@ Thank you for your time and consideration. We look forward to the possibility of
 ${SIGN}`,
   },
   {
-    id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true,
+    id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true, style: 'personal',
     subject: 'Following up: TorqEvents sponsorship for {{event_date}}',
     body: `Hello,
 

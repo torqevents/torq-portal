@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   }
   const msg = await buildMessage(env, {
     to: (p.sample && p.sample.email) || 'preview@example.com',
-    subject: p.subject || '', body: p.body || '', marketing: !!p.marketing, data,
+    subject: p.subject || '', body: p.body || '', marketing: !!p.marketing, data, style: p.style === 'personal' ? 'personal' : 'branded',
     logoUrl: `${origin}/email/logo.png`,
   });
   return json({ subject: msg.subject, html: msg.html });

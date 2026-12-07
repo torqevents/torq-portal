@@ -67,7 +67,7 @@
 .tm-pvh b{color:#f3efe9;font-weight:600}.tm-pvh .sp{flex:1}
 .tm-dev{display:flex;gap:4px}.tm-dev button{background:#1b1816;border:1px solid #2a2622;color:#a39d95;border-radius:6px;padding:4px 9px;font:600 11px Manrope,system-ui,sans-serif;cursor:pointer}.tm-dev button.on{color:#fff;border-color:#e2222c}
 .tm-frame{flex:1;display:flex;justify-content:center;overflow:auto;padding:16px}
-.tm-frame iframe{border:0;background:#0a0908;width:100%;max-width:680px;height:100%;min-height:560px;border-radius:8px;transition:max-width .2s}
+.tm-frame iframe{border:0;background:#f3f1ee;width:100%;max-width:680px;height:100%;min-height:560px;border-radius:8px;transition:max-width .2s}
 .tm-frame.mobile iframe{max-width:390px}
 .tm label{display:block;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a39d95;margin:0 0 6px}
 .tm input,.tm select,.tm textarea{width:100%;box-sizing:border-box;background:#1b1816;border:1px solid #2a2622;border-radius:8px;color:#f3efe9;padding:10px 12px;font:14px/1.5 Manrope,Inter,sans-serif;outline:none}
@@ -128,6 +128,7 @@
     state.subject = opts.subject != null ? opts.subject : start.subject;
     state.body = opts.body != null ? opts.body : start.body;
     state.marketing = opts.marketing != null ? !!opts.marketing : !!start.marketing;
+    state.style = opts.style || start.style || 'branded';
 
     const groups = [...new Set(T.templates.map(t => t.group))];
     const ed = wrap.querySelector('.tm-ed'), pv = wrap.querySelector('.tm-pv'), foot = wrap.querySelector('.tm-foot');
@@ -154,9 +155,11 @@
       </div>
       <div><label>Message</label><textarea class="tm-body" data-k="body">${esc(state.body)}</textarea>
         <p class="tm-hint"><code>**bold**</code> &nbsp;<code>## Heading</code> &nbsp;<code>- list</code> &nbsp;<code>[Button](https://…)</code> &nbsp;<code>{{first_name}}</code> fills in each person's name.</p></div>
+      <div><label>Look</label><div class="tm-sw" data-style style="display:inline-flex"><button type="button" data-st="branded">Branded</button><button type="button" data-st="personal">Personal letter</button></div>
+        <p class="tm-hint" data-stylehint></p></div>
       <div><label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#f3efe9"><input type="checkbox" data-k="marketing" style="width:auto" ${state.marketing ? 'checked' : ''}> Promotional email (adds an unsubscribe link, skips people who unsubscribed)</label></div>`;
 
-    pv.innerHTML = `<div class="tm-pvh"><span>Preview</span><b data-psubj></b><span class="sp"></span><div class="tm-dev"><button data-dev="desktop" class="on">Desktop</button><button data-dev="mobile">Phone</button></div></div><div class="tm-frame"><iframe title="Email preview" sandbox="allow-popups"></iframe></div>`;
+    pv.innerHTML = `<div class="tm-pvh"><span>Preview</span><b data-psubj></b><span class="sp"></span><div class="tm-dev"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div><div class="tm-dev"><button data-dev="desktop" class="on">Desktop</button><button data-dev="mobile">Phone</button></div></div><div class="tm-frame"><iframe title="Email preview" sandbox="allow-popups"></iframe></div>`;
     foot.innerHTML = `<div class="tm-sw"><button data-mode="now" class="on">Send now</button><button data-mode="later">Schedule</button></div>
       <input type="datetime-local" class="tm-when" data-k="when" style="display:none">
       <span class="tm-msg" data-msg></span><span class="sp"></span>
@@ -182,10 +185,10 @@
         const my = ++seq;
         const sample = recips()[0] || { name: 'Alex Morgan', email: 'alex@example.com' };
         try {
-          const r = await api('/preview', { subject: state.subject, body: state.body, marketing: state.marketing, fields: state.fields, sample });
+          const r = await api('/preview', { subject: state.subject, body: state.body, marketing: state.marketing, fields: state.fields, sample, style: state.style });
           if (my !== seq) return;
           $('[data-psubj]').textContent = r.subject;
-          iframe.srcdoc = r.html;
+          state.lastHtml = r.html; paintFrame();
         } catch (e) { msg(e.message, 'err'); }
       }, 250);
     }
@@ -208,6 +211,12 @@
       }
       preview();
     }
+    function paintStyle() {
+      ed.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === state.style));
+      ed.querySelector('[data-stylehint]').textContent = state.style === 'personal' ? 'Looks like a normal email from a person. Best for cold outreach: more likely to land in Gmail\'s Primary tab.' : 'TORQ header, red buttons and branding. Best for confirmations, approvals and passes.';
+    }
+    ed.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; state.style = b.dataset.st; paintStyle(); preview(); });
+    paintStyle();
     ed.addEventListener('change', e => {
       if (e.target.matches('[data-show]')) return applyShow(e.target.value);
       if (e.target.dataset.k === 'marketing') { state.marketing = e.target.checked; preview(); }
@@ -215,11 +224,14 @@
       const t = tplOf(e.target.value);
       const dirty = state.body !== tplOf(state.template).body || state.subject !== tplOf(state.template).subject;
       if (dirty && !confirm('Switch template? Your edits to this message will be replaced.')) { e.target.value = state.template; return; }
-      state.template = t.id; state.subject = t.subject; state.body = t.body; state.marketing = !!t.marketing;
+      state.template = t.id; state.subject = t.subject; state.body = t.body; state.marketing = !!t.marketing; state.style = t.style || 'branded'; paintStyle();
       $('[data-k="subject"]').value = t.subject; $('[data-k="body"]').value = t.body; $('[data-k="marketing"]').checked = state.marketing;
       refreshMeta(); preview();
     });
+    function paintFrame() { if (!state.lastHtml) return; iframe.srcdoc = state.theme === 'dark' ? state.lastHtml.replace('@media (prefers-color-scheme: dark){', '@media all{') : state.lastHtml; }
     pv.addEventListener('click', e => {
+      const th = e.target.dataset.theme;
+      if (th) { state.theme = th; pv.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === th)); return paintFrame(); }
       const d = e.target.dataset.dev; if (!d) return;
       pv.querySelectorAll('[data-dev]').forEach(b => b.classList.toggle('on', b.dataset.dev === d));
       $('.tm-frame').classList.toggle('mobile', d === 'mobile');
@@ -244,7 +256,7 @@
       msg('Sending test…');
       try {
         const sample = recips()[0] || {};
-        await api('/send', { recipients: [{ ...sample, email: me }], subject: '[TEST] ' + state.subject, body: state.body, marketing: state.marketing, fields: state.fields, template: 'test', allow_repeat: true });
+        await api('/send', { recipients: [{ ...sample, email: me }], subject: '[TEST] ' + state.subject, body: state.body, marketing: state.marketing, fields: state.fields, template: 'test', allow_repeat: true, style: state.style });
         msg('Test sent to ' + me, 'ok');
       } catch (e) { msg(e.message, 'err'); }
     }
@@ -259,7 +271,7 @@
         if (!v) return msg('Pick a date and time.', 'err');
         when = new Date(v).toISOString();
       }
-      const base = { subject: state.subject, body: state.body, marketing: state.marketing, fields: state.fields, template: state.template, record_ref: opts.record_ref, allow_repeat: !!opts.record_ref };
+      const base = { style: state.style, subject: state.subject, body: state.body, marketing: state.marketing, fields: state.fields, template: state.template, record_ref: opts.record_ref, allow_repeat: !!opts.record_ref };
       let check;
       try { check = await api('/send', { ...base, recipients: list, dry_run: true, scheduled_at: undefined }); } catch (e) { return msg(e.message, 'err'); }
       const sk = check.skipped || {};

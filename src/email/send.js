@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
   for (const r of toSend) {
     const data = { ...(p.fields || {}), ...r };
     if (usesPass) data.pass_block = passBlock(origin, await findPass(env, r.email, { eventId: r.event_id || p.fields?.event_id, submissionId: r.submission_id }));
-    messages.push(await buildMessage(env, { to: r.email, subject, body, data, marketing, logoUrl }));
+    messages.push(await buildMessage(env, { to: r.email, subject, body, data, marketing, logoUrl, style: p.style === 'personal' ? 'personal' : (tpl?.style || 'branded') }));
   }
   const results = when ? await sendScheduled(env, messages, when) : await sendBatch(env, messages);
   await logResults(env, results.map((x, i) => ({
