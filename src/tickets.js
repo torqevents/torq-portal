@@ -141,6 +141,7 @@ export async function checkout({ request, env }) {
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60 + 30, line_items,
       metadata: { order_id: order.id, event: e.name }, payment_intent_data: { description: `${e.name} tickets (${qty})`, metadata: { order_id: order.id } },
       custom_text: { submit: { message: 'Your QR tickets are emailed the moment payment goes through.' } },
+      adaptive_pricing: { enabled: false }, // always charge in US dollars
     };
     if (discount) {
       const c = await stripe(env, 'coupons', { amount_off: discount, currency: 'usd', duration: 'once', max_redemptions: 1, name: `Code ${pr.code}` });
@@ -151,7 +152,11 @@ export async function checkout({ request, env }) {
     if (embedded) { delete params.success_url; delete params.cancel_url; params.return_url = done; params.ui_mode = 'embedded_page'; }
     let sess;
     try { sess = await stripe(env, 'checkout/sessions', params); }
-    catch (x) { if (!embedded || !/ui_mode/i.test(x.message)) throw x; params.ui_mode = 'embedded'; sess = await stripe(env, 'checkout/sessions', params); }
+    catch (x) {
+      if (/adaptive_pricing/i.test(x.message)) { delete params.adaptive_pricing; sess = await stripe(env, 'checkout/sessions', params); }
+      else if (embedded && /ui_mode/i.test(x.message)) { params.ui_mode = 'embedded'; sess = await stripe(env, 'checkout/sessions', params); }
+      else throw x;
+    }
     await env.DB.prepare('UPDATE tix_orders SET stripe_session = ? WHERE id = ?').bind(sess.id, order.id).run();
     return embedded ? json({ client_secret: sess.client_secret, order_id: order.id, key: order.key, total_cents: total, url: done }) : json({ url: sess.url });
   } catch (x) {
