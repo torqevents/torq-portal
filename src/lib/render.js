@@ -71,6 +71,12 @@ function bodyHtml(body, style) {
         : `<h2 class="rd" style="margin:28px 0 10px;font:800 12px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${L.red}">${inline(m[1])}</h2>`);
       continue;
     }
+    if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/)) && !/qr/i.test(m[1])) {
+      // Full-width picture (merch, flyers, event photos).
+      flushPara(); flushList();
+      out.push(`<img src="${esc(m[2])}" width="520" alt="${esc(m[1])}" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:10px;margin:4px 0 20px">`);
+      continue;
+    }
     if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/))) {
       flushPara(); flushList();
       out.push(`<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:6px auto 14px"><tr><td style="background:#ffffff;border:1px solid ${L.line};border-radius:12px;padding:14px"><img src="${esc(m[2])}" width="220" height="220" alt="${esc(m[1])}" style="display:block;width:220px;height:220px;border:0"></td></tr></table>`);

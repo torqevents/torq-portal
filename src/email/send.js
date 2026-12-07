@@ -1,4 +1,4 @@
-import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, sendScheduled, logResults } from '../lib/server.js';
+import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, logResults } from '../lib/server.js';
 import { byId } from '../lib/templates.js';
 import { findPass, passBlock } from '../lib/pass.js';
 
@@ -49,7 +49,6 @@ export async function onRequestPost({ request, env }) {
     if (isNaN(t)) return json({ error: 'That send time is not valid.' }, 400);
     if (t.getTime() < Date.now() + 60_000) return json({ error: 'Pick a send time at least a minute from now.' }, 400);
     if (t.getTime() > Date.now() + 30 * 86400_000) return json({ error: 'Emails can be scheduled up to 30 days ahead.' }, 400);
-    if (toSend.length > 40) return json({ error: 'Scheduled sends go 40 at a time.' }, 400);
     when = t.toISOString();
   }
   // {{pass_block}} adds each car's check-in QR pass (looked up per person, so these go 20 at a time).
@@ -63,13 +62,24 @@ export async function onRequestPost({ request, env }) {
   for (const r of toSend) {
     const data = { ...(p.fields || {}), ...r };
     if (usesPass) data.pass_block = passBlock(origin, await findPass(env, r.email, { eventId: r.event_id || p.fields?.event_id, submissionId: r.submission_id }));
-    messages.push(await buildMessage(env, { to: r.email, subject, body, data, marketing, logoUrl, style: p.style === 'personal' ? 'personal' : (tpl?.style || 'branded') }));
+    messages.push(await buildMessage(env, { to: r.email, subject, body, data, marketing, logoUrl, style: 'branded' }));
   }
-  const results = when ? await sendScheduled(env, messages, when) : await sendBatch(env, messages);
+  if (when) {
+    // Scheduled: the emails are built now and queued in D1; the Worker's every-minute timer sends them on time.
+    const rows = [];
+    for (let i = 0; i < messages.length; i += 50) {
+      const jobId = crypto.randomUUID(), chunk = messages.slice(i, i + 50);
+      await env.DB.prepare('INSERT INTO email_jobs (id, run_at, payload, created_by) VALUES (?,?,?,?)').bind(jobId, when, JSON.stringify({ messages: chunk }), me.email).run();
+      chunk.forEach(m => rows.push({ sent_by: me.id, sent_by_email: me.email, to: m.to[0], subject: m.subject, template: p.template || 'custom', category: tpl?.group || p.category || null, record_ref: p.record_ref || null, status: 'scheduled', resend_id: 'job:' + jobId, scheduled_at: when }));
+    }
+    await logResults(env, rows);
+    return json({ ok: true, sent: rows.length, scheduled_at: when, failed: [], skipped });
+  }
+  const results = await sendBatch(env, messages);
   await logResults(env, results.map((x, i) => ({
     sent_by: me.id, sent_by_email: me.email, to: x.to, subject: messages[i].subject, template: p.template || 'custom',
     category: tpl?.group || p.category || null, record_ref: p.record_ref || null,
-    status: x.ok ? (when ? 'scheduled' : 'sent') : 'failed', resend_id: x.id, error: x.error, scheduled_at: when,
+    status: x.ok ? 'sent' : 'failed', resend_id: x.id, error: x.error,
   })));
   const failed = results.filter(x => !x.ok);
   return json({ ok: failed.length === 0, sent: results.length - failed.length, scheduled_at: when, failed, skipped });

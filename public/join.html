@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Join the List · TorqEvents</title>
+<meta name="description" content="Be first to know about TorqEvents shows, tickets and merch drops.">
+<link rel="icon" href="/email/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#0a0908;color:#f3efe9;font:15px/1.55 Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(800px 420px at 50% -120px,rgba(226,34,44,.22),transparent 70%)}
+.card{position:relative;width:min(460px,100%);background:#141210;border:1px solid #2a2622;border-radius:18px;padding:34px 28px;text-align:center}
+.card img.logo{height:30px;margin-bottom:22px}
+.eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.22em;color:#e2222c}
+h1{font:700 32px/1.12 Sora,Manrope,sans-serif;letter-spacing:-.02em;margin:8px 0 10px}
+p{color:#a39d95;margin:0 0 22px}
+ul{list-style:none;padding:0;margin:0 0 22px;text-align:left;display:grid;gap:8px}li{display:flex;gap:10px;color:#f3efe9;font-weight:600}li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#e2222c}
+input{width:100%;background:#1b1816;border:1px solid #2a2622;border-radius:10px;color:#f3efe9;padding:13px 14px;font:15px Manrope,sans-serif;outline:none;margin-bottom:10px}
+input:focus{border-color:#e2222c;box-shadow:0 0 0 3px rgba(226,34,44,.18)}
+button{width:100%;background:#e2222c;border:0;border-radius:10px;color:#fff;padding:14px;font:800 15px Manrope,sans-serif;cursor:pointer;letter-spacing:.02em}button:disabled{opacity:.6}
+.fine{font-size:12px;color:#6f6962;margin:14px 0 0}.err{color:#ff4d55;font-weight:700;min-height:20px;margin:4px 0 0}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="card" id="c">
+  <img class="logo" src="/email/logo.png" alt="TORQ">
+  <div class="eyebrow">THE TORQ LIST</div>
+  <h1>Never miss a show.</h1>
+  <p>Get show dates, ticket drops and new merch before anyone else.</p>
+  <ul><li>First access to tickets</li><li>Merch drops and restocks</li><li>Lineup reveals and recaps</li></ul>
+  <form id="f">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off">
+    <input name="name" placeholder="First name" autocomplete="given-name">
+    <input name="email" type="email" placeholder="Email address" autocomplete="email" required>
+    <button id="b">Join the list</button>
+    <div class="err" id="e"></div>
+  </form>
+  <p class="fine">One click to unsubscribe, any time. We never sell your email.</p>
+</div>
+<script>
+const f = document.getElementById('f');
+f.onsubmit = async ev => {
+  ev.preventDefault();
+  const b = document.getElementById('b'), e = document.getElementById('e'); e.textContent = ''; b.disabled = true; b.textContent = 'Joining…';
+  try {
+    const src = new URLSearchParams(location.search).get('src') || 'signup page';
+    const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), source: src }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+    document.getElementById('c').innerHTML = '<img class="logo" src="/email/logo.png" alt="TORQ"><div class="eyebrow">YOU\'RE IN</div><h1>Welcome to the list.</h1><p>Watch your inbox for show dates, ticket drops and merch. See you at the next one.</p><a href="https://instagram.com/thetorqevents" style="color:#ff4d55;font-weight:800;text-decoration:none">Follow @thetorqevents →</a>';
+  } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = 'Join the list'; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Media Pass · TorqEvents</title>
+<meta name="description" content="Apply for a TorqEvents media pass: photographers, videographers, creators and press.">
+<link rel="icon" href="/email/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--warn:#f5b041;--warnbg:rgba(245,176,65,.14);--sans:Manrope,system-ui,sans-serif;--display:Sora,Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -140px,rgba(226,34,44,.18),transparent 70%)}
+a{color:var(--red2)}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}.top img{height:24px}.top .tag{font:700 10px var(--sans);letter-spacing:.2em;color:var(--red);border:1px solid rgba(226,34,44,.4);padding:3px 9px;border-radius:999px}.top .sp{flex:1}.top a.lnk{color:var(--dim);text-decoration:none;font-weight:700;font-size:13px}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:40px 20px 90px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+h1{font:700 40px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 10px}h2{font:700 18px var(--display);margin:0 0 4px}
+.lede{color:var(--dim);margin:0 0 28px;font-size:16px}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 28px}.perk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.perk b{display:block;font-size:14px}.perk span{color:var(--dim);font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:14px}
+.step{font:700 11px var(--mono);letter-spacing:.18em;color:var(--dim2);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.full{grid-column:1/-1}
+label.l{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}label.l i{color:var(--red2);font-style:normal}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font:15px var(--sans);outline:none}
+.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.18)}textarea.in{min-height:96px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:8px 14px;font:700 13px var(--sans);cursor:pointer}.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.agree{display:flex;gap:10px;align-items:flex-start;color:var(--dim);font-size:14px}.agree input{margin-top:4px;accent-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 18px;font:700 14px var(--sans);cursor:pointer;text-decoration:none}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:#c91c25}.btn:disabled{opacity:.55;cursor:default}.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.err{color:var(--red2);font-weight:700;margin-top:10px;display:none}.err.show{display:block}
+.done{text-align:center;padding:48px 24px}.done .ck{width:72px;height:72px;border-radius:50%;background:var(--red);display:grid;place-items:center;margin:0 auto 18px;font-size:34px;color:#fff}
+.hp{position:absolute;left:-9999px}
+/* admin */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}.bar .sp{flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{background:none;border:0;color:var(--dim);padding:6px 14px;border-radius:999px;font:700 13px var(--sans);cursor:pointer}.seg button.on{background:var(--text);color:#0a0908}
+.app{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}.app h3{margin:0 0 2px;font:700 17px var(--display)}.app .meta{color:var(--dim);font-size:13px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;margin-top:12px;font-size:13.5px}.kv b{color:var(--dim);font-weight:700}
+.pill{display:inline-block;font:800 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px}.pill.pending{background:var(--warnbg);color:var(--warn)}.pill.approved{background:var(--okbg);color:var(--ok)}.pill.declined{background:var(--redbg);color:var(--red2)}.pill.waitlist{background:#22201e;color:var(--dim)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.stat b{display:block;font:700 24px var(--display)}.stat span{color:var(--dim);font-size:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:700;z-index:60}
+@media(max-width:700px){h1{font-size:30px}.grid,.perks,.stats{grid-template-columns:1fr}.app{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://torqevents.com"><img src="/email/logo.png" alt="TORQ"></a><span class="tag">MEDIA</span><span class="sp"></span><a class="lnk" href="https://instagram.com/thetorqevents">@thetorqevents</a></div>
+<div class="wrap" id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script src="/email/torq-mail.js"></script>
+<script>
+const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); };
+const fmtDate = d => d ? new Date(String(d).length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
+let SHOWS = [];
+async function loadShows() {
+  try { const { data } = await sb.from('events').select('id,name,event_date,location,active').order('event_date', { ascending: true }); SHOWS = data || []; } catch { SHOWS = []; }
+}
+const upcomingShows = () => { const t = new Date().toISOString().slice(0, 10); return SHOWS.filter(s => !s.event_date || s.event_date >= t); };
+
+/* ---------------- Public form ---------------- */
+function viewForm() {
+  const shows = upcomingShows();
+  app.innerHTML = `
+    <div class="eyebrow">TorqEvents · Media Pass</div>
+    <h1>Shoot the show.</h1>
+    <p class="lede">Photographers, videographers, creators and press: apply for a media pass to cover TorqEvents. We review every request and reply by email.</p>
+    <div class="perks"><div class="perk"><b>Early access</b><span>Get in before the crowd for clean shots of the lineup.</span></div><div class="perk"><b>Feature potential</b><span>Top work gets shared on @thetorqevents.</span></div><div class="perk"><b>Media check-in</b><span>Fast entry at the media table with your team.</span></div></div>
+    <form id="f" class="card" novalidate>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="step">01 · ABOUT YOU</div><h2>Who's applying</h2>
+      <div class="grid">
+        <div><label class="l">Full name <i>*</i></label><input class="in" name="full_name" autocomplete="name" required></div>
+        <div><label class="l">Email <i>*</i></label><input class="in" name="email" type="email" autocomplete="email" required></div>
+        <div><label class="l">Phone</label><input class="in" name="phone" type="tel" autocomplete="tel"></div>
+        <div><label class="l">Instagram</label><input class="in" name="instagram" placeholder="@yourhandle"></div>
+        <div class="full"><label class="l">Outlet, brand or team name</label><input class="in" name="outlet" placeholder="Independent, or your media brand"></div>
+      </div>
+      <div style="height:24px"></div><div class="step">02 · YOUR WORK</div><h2>What you'll capture</h2>
+      <div class="grid">
+        <div class="full"><label class="l">Role</label><div class="chips" data-chips="role">${['Photographer', 'Videographer', 'Content creator', 'Drone', 'Press / writer'].map(r => `<button type="button" class="chip" data-v="${r}">${r}</button>`).join('')}</div></div>
+        <div class="full"><label class="l">Portfolio link <i>*</i></label><input class="in" name="portfolio" placeholder="Instagram, website, YouTube or Drive link" required></div>
+        <div><label class="l">Show</label><select class="in" name="event_id">${shows.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.event_date ? ' · ' + esc(fmtDate(s.event_date)) : ''}</option>`).join('')}<option value="">Next show / not sure yet</option></select></div>
+        <div><label class="l">People on your team</label><select class="in" name="team_size">${[1, 2, 3, 4, 5].map(n => `<option>${n}</option>`).join('')}</select></div>
+        <div class="full" id="tn" hidden><label class="l">Names of your team members</label><input class="in" name="team_names"></div>
+        <div class="full"><label class="l">What will you create?</label><input class="in" name="coverage" placeholder="Car features, reels, a recap video, photo gallery…"></div>
+        <div class="full"><label class="l">Gear you're bringing</label><input class="in" name="equipment" placeholder="Camera bodies, lenses, drones, lighting"></div>
+        <div class="full"><label class="l">Anything else?</label><textarea class="in" name="notes"></textarea></div>
+      </div>
+      <div style="height:20px"></div>
+      <label class="agree"><input type="checkbox" name="agree"> I'll follow the TorqEvents media guidelines on event day, credit @thetorqevents when I post, and share selected work with the TorqEvents team.</label>
+      <div class="err" id="er"></div>
+      <div style="margin-top:20px"><button class="btn red" id="go" type="submit">Submit request</button></div>
+    </form>`;
+  const f = $('#f'), chosen = {};
+  $$('[data-chips]', f).forEach(g => g.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; $$('.chip', g).forEach(x => x.classList.toggle('on', x === b)); chosen[g.dataset.chips] = b.dataset.v; });
+  f.team_size.onchange = () => $('#tn').hidden = f.team_size.value === '1';
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const er = $('#er'), go = $('#go'); er.classList.remove('show');
+    const d = Object.fromEntries(new FormData(f)); d.agree = f.agree.checked; d.role = chosen.role || '';
+    const show = SHOWS.find(s => String(s.id) === d.event_id); d.event_name = show ? show.name : '';
+    if (!d.full_name.trim() || !/^\S+@\S+\.\S+$/.test(d.email) || !d.portfolio.trim()) { er.textContent = 'Add your name, email and a portfolio link.'; return er.classList.add('show'); }
+    if (!d.agree) { er.textContent = 'Please accept the media guidelines.'; return er.classList.add('show'); }
+    go.disabled = true; go.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/media/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+      app.innerHTML = `<div class="card done"><div class="ck">✓</div><div class="eyebrow">Request received</div><h1 style="font-size:32px">You're on our list.</h1><p class="lede" style="margin:0 auto 22px;max-width:460px">We sent a confirmation to <b>${esc(d.email)}</b>. Our team will email you once your media pass is reviewed.</p><a class="btn" href="https://instagram.com/thetorqevents">Follow @thetorqevents</a></div>`;
+      scrollTo(0, 0);
+    } catch (x) { er.textContent = x.message; er.classList.add('show'); go.disabled = false; go.textContent = 'Submit request'; }
+  };
+}
+
+/* ---------------- Team review (#admin) ---------------- */
+let ROWS = [], FILTER = 'pending', SHOWF = '';
+function token() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v && v.access_token) return v.access_token; } } } catch (e) {} return null; }
+async function api(path, body) { const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+async function viewAdmin() {
+  window.torqMfaGate && window.torqMfaGate(sb);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="card done"><div class="eyebrow">Team only</div><h1 style="font-size:30px">Sign in to review media requests</h1><p class="lede">Sign in to the TORQ Team Portal, then come back to this page.</p><a class="btn red" href="/">Open the Team Portal</a></div>`; return; }
+  document.title = 'Media Passes · TORQ Team';
+  try { ROWS = (await api('/api/media/list')).rows; } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  renderAdmin();
+}
+function renderAdmin() {
+  const by = s => ROWS.filter(r => r.status === s).length;
+  const list = ROWS.filter(r => (FILTER === 'all' || r.status === FILTER) && (!SHOWF || r.event_name === SHOWF));
+  const shows = [...new Set(ROWS.map(r => r.event_name).filter(Boolean))];
+  app.style.maxWidth = '1040px';
+  app.innerHTML = `<a class="btn sm" href="/hub" style="margin-bottom:16px">← Team Hub</a>
+    <div class="eyebrow">Team · Media</div><h1 style="font-size:34px">Media passes</h1><p class="lede">Review photographer, videographer and creator requests. Approving opens the branded acceptance email so you can check it and send.</p>
+    <div class="stats"><div class="stat"><b>${by('pending')}</b><span>Waiting for review</span></div><div class="stat"><b>${by('approved')}</b><span>Approved</span></div><div class="stat"><b>${by('waitlist')}</b><span>Waitlist</span></div><div class="stat"><b>${by('declined')}</b><span>Declined</span></div></div>
+    <div class="bar"><div class="seg">${[['pending', 'Waiting'], ['approved', 'Approved'], ['waitlist', 'Waitlist'], ['declined', 'Declined'], ['all', 'All']].map(([v, n]) => `<button data-f="${v}" class="${FILTER === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <select class="in" id="sf" style="width:auto;padding:8px 12px"><option value="">All shows</option>${shows.map(s => `<option ${s === SHOWF ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select><span class="sp"></span>
+      <button class="btn sm" id="mailAll">Email approved media</button><a class="btn sm" href="/media" target="_blank">Open public form</a></div>
+    ${list.map(r => `<div class="card app"><div><h3>${esc(r.full_name)} <span class="pill ${r.status}">${r.status}</span></h3><div class="meta">${esc([r.role, r.outlet].filter(Boolean).join(' · ') || 'Media')} · applied ${esc(fmtDate(r.created_at))}</div>
+      <div class="kv"><b>Show</b><span>${esc(r.event_name || 'Next show')}</span><b>Portfolio</b><span><a href="${esc(/^https?:/i.test(r.portfolio) ? r.portfolio : 'https://' + r.portfolio)}" target="_blank" rel="noopener">${esc(r.portfolio)}</a></span>${r.instagram ? `<b>Instagram</b><span>${esc(r.instagram)}</span>` : ''}<b>Contact</b><span>${esc(r.email)}${r.phone ? ' · ' + esc(r.phone) : ''}</span><b>Team</b><span>${r.team_size}${r.team_names ? ' · ' + esc(r.team_names) : ''}</span>${r.coverage ? `<b>Creating</b><span>${esc(r.coverage)}</span>` : ''}${r.equipment ? `<b>Gear</b><span>${esc(r.equipment)}</span>` : ''}${r.notes ? `<b>Notes</b><span>${esc(r.notes)}</span>` : ''}${r.reviewed_by ? `<b>Reviewed</b><span>${esc(r.reviewed_by)} · ${esc(fmtDate(r.reviewed_at))}</span>` : ''}</div></div>
+      <div class="acts"><button class="btn sm red" data-a="approved" data-id="${r.id}">Approve</button><button class="btn sm" data-a="waitlist" data-id="${r.id}">Waitlist</button><button class="btn sm" data-a="declined" data-id="${r.id}">Decline</button><button class="btn sm" data-mail="${r.id}">Email</button></div></div>`).join('') || '<div class="card" style="color:var(--dim)">Nothing here.</div>'}`;
+  $$('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderAdmin(); });
+  $('#sf').onchange = e => { SHOWF = e.target.value; renderAdmin(); };
+  $$('[data-a]').forEach(b => b.onclick = async () => {
+    const r = ROWS.find(x => x.id === b.dataset.id), st = b.dataset.a;
+    try { await api('/api/media/status', { id: r.id, status: st }); r.status = st; renderAdmin(); toast('Saved'); } catch (e) { return toast(e.message); }
+    compose(r, { approved: 'media_accepted', declined: 'media_declined', waitlist: 'media_waitlist' }[st]);
+  });
+  $$('[data-mail]').forEach(b => b.onclick = () => compose(ROWS.find(x => x.id === b.dataset.mail), 'media_accepted'));
+  $('#mailAll').onclick = () => {
+    const list = ROWS.filter(r => r.status === 'approved' && (!SHOWF || r.event_name === SHOWF));
+    if (!list.length) return toast('No approved media yet.');
+    TorqMail.compose({ title: 'Email approved media', template: 'media_reminder', recipients: list.map(r => ({ email: r.email, name: r.full_name })) });
+  };
+}
+function compose(r, template) {
+  const show = SHOWS.find(s => s.name === r.event_name);
+  TorqMail.compose({ title: `Email ${r.full_name}`, template, recipients: [{ email: r.email, name: r.full_name }], editableRecipients: false, fields: show ? { event_id: show.id } : (r.event_name ? { event_name: r.event_name } : {}), record_ref: 'media:' + r.id });
+}
+
+(async () => { await loadShows(); location.hash.startsWith('#admin') ? viewAdmin() : viewForm(); })();
+addEventListener('hashchange', () => location.hash.startsWith('#admin') ? viewAdmin() : viewForm());
+</script>
+</body>
+</html>

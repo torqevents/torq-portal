@@ -154,9 +154,8 @@
         <div style="margin-top:8px"><input data-f="deadline" placeholder="Deadline" value="${esc(state.fields.deadline)}"></div>
       </div>
       <div><label>Message</label><textarea class="tm-body" data-k="body">${esc(state.body)}</textarea>
-        <p class="tm-hint"><code>**bold**</code> &nbsp;<code>## Heading</code> &nbsp;<code>- list</code> &nbsp;<code>[Button](https://…)</code> &nbsp;<code>{{first_name}}</code> fills in each person's name.</p></div>
-      <div><label>Look</label><div class="tm-sw" data-style style="display:inline-flex"><button type="button" data-st="branded">Branded</button><button type="button" data-st="personal">Personal letter</button></div>
-        <p class="tm-hint" data-stylehint></p></div>
+        <p class="tm-hint"><code>**bold**</code> &nbsp;<code>## Heading</code> &nbsp;<code>- list</code> &nbsp;<code>[Button](https://…)</code> &nbsp;<code>![Photo](link)</code> &nbsp;<code>{{first_name}}</code> fills in each person's name.</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="tm-btn tm-ghost" data-img style="padding:7px 12px;font-size:12px">Add image</button><button type="button" class="tm-btn tm-ghost" data-btnins style="padding:7px 12px;font-size:12px">Add button</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-imgf></div></div>
       <div><label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#f3efe9"><input type="checkbox" data-k="marketing" style="width:auto" ${state.marketing ? 'checked' : ''}> Promotional email (adds an unsubscribe link, skips people who unsubscribed)</label></div>`;
 
     pv.innerHTML = `<div class="tm-pvh"><span>Preview</span><b data-psubj></b><span class="sp"></span><div class="tm-dev"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div><div class="tm-dev"><button data-dev="desktop" class="on">Desktop</button><button data-dev="mobile">Phone</button></div></div><div class="tm-frame"><iframe title="Email preview" sandbox="allow-popups"></iframe></div>`;
@@ -211,12 +210,40 @@
       }
       preview();
     }
-    function paintStyle() {
-      ed.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === state.style));
-      ed.querySelector('[data-stylehint]').textContent = state.style === 'personal' ? 'Looks like a normal email from a person. Best for cold outreach: more likely to land in Gmail\'s Primary tab.' : 'TORQ header, red buttons and branding. Best for confirmations, approvals and passes.';
+    function paintStyle() {}
+    function insertAtCursor(text) {
+      const ta = $('[data-k="body"]'), st = ta.selectionStart ?? ta.value.length;
+      ta.value = ta.value.slice(0, st) + text + ta.value.slice(ta.selectionEnd ?? st);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = st + text.length;
+      state.body = ta.value; refreshMeta(); preview();
     }
-    ed.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; state.style = b.dataset.st; paintStyle(); preview(); });
-    paintStyle();
+    async function shrink(file) {
+      // Resize big photos to 1200px wide so emails load fast (GIFs are kept as they are).
+      if (file.type === 'image/gif') return file;
+      const img = await createImageBitmap(file); const w = Math.min(1200, img.width), h = Math.round(img.height * w / img.width);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    }
+    ed.addEventListener('click', async e => {
+      if (e.target.matches('[data-img]')) return $('[data-imgf]').click();
+      if (e.target.matches('[data-btnins]')) {
+        const label = prompt('Button text', 'Shop Now'); if (!label) return;
+        const url = prompt('Where should it go? (full link)', 'https://torqevents.com'); if (!url) return;
+        return insertAtCursor(`\n[${label}](${/^https?:/.test(url) ? url : 'https://' + url})\n`);
+      }
+    });
+    ed.addEventListener('change', async e => {
+      if (!e.target.matches('[data-imgf]')) return;
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      msg('Uploading image…');
+      try {
+        const blob = await shrink(f);
+        const r = await fetch('/api/email/image', { method: 'POST', headers: { 'content-type': blob.type, 'x-file-name': f.name.slice(0, 80), authorization: 'Bearer ' + (token() || '') }, body: blob });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed.');
+        insertAtCursor(`\n![${f.name.replace(/\.[a-z]+$/i, '').replace(/[\[\]]/g, '') || 'Image'}](${j.url})\n`);
+        msg('Image added', 'ok');
+      } catch (x) { msg(x.message, 'err'); }
+    });
     ed.addEventListener('change', e => {
       if (e.target.matches('[data-show]')) return applyShow(e.target.value);
       if (e.target.dataset.k === 'marketing') { state.marketing = e.target.checked; preview(); }
@@ -281,7 +308,11 @@
       if (!confirm(`Send "${state.subject}" to ${check.will_send} ${check.will_send === 1 ? 'person' : 'people'}${whenTxt}?${notes ? `\n\nSkipping: ${notes}.` : ''}`)) return;
 
       const btn = $('[data-send]'); btn.disabled = true;
-      const size = /\{\{\s*pass_block\s*\}\}/.test(state.body) ? 20 : when ? 40 : 1000;
+      if (opts.beforeSend) {
+        try { const extra = await opts.beforeSend({ subject: state.subject, count: check.will_send, scheduled_at: when }); if (extra) Object.assign(base, extra, { allow_repeat: true }); }
+        catch (e) { btn.disabled = false; return msg(e.message, 'err'); }
+      }
+      const size = /\{\{\s*pass_block\s*\}\}/.test(state.body) ? 20 : 50;
       let sent = 0, failed = [];
       try {
         for (let i = 0; i < list.length; i += size) {

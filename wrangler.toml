@@ -22,6 +22,9 @@ MAILING_ADDRESS = "TorqEvents, LLC · Metro Atlanta, GA"
 #   SUPABASE_SERVICE_ROLE_KEY – lets the server read a new form entry to send its confirmation
 #   UNSUBSCRIBE_SECRET        – any long random string
 
+[triggers]
+crons = ["* * * * *"]   # sends scheduled emails when they're due
+
 [[d1_databases]]
 binding = "DB"
 database_name = "torq-email"

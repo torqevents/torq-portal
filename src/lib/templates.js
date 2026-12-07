@@ -15,7 +15,7 @@ const SIGN = `Best regards,\n**The TorqEvents Team**`;
 export const TEMPLATES = [
   // ── Sponsors ─────────────────────────────────────────────
   {
-    id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true, style: 'personal',
+    id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true,
     subject: "Sponsorship Opportunity: TorqEvents' Biggest Show Yet, January 2027",
     body: `Hello,
 
@@ -41,16 +41,21 @@ I'm reaching out on behalf of the team at **TorqEvents**, Metro Atlanta's ultra-
 ## Sponsorship Deadline
 Sponsorship commitments close on **{{deadline}}**. If you receive this message after the deadline, we still encourage you to reply, and we will do our best to accommodate you.
 
-[Become a Sponsor](https://sponsor.torqevents.com)
+## Let's Talk
+To discuss packages and pricing, simply **reply to this email** with:
+- The best **point of contact** for your business (name and title)
+- Their **phone number**, and the best time to call
 
-To discuss sponsorship packages and pricing, simply reply to this email and a member of our team will follow up with you.
+A member of our team will reach out personally. Prefer to get started right away? Fill out our sponsorship form and we'll take it from there.
+
+[Fill Out the Sponsorship Form](https://sponsor.torqevents.com)
 
 Thank you for your time and consideration. We look forward to the possibility of partnering with you.
 
 ${SIGN}`,
   },
   {
-    id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true, style: 'personal',
+    id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true,
     subject: 'Following up: TorqEvents sponsorship for {{event_date}}',
     body: `Hello,
 
@@ -62,9 +67,9 @@ We recently reached out about sponsoring **TorqEvents** at our first and biggest
 
 Sponsors receive dedicated vendor space, placement in our post-ticket-purchase sponsor offers, and social media features across our channels.
 
-[View Sponsorship Details](https://sponsor.torqevents.com)
+If you're interested, **reply to this email** with the best point of contact and their phone number, and we'll call to walk you through packages and pricing. You can also fill out our sponsorship form directly.
 
-If you're interested, just reply to this email and we'll send over packages and pricing.
+[Fill Out the Sponsorship Form](https://sponsor.torqevents.com)
 
 ${SIGN}`,
   },
@@ -87,9 +92,11 @@ ${SIGN}`,
 Great news: your partnership inquiry for **{{company}}** has been approved. We'd love to move forward and get you set up with a sponsorship package.
 
 ## Next Steps
-1. Our team will send over package options and pricing.
-2. Once you choose a package, we'll send your sponsorship agreement.
-3. We'll coordinate your vendor space, activation and social media features.
+1. If you haven't already, complete the sponsorship form so we have your full details.
+2. Reply with the best **point of contact** and **phone number** so we can schedule a quick call.
+3. We'll send package options, then your sponsorship agreement, and coordinate your vendor space, activation and social media features.
+
+[Complete the Sponsorship Form](https://sponsor.torqevents.com)
 
 Looking forward to working together.
 
@@ -408,6 +415,28 @@ ${SIGN}`,
 
   // ── Media passes ────────────────────────────────────────
   {
+    id: 'media_received', group: 'Media Passes', name: 'Request received', auto: true,
+    subject: 'We received your TorqEvents media pass request',
+    body: `Hi {{first_name}},
+
+Thanks for applying for a media pass for **{{event_name}}**. Our team reviews every request and will email you once a decision is made.
+
+## While You Wait
+- Follow **@thetorqevents** on Instagram and TikTok.
+- Approved media get check-in details, arrival time and our media guidelines by email.
+
+${SIGN}`,
+  },
+  {
+    id: 'media_waitlist', group: 'Media Passes', name: 'Media pass waitlisted',
+    subject: 'Your TorqEvents media pass request is on our waitlist',
+    body: `Hi {{first_name}},
+
+Thanks for applying for a media pass for **{{event_name}}**. Our media list is full right now, so we've placed you on the **waitlist**. If a spot opens, we'll email you right away.
+
+${SIGN}`,
+  },
+  {
     id: 'media_accepted', group: 'Media Passes', name: 'Media pass approved',
     subject: "You're In! TorqEvents Media Pass Approved",
     body: `Hello,
@@ -439,7 +468,7 @@ ${SIGN}`,
 
   // ── Volunteers, vendors, attendees ──────────────────────
   {
-    id: 'volunteer_accepted', group: 'TeamTORQ Volunteers', name: 'Volunteer accepted',
+    id: 'volunteer_accepted', group: 'Careers', name: 'TeamTORQ volunteer accepted',
     subject: "Welcome to TeamTORQ, {{first_name}}",
     body: `Hi {{first_name}},
 
@@ -452,7 +481,7 @@ You've been accepted as a **TeamTORQ volunteer**. We're excited to have you help
 ${SIGN}`,
   },
   {
-    id: 'vendor_confirmation', group: 'Vendors', name: 'Vendor confirmation',
+    id: 'vendor_confirmation', group: 'Sponsors', name: 'Vendor space confirmed',
     subject: 'Your vendor space is confirmed for {{event_name}}',
     body: `Hi {{first_name}},
 
@@ -503,7 +532,7 @@ ${SIGN}`,
   },
 
   {
-    id: 'volunteer_reminder', group: 'TeamTORQ Volunteers', name: 'Volunteer shift reminder',
+    id: 'volunteer_reminder', group: 'Careers', name: 'TeamTORQ volunteer shift reminder',
     subject: 'Reminder: your TeamTORQ shift at {{event_name}}',
     body: `Hi {{first_name}},
 
@@ -589,6 +618,90 @@ Here's what the team needs to know for **{{event_name}}** on **{{event_date}}**.
 Check the **Team Hub** for your shift and tasks.
 
 [Open the Team Hub](https://portal.torqevents.com/hub)
+
+${SIGN}`,
+  },
+
+  // ── Campaigns (to subscribers) ──────────────────────────
+  {
+    id: 'campaign_merch', group: 'Campaigns', name: 'New merch drop', marketing: true,
+    subject: 'New TORQ merch just dropped',
+    body: `![TORQ merch drop]({{asset_base}}/email/hero.jpg)
+
+## New Drop
+The latest **TORQ** collection is live. Limited quantities, and once it's gone, it's gone.
+
+- **Product name:** short description
+- **Product name:** short description
+
+[Shop the Drop](https://torqevents.com/pages/merchandise)
+
+Wear it to **{{event_name}}** on {{event_date}} and tag **@thetorqevents** for a chance to be featured.
+
+${SIGN}`,
+  },
+  {
+    id: 'campaign_tickets', group: 'Campaigns', name: 'Tickets on sale', marketing: true,
+    subject: 'Tickets are live: {{event_name}}',
+    body: `![{{event_name}}]({{asset_base}}/email/hero.jpg)
+
+## Tickets Are Live
+**{{event_name}}** is coming, and tickets are on sale now.
+
+- **Date:** {{event_date}}
+- **Time:** {{event_time}}
+- **Venue:** {{event_venue}}
+
+Our shows sell out fast, so grab yours early.
+
+[Get Tickets](https://linktr.ee/torqevents)
+
+${SIGN}`,
+  },
+  {
+    id: 'campaign_lineup', group: 'Campaigns', name: 'Lineup / car reveal', marketing: true,
+    subject: 'First look at the {{event_name}} lineup',
+    body: `![Lineup preview]({{asset_base}}/email/hero.jpg)
+
+## The Lineup Is Coming Together
+Here's a first look at some of the builds rolling into **{{event_name}}** on {{event_date}}.
+
+- **Car:** owner / build details
+- **Car:** owner / build details
+
+[Get Tickets](https://linktr.ee/torqevents)
+
+${SIGN}`,
+  },
+  {
+    id: 'campaign_update', group: 'Campaigns', name: 'General update / newsletter', marketing: true,
+    subject: "What's new at TorqEvents",
+    body: `![TorqEvents]({{asset_base}}/email/hero.jpg)
+
+## What's New
+Here's what's happening at **TorqEvents**.
+
+- **Headline:** one or two sentences
+- **Headline:** one or two sentences
+
+## Next Show
+**{{event_name}}** · {{event_date}} · {{event_venue}}
+
+[Follow TorqEvents](https://linktr.ee/torqevents)
+
+${SIGN}`,
+  },
+  {
+    id: 'campaign_recap', group: 'Campaigns', name: 'Show recap + photos', marketing: true,
+    subject: '{{event_name}} recap: photos are up',
+    body: `![Show recap]({{asset_base}}/email/hero.jpg)
+
+## Thank You
+**{{event_name}}** was one for the books. Thank you to every owner, sponsor, creator and fan who came out.
+
+Photos and videos are up now. Find yourself and tag **@thetorqevents**.
+
+[See the Photos](https://instagram.com/thetorqevents)
 
 ${SIGN}`,
   },

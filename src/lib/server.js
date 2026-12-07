@@ -59,6 +59,7 @@ export async function suppressedSet(env, emails) {
 export async function buildMessage(env, { to, subject, body, data = {}, marketing, logoUrl, style = 'branded' }) {
   const d = { ...data };
   if (!d.first_name && d.name) d.first_name = String(d.name).trim().split(/\s+/)[0];
+  if (!d.asset_base) d.asset_base = String(logoUrl || '').replace(/\/email\/logo\.png$/, '');
   const s = fill(subject, d).replace(/\s+/g, ' ').trim();
   const b = fill(body, d).replace(/^(Hi|Hey|Hello)\s+,/m, '$1,');
   const unsub = marketing ? await unsubscribeUrl(env, to) : null;
