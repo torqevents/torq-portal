@@ -1,4 +1,4 @@
-import { json, requireTeam } from '../../_lib/server.js';
+import { json, requireTeam } from '../lib/server.js';
 
 // GET /api/email/log?q=&template=&record=&limit=
 export async function onRequestGet({ request, env }) {

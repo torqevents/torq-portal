@@ -1,6 +1,12 @@
 name = "torq-portal"
-pages_build_output_dir = "./public"
+main = "src/index.js"
 compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
 
 [vars]
 SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co"
@@ -11,7 +17,7 @@ TEAM_ALERT_TO = "support@torqevents.com"
 PORTAL_URL = "https://portal.torqevents.com"
 MAILING_ADDRESS = "TorqEvents, LLC · Metro Atlanta, GA"
 
-# Secrets (set in the Cloudflare dashboard, never in this file):
+# Secrets (set in the Cloudflare dashboard under Settings → Variables and Secrets, never in this file):
 #   RESEND_API_KEY            – Resend API key
 #   SUPABASE_SERVICE_ROLE_KEY – lets the server read a new form entry to send its confirmation
 #   UNSUBSCRIBE_SECRET        – any long random string

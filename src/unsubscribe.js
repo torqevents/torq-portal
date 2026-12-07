@@ -1,5 +1,5 @@
-import { checkUnsubscribe, clean } from './_lib/server.js';
-import { esc } from './_lib/render.js';
+import { checkUnsubscribe, clean } from './lib/server.js';
+import { esc } from './lib/render.js';
 
 const page = (title, msg) => new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0908;color:#f3efe9;font:16px/1.6 Helvetica,Arial,sans-serif;text-align:center;padding:24px">

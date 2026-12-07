@@ -1,5 +1,5 @@
-import { json, buildMessage, sendBatch, logResults, clean } from '../../_lib/server.js';
-import { byId, DEFAULT_FIELDS } from '../../_lib/templates.js';
+import { json, buildMessage, sendBatch, logResults, clean } from '../lib/server.js';
+import { byId, DEFAULT_FIELDS } from '../lib/templates.js';
 
 // Called by the public forms right after someone submits.
 // It never trusts the browser's data: it looks the entry up in Supabase, checks it is brand new,

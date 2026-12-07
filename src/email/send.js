@@ -1,5 +1,5 @@
-import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, sendScheduled, logResults } from '../../_lib/server.js';
-import { byId } from '../../_lib/templates.js';
+import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, sendScheduled, logResults } from '../lib/server.js';
+import { byId } from '../lib/templates.js';
 
 // POST /api/email/send
 // { recipients: [{ email, name?, ...fields }], subject, body, template?, marketing?, fields?, record_ref?, dry_run?, allow_repeat? }

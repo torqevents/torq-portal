@@ -21,12 +21,13 @@ export async function requireTeam(request, env) {
   const u = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` } });
   if (!u.ok) return null;
   const user = await u.json();
-  const p = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(user.id)}&select=id,name,email,role`, {
+  const p = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(user.id)}&select=*`, {
     headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` },
   });
   if (!p.ok) return null;
   const rows = await p.json();
-  return rows && rows[0] ? { id: user.id, name: rows[0].name, email: rows[0].email || user.email, role: rows[0].role } : null;
+  const r = rows && rows[0];
+  return r ? { id: user.id, name: r.name || user.email, email: r.email || user.email, role: r.role, admin: r.role === 'admin' || !!r.is_super, token } : null;
 }
 
 async function hmac(secret, msg) {

@@ -1,4 +1,4 @@
-import { json, requireTeam, buildMessage } from '../../_lib/server.js';
+import { json, requireTeam, buildMessage } from '../lib/server.js';
 
 // POST { subject, body, marketing, fields, sample } -> rendered HTML for the preview pane
 export async function onRequestPost({ request, env }) {

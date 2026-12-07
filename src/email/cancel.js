@@ -1,4 +1,4 @@
-import { json, requireTeam } from '../../_lib/server.js';
+import { json, requireTeam } from '../lib/server.js';
 
 // POST { ids: [email_log ids] } -> cancels scheduled emails that haven't gone out yet
 export async function onRequestPost({ request, env }) {
