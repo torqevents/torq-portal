@@ -17,7 +17,7 @@ TEAM_ALERT_TO = "support@torqevents.com"
 PORTAL_URL = "https://portal.torqevents.com"
 TICKETS_URL = "https://tickets.torqevents.com"
 # Stripe publishable key (pk_live_… / pk_test_…). Public by design; it lets the payment form load on the ticket page.
-# STRIPE_PUBLISHABLE_KEY = "pk_live_..."
+STRIPE_PUBLISHABLE_KEY = "pk_live_51Tvn1yGgL3nDq0EbmDSKV8zJx9QPL1p4cSwqODFlKrmo8zduPVSdO10PEepAosJXCLk2Q3dxZyhO37kazIlbgUeq00tsxP6u8B"
 MAILING_ADDRESS = "TORQ, LLC · Metro Atlanta, GA"
 
 # Secrets (set in the Cloudflare dashboard under Settings → Variables and Secrets, never in this file):
