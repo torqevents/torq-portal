@@ -533,6 +533,7 @@
 // Team view on the portal (or with #admin); the public form everywhere else (sponsor./ambassador.torqevents.com).
 const ON_PORTAL = /^(portal\.|localhost|127\.)/.test(location.hostname) || (/workers\.dev$/.test(location.hostname) && !new URLSearchParams(location.search).get('site'));
 const PORTAL_HOME = ON_PORTAL ? "index.html" : "https://portal.torqevents.com/";
+if (!ON_PORTAL) document.title = 'Brand Ambassador Application · TorqEvents';
 function goPortal(){ location.replace(PORTAL_HOME + "?next=ambassadors"); return new Promise(()=>{}); }
 const SUPABASE_URL = "https://btsvcxenxtuvrvbgxdpe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-";
