@@ -35,6 +35,29 @@
     return cache;
   }
 
+
+  /* ---- Time zones: schedule in US time when you're travelling ---- */
+  const MY_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+  const US_TZ = /^(America\/(New_York|Detroit|Indiana\/.+|Kentucky\/.+|Chicago|Menominee|North_Dakota\/.+|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Puerto_Rico)|Pacific\/Honolulu|US\/.+|EST5EDT|CST6CDT|MST7MDT|PST8PDT)$/;
+  const IN_US = US_TZ.test(MY_TZ);
+  const ZONES = [['America/New_York', 'Eastern (Atlanta)'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific']];
+  const tzShort = (tz, d) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(d || new Date()).find(x => x.type === 'timeZoneName').value; } catch (e) { return tz; } };
+  const cityOf = tz => tz.split('/').pop().replace(/_/g, ' ');
+  // Offset (ms) of a time zone from UTC at a given instant.
+  function tzOffset(ms, tz) {
+    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)).forEach(x => p[x.type] = x.value);
+    return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  }
+  // "2027-01-10T09:00" read as wall-clock time in tz -> Date.
+  function wallToDate(v, tz) {
+    const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (!m) return null;
+    const guess = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+    let t = guess - tzOffset(guess, tz); t = guess - tzOffset(t, tz);
+    return new Date(t);
+  }
+  // Date -> "YYYY-MM-DDTHH:MM" wall-clock time in tz (for <input type=datetime-local>).
+  function dateToWall(d, tz) { return new Date(d.getTime() + tzOffset(d.getTime(), tz)).toISOString().slice(0, 16); }
+  const fmtIn = (d, tz) => d.toLocaleString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const fmtDate = d => { const x = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d); return isNaN(x) ? String(d) : x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -85,6 +108,7 @@
 .tm-go{background:#e2222c;color:#fff}.tm-go:disabled{opacity:.5;cursor:default}.tm-ghost{background:#1b1816;color:#f3efe9;border:1px solid #2a2622}
 .tm-msg{font:600 13px Manrope,system-ui,sans-serif}.tm-msg.err{color:#ff6b72}.tm-msg.ok{color:#4ade80}
 .tm-when{width:auto!important}
+.tm-sched{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tm-tz{width:auto!important;padding:8px 10px}.tm-tzinfo{font-size:11.5px;color:#a39d95;flex-basis:100%}.tm-away{color:#ffb547;font-weight:800;margin-right:4px}
 .tb{background:#1b1816;border:1px solid #2a2622;border-radius:12px;margin-bottom:10px;overflow:hidden}.tb:hover{border-color:#3a3530}
 .tb-h{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:1px solid #2a2622;font:800 10.5px Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a39d95}
 .tb-h i{font-style:normal;color:#e2222c;font-size:13px}.tb-h .sp{flex:1}
@@ -181,7 +205,7 @@
 
     pv.innerHTML = `<div class="tm-pvh"><span>Preview</span><b data-psubj></b><span class="sp"></span><div class="tm-dev"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div><div class="tm-dev"><button data-dev="desktop" class="on">Desktop</button><button data-dev="mobile">Phone</button></div></div><div class="tm-frame"><iframe title="Email preview" sandbox="allow-popups"></iframe></div>`;
     foot.innerHTML = `<div class="tm-sw"><button data-mode="now" class="on">Send now</button><button data-mode="later">Schedule</button></div>
-      <input type="datetime-local" class="tm-when" data-k="when" style="display:none">
+      <span class="tm-sched" data-sched style="display:none"><input type="datetime-local" class="tm-when" data-k="when"><select class="tm-tz" data-tz>${ZONES.map(([z, n]) => `<option value="${z}">${n}</option>`).join('')}${IN_US && !ZONES.some(z => z[0] === MY_TZ) ? `<option value="${MY_TZ}">My time (${cityOf(MY_TZ)})</option>` : ''}${!IN_US ? `<option value="${MY_TZ}">My time (${cityOf(MY_TZ)})</option>` : ''}</select><span class="tm-tzinfo" data-tzinfo></span></span>
       <span class="tm-msg" data-msg></span><span class="sp"></span>
       <button class="tm-btn tm-ghost" data-test>Send me a test</button>
       <button class="tm-btn tm-go" data-send>Send</button>`;
@@ -190,6 +214,27 @@
     const iframe = $('iframe');
     const msg = (t, cls) => { const m = $('[data-msg]'); m.textContent = t || ''; m.className = 'tm-msg ' + (cls || ''); };
     const recips = () => editable ? parseRecipients($('[data-k="to"]').value) : state.recipients;
+
+    // Default zone: your own if you're in the US, Atlanta (Eastern) if you're travelling.
+    (() => { const sel = $('[data-tz]'); const saved = localStorage.getItem('tm-tz'); sel.value = IN_US ? (ZONES.some(z => z[0] === MY_TZ) || [...sel.options].some(o => o.value === MY_TZ) ? MY_TZ : 'America/New_York') : 'America/New_York'; if (saved && IN_US && [...sel.options].some(o => o.value === saved)) sel.value = saved; })();
+    function showTz() {
+      const sel = $('[data-tz]'), w = $('[data-k="when"]'), info = $('[data-tzinfo]');
+      const d = w.value ? wallToDate(w.value, sel.value) : null;
+      if (!d || isNaN(d)) { info.textContent = IN_US ? '' : `You're outside the US, so times are in ${sel.selectedOptions[0].textContent.replace(/ \(.*/, '')} time.`; return; }
+      const parts = [`Arrives ${fmtIn(d, 'America/New_York')} ${tzShort('America/New_York', d)}`];
+      if (sel.value !== 'America/New_York' && US_TZ.test(sel.value)) parts.push(`${fmtIn(d, sel.value)} ${tzShort(sel.value, d)}`);
+      if (sel.value !== MY_TZ) parts.push(`${fmtIn(d, MY_TZ)} your time (${cityOf(MY_TZ)})`);
+      info.innerHTML = (IN_US ? '' : '<b class="tm-away">Travel mode</b> ') + parts.join(' · ');
+    }
+    foot.addEventListener('input', e => { if (e.target.matches('[data-k="when"]')) showTz(); });
+    foot.addEventListener('change', e => {
+      if (!e.target.matches('[data-tz]')) return;
+      const w = $('[data-k="when"]'), prev = e.target.dataset.prev || 'America/New_York';
+      // Keep the same moment when switching zones; just re-show it in the new zone.
+      if (w.value) { const d = wallToDate(w.value, prev); if (d) w.value = dateToWall(d, e.target.value); }
+      e.target.dataset.prev = e.target.value; if (IN_US) localStorage.setItem('tm-tz', e.target.value); showTz();
+    });
+    $('[data-tz]').dataset.prev = $('[data-tz]').value;
 
     function refreshMeta() {
       const n = recips().length;
@@ -404,8 +449,9 @@
       if (mode) {
         state.mode = mode;
         foot.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-        const w = $('[data-k="when"]'); w.style.display = mode === 'later' ? '' : 'none';
-        if (mode === 'later' && !w.value) { const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0); w.value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+        const w = $('[data-k="when"]'); $('[data-sched]').style.display = mode === 'later' ? '' : 'none';
+        if (mode === 'later' && !w.value) { const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0); w.value = dateToWall(d, $('[data-tz]').value); }
+        showTz();
         refreshMeta(); return;
       }
       if (e.target.matches('[data-test]')) return sendTest();
@@ -432,7 +478,10 @@
       if (state.mode === 'later') {
         const v = $('[data-k="when"]').value;
         if (!v) return msg('Pick a date and time.', 'err');
-        when = new Date(v).toISOString();
+        const d = wallToDate(v, $('[data-tz]').value);
+        if (!d || isNaN(d)) return msg('Pick a valid date and time.', 'err');
+        if (d.getTime() < Date.now() - 60e3) return msg('That time has already passed.', 'err');
+        when = d.toISOString();
       }
       const base = { style: state.style, subject: state.subject, body: state.body, marketing: state.marketing, fields: state.fields, template: state.template, record_ref: opts.record_ref, allow_repeat: !!opts.record_ref };
       let check;

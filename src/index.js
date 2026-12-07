@@ -76,7 +76,7 @@ export default {
     // ?site=careers previews a public site on the workers.dev address before the domains are switched.
     const sub = url.searchParams.get('site') || url.hostname.split('.')[0].toLowerCase();
     const target = SITES[sub];
-    if (target && (p === '/' || p === '/index.html')) {
+    if (target && p === '/') {
       return env.ASSETS.fetch(new Request(new URL(target, url.origin), request));
     }
     return env.ASSETS.fetch(request);

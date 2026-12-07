@@ -19,7 +19,7 @@ export const TEMPLATES = [
     subject: "Sponsorship Opportunity: TorqEvents' Biggest Show Yet, January 2027",
     body: `Hello {{first_name}},
 
-I'm reaching out on behalf of the team at **TorqEvents**, Metro Atlanta's ultra-premium automotive event. We are now accepting sponsorship partners for our first and largest show of 2027, and we would welcome the opportunity to feature your business.
+We're reaching out from **TorqEvents**, Metro Atlanta's ultra-premium automotive event. We are now accepting sponsorship partners for our first and largest show of 2027, and we would welcome the opportunity to feature your business.
 
 ## About TorqEvents
 - Ultra-premium car shows held **eight times a year**, two per season

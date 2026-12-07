@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Email Center · TORQ Team</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/email/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--green:#4ade80;--amber:#f5b041}
@@ -295,7 +295,13 @@ async function renderLog() {
   };
   load();
 }
-const fmt = d => { const x = new Date(String(d).replace(' ', 'T')); return isNaN(x) ? '' : x.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); };
+const MYTZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return 'UTC'; } })();
+const ABROAD = !/^(America\/(New_York|Detroit|Indiana\/.+|Kentucky\/.+|Chicago|Menominee|North_Dakota\/.+|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Puerto_Rico)|Pacific\/Honolulu|US\/.+)$/.test(MYTZ);
+// In the US: your own time. Travelling: Atlanta time first, then yours.
+const fmt = d => { const x = new Date(String(d).replace(' ', 'T')); if (isNaN(x)) return '';
+  if (!ABROAD) return x.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const et = x.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  return et + ' · ' + x.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' your time'; };
 
 boot();
 </script>
