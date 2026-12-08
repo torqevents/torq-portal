@@ -1,3 +1,4 @@
+import { sendVia } from './providers.js';
 import { renderEmail, toText, fill } from './render.js';
 
 export const json = (data, status = 200) =>
@@ -121,24 +122,9 @@ export async function buildMessage(env, { to, subject, body, data = {}, marketin
 }
 
 // Sends through Resend's batch endpoint (100 per call). Each person gets their own email.
-export async function sendBatch(env, messages) {
-  const results = [];
-  for (let i = 0; i < messages.length; i += 100) {
-    const chunk = messages.slice(i, i + 100);
-    const r = await fetch('https://api.resend.com/emails/batch', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify(chunk),
-    });
-    const body = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      chunk.forEach(m => results.push({ to: m.to[0], ok: false, error: body.message || `Resend error ${r.status}` }));
-    } else {
-      const ids = body.data || [];
-      chunk.forEach((m, j) => results.push({ to: m.to[0], ok: true, id: ids[j] && ids[j].id }));
-    }
-  }
-  return results;
+// Sends through Resend, then the backup providers when Resend's daily limit is used up (see providers.js).
+export async function sendBatch(env, messages, opts) {
+  return sendVia(env, messages, opts);
 }
 
 // Scheduled emails go out one by one (Resend's batch endpoint can't schedule).

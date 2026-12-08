@@ -85,8 +85,9 @@ export async function onRequestPost({ request, env }) {
   await logResults(env, results.map((x, i) => ({
     sent_by: me.id, sent_by_email: me.email, to: x.to, subject: messages[i].subject, template: p.template || 'custom',
     category: tpl?.group || p.category || null, record_ref: p.record_ref || null,
-    status: x.ok ? 'sent' : 'failed', resend_id: x.id, error: x.error,
+    status: x.queued ? 'scheduled' : x.ok ? 'sent' : 'failed', resend_id: x.id, error: x.error, scheduled_at: x.scheduled_at || null,
   })));
   const failed = results.filter(x => !x.ok);
-  return json({ ok: failed.length === 0, sent: results.length - failed.length, scheduled_at: when, failed, skipped });
+  const queued = results.filter(x => x.queued).length;
+  return json({ ok: failed.length === 0, sent: results.length - failed.length - queued, queued, scheduled_at: when, failed, skipped });
 }
