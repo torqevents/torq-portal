@@ -90,12 +90,12 @@ const SEND = { resend: viaResend, brevo: viaBrevo, smtp2go: viaSmtp2go };
 function tomorrow() { const d = new Date(); d.setUTCHours(24, 2, 0, 0); return d.toISOString(); }
 
 // budget = outside requests this run may still make (Cloudflare caps them per run); share one across calls in the same run.
-export async function sendVia(env, messages, { queueLeftovers = true, budget = { left: 40 } } = {}) {
+export async function sendVia(env, messages, { queueLeftovers = true, budget = { left: 40 }, only = null } = {}) {
   const results = new Array(messages.length);
   let pending = messages.map((_, i) => i), later = [];
   for (const p of PROVIDERS) {
     if (!pending.length) break;
-    if (!env[p.key]) continue;
+    if (!env[p.key] || (only && p.id !== only)) continue;
     const u = env.DB ? await used(env, p) : { d: 0, m: 0 };
     let room = env.DB ? Math.max(0, Math.min(p.day - u.d, p.month == null ? Infinity : p.month - u.m)) : Infinity;
     const queue = [...pending], still = [];
@@ -123,7 +123,7 @@ export async function sendVia(env, messages, { queueLeftovers = true, budget = {
   const groups = [[later, new Date(Date.now() + 60_000).toISOString()], [pending, tomorrow()]];
   for (const [list, when] of groups) {
     if (!list.length) continue;
-    if (queueLeftovers && env.DB) {
+    if (queueLeftovers && env.DB && !only) {
       for (let i = 0; i < list.length; i += 50) {
         const idx = list.slice(i, i + 50), jobId = crypto.randomUUID();
         await env.DB.prepare('INSERT INTO email_jobs (id, run_at, payload, created_by) VALUES (?,?,?,?)')
