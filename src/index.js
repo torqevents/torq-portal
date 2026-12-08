@@ -48,7 +48,14 @@ function pick(mod, method) {
 
 export default {
   // Every minute: send any scheduled emails that are due.
-  async scheduled(event, env, ctx) { ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env)); },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env));
+    // Once a day: touch the Brevo key so it never expires from 90 days of no use (it is only a backup).
+    const t = new Date(event.scheduledTime || Date.now());
+    if (env.BREVO_API_KEY && t.getUTCHours() === 0 && t.getUTCMinutes() === 7) {
+      ctx.waitUntil(fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1', { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' } }).catch(() => {}));
+    }
+  },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
