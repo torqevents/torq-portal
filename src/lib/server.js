@@ -55,6 +55,51 @@ export async function suppressedSet(env, emails) {
   return out;
 }
 
+// Addresses that bounced or marked us as spam. These are skipped on every send, not just bulk ones.
+export async function bouncedSet(env, emails) {
+  if (!env.DB || !emails.length) return new Set();
+  const out = new Set();
+  for (let i = 0; i < emails.length; i += 90) {
+    const chunk = emails.slice(i, i + 90);
+    const r = await env.DB.prepare(`SELECT email FROM suppressions WHERE reason IN ('bounced','complained','suppressed') AND email IN (${chunk.map(() => '?').join(',')})`).bind(...chunk).all();
+    (r.results || []).forEach(x => out.add(x.email));
+  }
+  return out;
+}
+
+// Common typos in big inbox domains.
+const TYPO = { 'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gnail.com':'gmail.com',
+  'yaho.com':'yahoo.com','yahoo.co':'yahoo.com','yahoo.con':'yahoo.com','hotmal.com':'hotmail.com','hotmail.co':'hotmail.com','outlok.com':'outlook.com','outlook.co':'outlook.com','icloud.co':'icloud.com','iclod.com':'icloud.com' };
+
+// Checks each domain can receive mail (has MX, or an A record as a fallback). Unknown answers are allowed through.
+export async function undeliverable(emails) {
+  const bad = new Map(), byDomain = new Map();
+  for (const e of emails) {
+    const d = e.split('@')[1]?.toLowerCase();
+    if (!d) continue;
+    if (TYPO[d]) { bad.set(e, `typo? did you mean @${TYPO[d]}`); continue; }
+    if (!byDomain.has(d)) byDomain.set(d, []);
+    byDomain.get(d).push(e);
+  }
+  const ask = async (d, t) => {
+    try {
+      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(d)}&type=${t}`, { headers: { accept: 'application/dns-json' } });
+      return r.ok ? r.json() : null;
+    } catch { return null; }
+  };
+  await Promise.all([...byDomain.keys()].map(async d => {
+    const mx = await ask(d, 'MX');
+    if (!mx) return;
+    const ans = (mx.Answer || []).filter(a => a.type === 15);
+    if (ans.some(a => /\s\.?$/.test(a.data) && a.data.trim().split(/\s+/)[1] === '.')) { byDomain.get(d).forEach(e => bad.set(e, 'domain does not accept email')); return; }
+    if (ans.length) return;
+    if (mx.Status === 3) { byDomain.get(d).forEach(e => bad.set(e, 'domain does not exist')); return; }
+    const a = await ask(d, 'A');
+    if (a && !(a.Answer || []).some(x => x.type === 1)) byDomain.get(d).forEach(e => bad.set(e, 'domain has no mail server'));
+  }));
+  return bad;
+}
+
 // Builds one personalised email per recipient.
 export async function buildMessage(env, { to, subject, body, data = {}, marketing, logoUrl, style = 'branded' }) {
   const d = { ...data };

@@ -1,4 +1,4 @@
-import { json, requireTeam, EMAIL_RE, clean, suppressedSet, buildMessage, sendBatch, logResults } from '../lib/server.js';
+import { json, requireTeam, EMAIL_RE, clean, suppressedSet, bouncedSet, undeliverable, buildMessage, sendBatch, logResults } from '../lib/server.js';
 import { byId } from '../lib/templates.js';
 import { findPass, passBlock } from '../lib/pass.js';
 
@@ -37,10 +37,16 @@ export async function onRequestPost({ request, env }) {
     const r = await env.DB.prepare("SELECT DISTINCT to_email FROM email_log WHERE template = ? AND status IN ('sent','scheduled')").bind(p.template).all();
     already = new Set((r.results || []).map(x => x.to_email));
   }
-  const toSend = list.filter(r => !suppressed.has(r.email) && !already.has(r.email));
+  // Never email addresses that bounced before, or whose domain cannot receive mail.
+  const bounced = await bouncedSet(env, list.map(r => r.email));
+  const dead = await undeliverable(list.map(r => r.email).filter(e => !bounced.has(e) && !suppressed.has(e)));
+  const blocked = e => suppressed.has(e) || bounced.has(e) || dead.has(e);
+  const toSend = list.filter(r => !blocked(r.email) && !already.has(r.email));
   const skipped = {
-    unsubscribed: list.filter(r => suppressed.has(r.email)).map(r => r.email),
-    already_sent: list.filter(r => !suppressed.has(r.email) && already.has(r.email)).map(r => r.email),
+    unsubscribed: list.filter(r => suppressed.has(r.email) && !bounced.has(r.email)).map(r => r.email),
+    bounced_before: list.filter(r => bounced.has(r.email)).map(r => r.email),
+    bad_address: [...dead].map(([email, why]) => ({ email, why })),
+    already_sent: list.filter(r => !blocked(r.email) && already.has(r.email)).map(r => r.email),
     invalid,
   };
   let when = null;

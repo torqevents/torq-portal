@@ -5,6 +5,7 @@ import * as templates from './email/templates.js';
 import * as log from './email/log.js';
 import * as cancel from './email/cancel.js';
 import * as notify from './email/notify.js';
+import * as events from './email/events.js';
 import * as unsubscribe from './unsubscribe.js';
 import { onRequest as hub } from './hub.js';
 import * as qr from './qr.js';
@@ -33,7 +34,7 @@ const SITES = {
   subscribe: '/join',
 };
 
-const EMAIL = { send, preview, templates, log, cancel, notify };
+const EMAIL = { send, preview, templates, log, cancel, notify, events };
 const TIX = {
   event: tix.event, promo: tix.promo, checkout: tix.checkout, 'demo-pay': tix.demoPay, stripe: tix.stripeHook,
   order: tix.getOrder, ticket: tix.getTicket, offer: tix.offerTrack, find: tix.find,

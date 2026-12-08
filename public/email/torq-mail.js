@@ -487,7 +487,7 @@
       let check;
       try { check = await api('/send', { ...base, recipients: list, dry_run: true, scheduled_at: undefined }); } catch (e) { return msg(e.message, 'err'); }
       const sk = check.skipped || {};
-      const notes = [sk.unsubscribed && sk.unsubscribed.length ? `${sk.unsubscribed.length} unsubscribed` : '', sk.already_sent && sk.already_sent.length ? `${sk.already_sent.length} already got this email` : '', sk.invalid && sk.invalid.length ? `${sk.invalid.length} invalid` : ''].filter(Boolean).join(', ');
+      const notes = [sk.unsubscribed && sk.unsubscribed.length ? `${sk.unsubscribed.length} unsubscribed` : '', sk.already_sent && sk.already_sent.length ? `${sk.already_sent.length} already got this email` : '', sk.bounced_before && sk.bounced_before.length ? `${sk.bounced_before.length} bounced before` : '', sk.bad_address && sk.bad_address.length ? `${sk.bad_address.length} bad address (${sk.bad_address.map(b => b.email).join(', ')})` : '', sk.invalid && sk.invalid.length ? `${sk.invalid.length} invalid` : ''].filter(Boolean).join(', ');
       if (!check.will_send) return msg('Nobody left to send to' + (notes ? ` (${notes}).` : '.'), 'err');
       const whenTxt = when ? ` on ${new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : ' now';
       if (!confirm(`Send "${state.subject}" to ${check.will_send} ${check.will_send === 1 ? 'person' : 'people'}${whenTxt}?${notes ? `\n\nSkipping: ${notes}.` : ''}`)) return;
