@@ -16,7 +16,7 @@ export const TEMPLATES = [
   // ── Sponsors ─────────────────────────────────────────────
   {
     id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true,
-    subject: "Sponsorship Opportunity: TorqEvents' Biggest Show Yet, January 2027",
+    subject: "Your brand at our biggest show yet: TorqEvents, January 2027",
     body: `Hello {{first_name}},
 
 We're reaching out from **TorqEvents**, Metro Atlanta's ultra-premium automotive event. We are now accepting sponsorship partners for our first and largest show of 2027, and we would welcome the opportunity to feature your business.
@@ -35,7 +35,7 @@ We're reaching out from **TorqEvents**, Metro Atlanta's ultra-premium automotive
 ## Sponsorship Benefits
 1. **Dedicated Vendor Space:** Present your brand, products and team directly to thousands of attendees on event day.
 2. **Post-Purchase Sponsor Offers:** With our new ticketing technology, every attendee who buys a ticket receives a thank-you message along with a list of offers from our sponsors to redeem. Your business reaches customers before they even arrive.
-3. **Social Media Features:** Branded content and promotional coverage for your business across TorqEvents' social media channels.
+3. **Social Media Features:** Branded content and promotional coverage for your business across our social media channels.
 4. **Ongoing Brand Visibility:** Your business is associated with one of the fastest-growing automotive events in Metro Atlanta.
 
 ## Sponsorship Deadline
@@ -56,7 +56,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_followup', group: 'Sponsors', name: 'Sponsorship follow-up (bulk)', marketing: true,
-    subject: 'Following up: TorqEvents sponsorship for {{event_date}}',
+    subject: "Quick question about {{event_date}}, {{first_name}}",
     body: `Hello {{first_name}},
 
 We recently reached out about sponsoring **TorqEvents** at our first and biggest show of 2027, and wanted to follow up in case it got buried.
@@ -75,7 +75,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_received', group: 'Sponsors', name: 'Inquiry received', auto: true,
-    subject: 'We received your TorqEvents partnership inquiry',
+    subject: "Got it! Your TorqEvents partnership inquiry is in",
     body: `Hi {{first_name}},
 
 Thank you for your interest in partnering with **TorqEvents**. We've received the inquiry for **{{company}}**, and our team is reviewing it now.
@@ -86,7 +86,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_approved', group: 'Sponsors', name: 'Inquiry approved',
-    subject: 'Your TorqEvents partnership inquiry has been approved',
+    subject: "Good news, {{first_name}}: let's make this happen",
     body: `Hi {{first_name}},
 
 Great news: your partnership inquiry for **{{company}}** has been approved. We'd love to move forward and get you set up with a sponsorship package.
@@ -104,7 +104,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_declined', group: 'Sponsors', name: 'Inquiry declined',
-    subject: 'An update on your TorqEvents partnership inquiry',
+    subject: "About your TorqEvents partnership inquiry",
     body: `Hi {{first_name}},
 
 Thank you for your interest in partnering with **TorqEvents**. After review, we're not able to move forward with a partnership at this time.
@@ -115,7 +115,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_payment', group: 'Sponsors', name: 'Payment reminder',
-    subject: 'Reminder: TorqEvents sponsorship payment',
+    subject: "One step left to lock in your sponsorship",
     body: `Hi {{first_name}},
 
 This is a friendly reminder that the sponsorship payment for **{{company}}** is due so we can lock in your placement for **{{event_date}}**.
@@ -128,7 +128,7 @@ ${SIGN}`,
   // ── Vehicle submissions ─────────────────────────────────
   {
     id: 'vehicle_received', group: 'Vehicle Submissions', name: 'Submission received', auto: true,
-    subject: 'We received your TorqEvents vehicle submission',
+    subject: "Your {{vehicle}} is in the review line",
     body: `Hi {{first_name}},
 
 Thanks for submitting your **{{vehicle}}** for **{{event_name}}**. Our team reviews every submission, and you'll hear back from us by email once a decision is made.
@@ -139,7 +139,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_approved', group: 'Vehicle Submissions', name: 'Vehicle approved',
-    subject: "You're confirmed for {{event_name}}",
+    subject: "You made the lineup! Your pass for {{event_name}} is inside",
     body: `Hi {{first_name}},
 
 Your **{{vehicle}}** has been approved for **{{event_name}}**. We're excited to have you on the lineup.
@@ -159,7 +159,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_waitlisted', group: 'Vehicle Submissions', name: 'Vehicle waitlisted',
-    subject: 'Your {{event_name}} submission is on our waitlist',
+    subject: "You're on the {{event_name}} waitlist (here's what that means)",
     body: `Hi {{first_name}},
 
 Thanks for submitting your **{{vehicle}}** for **{{event_name}}**. Our lineup is currently full, so we've placed your vehicle on the **waitlist**.
@@ -170,7 +170,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_declined', group: 'Vehicle Submissions', name: 'Vehicle declined',
-    subject: 'An update on your {{event_name}} submission',
+    subject: "About your {{vehicle}} and {{event_name}}",
     body: `Hi {{first_name}},
 
 Thanks for registering your **{{vehicle}}** for **{{event_name}}**. After review, we're not able to confirm your vehicle for this show.
@@ -181,7 +181,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_event_details', group: 'Vehicle Submissions', name: 'Event-day details (approved cars)',
-    subject: 'Event-day details: {{event_name}}',
+    subject: "Your arrival time and what to bring for {{event_name}}",
     body: `Hi {{first_name}},
 
 Here's everything you need for **{{event_name}}**.
@@ -204,7 +204,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_reminder', group: 'Vehicle Submissions', name: 'Show reminder with pass (day before)',
-    subject: 'Tomorrow: {{event_name}}. Your check-in pass is inside',
+    subject: "Tomorrow: your QR pass for {{event_name}} is inside",
     body: `Hi {{first_name}},
 
 **{{event_name}}** is tomorrow, and your **{{vehicle}}** is on the lineup.
@@ -226,7 +226,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_spot_open', group: 'Vehicle Submissions', name: 'Waitlist: a spot opened',
-    subject: "A spot opened up: you're in for {{event_name}}",
+    subject: "A spot just opened. You're in for {{event_name}}",
     body: `Hi {{first_name}},
 
 Good news: a spot opened up and your **{{vehicle}}** is now confirmed for **{{event_name}}**.
@@ -243,7 +243,7 @@ ${SIGN}`,
   },
   {
     id: 'vehicle_thank_you', group: 'Vehicle Submissions', name: 'Thanks for showing (after the show)',
-    subject: 'Thanks for bringing your {{vehicle}} to {{event_name}}',
+    subject: "Your {{vehicle}} turned heads. Thank you!",
     body: `Hi {{first_name}},
 
 Thank you for showcasing your **{{vehicle}}** at **{{event_name}}**. The lineup wouldn't be the same without you.
@@ -256,7 +256,7 @@ ${SIGN}`,
 
   {
     id: 'sponsor_agreement', group: 'Sponsors', name: 'Agreement & invoice sent',
-    subject: 'Your TorqEvents sponsorship agreement',
+    subject: "Your sponsorship agreement is ready to sign",
     body: `Hi {{first_name}},
 
 Thank you for choosing to sponsor **TorqEvents**. Your sponsorship agreement and invoice for **{{company}}** are attached or linked below.
@@ -272,7 +272,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_confirmed', group: 'Sponsors', name: 'Sponsorship confirmed (paid)',
-    subject: "You're confirmed as a TorqEvents sponsor",
+    subject: "It's official: you're a TorqEvents sponsor",
     body: `Hi {{first_name}},
 
 Payment received. Thank you. **{{company}}** is officially confirmed as a sponsor for **{{event_name}}**.
@@ -288,7 +288,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_assets', group: 'Sponsors', name: 'Request logo & offer',
-    subject: 'Quick request: your logo and attendee offer',
+    subject: "2 quick things we need to feature your brand",
     body: `Hi {{first_name}},
 
 To get **{{company}}** set up across our tickets, social media and event signage, please reply with:
@@ -301,7 +301,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_load_in', group: 'Sponsors', name: 'Event-day load-in details',
-    subject: 'Load-in details for {{event_name}}',
+    subject: "Your load-in time and vendor spot for {{event_name}}",
     body: `Hi {{first_name}},
 
 Here's everything **{{company}}** needs for event day.
@@ -321,7 +321,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_thank_you', group: 'Sponsors', name: 'Thank you after the show',
-    subject: 'Thank you for sponsoring {{event_name}}',
+    subject: "We couldn't have done {{event_name}} without you",
     body: `Hi {{first_name}},
 
 Thank you for sponsoring **{{event_name}}**. Having **{{company}}** with us made a real difference.
@@ -334,7 +334,7 @@ ${SIGN}`,
   // ── Brand ambassadors ───────────────────────────────────
   {
     id: 'ambassador_received', group: 'Brand Ambassadors', name: 'Application received', auto: true,
-    subject: 'We received your TorqEvents ambassador application',
+    subject: "You're in the running: ambassador application received",
     body: `Hi {{first_name}},
 
 Thanks for applying to represent **TorqEvents** as a brand ambassador. Our team is reviewing your application, and we'll be in touch by email soon.
@@ -343,7 +343,7 @@ ${SIGN}`,
   },
   {
     id: 'ambassador_accepted', group: 'Brand Ambassadors', name: 'Ambassador accepted',
-    subject: 'Welcome to the TorqEvents ambassador team',
+    subject: "Welcome to the team, {{first_name}}. You're a TorqEvents ambassador",
     body: `Hi {{first_name}},
 
 Congratulations: you've been accepted as a **TorqEvents Brand Ambassador**.
@@ -359,7 +359,7 @@ ${SIGN}`,
   },
   {
     id: 'ambassador_declined', group: 'Brand Ambassadors', name: 'Ambassador declined',
-    subject: 'An update on your TorqEvents ambassador application',
+    subject: "About your TorqEvents ambassador application",
     body: `Hi {{first_name}},
 
 Thank you for applying to be a TorqEvents brand ambassador. After review, we're not able to move forward with your application at this time.
@@ -372,7 +372,7 @@ ${SIGN}`,
   // ── Careers ─────────────────────────────────────────────
   {
     id: 'careers_received', group: 'Careers', name: 'Application received', auto: true,
-    subject: 'We received your application for {{role}}',
+    subject: "Thanks for applying for {{role}}. Here's what happens next",
     body: `Hi {{first_name}},
 
 Thank you for applying for the **{{role}}** position at **TorqEvents**. Our team is reviewing your application and will reach out by email about next steps.
@@ -381,7 +381,7 @@ ${SIGN}`,
   },
   {
     id: 'careers_interview', group: 'Careers', name: 'Interview invitation',
-    subject: 'Interview invitation: {{role}} at TorqEvents',
+    subject: "{{first_name}}, we'd like to meet you ({{role}})",
     body: `Hi {{first_name}},
 
 Thank you for your interest in the **{{role}}** position. We'd like to invite you to an interview with our team.
@@ -392,7 +392,7 @@ ${SIGN}`,
   },
   {
     id: 'careers_offer', group: 'Careers', name: 'Offer / welcome',
-    subject: 'Welcome to TorqEvents, {{first_name}}',
+    subject: "{{first_name}}, the {{role}} job is yours",
     body: `Hi {{first_name}},
 
 We're excited to offer you the **{{role}}** position at **TorqEvents**. Welcome to the team.
@@ -403,7 +403,7 @@ ${SIGN}`,
   },
   {
     id: 'careers_declined', group: 'Careers', name: 'Application declined',
-    subject: 'An update on your TorqEvents application',
+    subject: "About your {{role}} application",
     body: `Hi {{first_name}},
 
 Thank you for applying for the **{{role}}** position at TorqEvents. After careful review, we've decided not to move forward with your application at this time.
@@ -416,7 +416,7 @@ ${SIGN}`,
   // ── Media passes ────────────────────────────────────────
   {
     id: 'media_received', group: 'Media Passes', name: 'Request received', auto: true,
-    subject: 'We received your TorqEvents media pass request',
+    subject: "Your media pass request is in",
     body: `Hi {{first_name}},
 
 Thanks for applying for a media pass for **{{event_name}}**. Our team reviews every request and will email you once a decision is made.
@@ -429,7 +429,7 @@ ${SIGN}`,
   },
   {
     id: 'media_waitlist', group: 'Media Passes', name: 'Media pass waitlisted',
-    subject: 'Your TorqEvents media pass request is on our waitlist',
+    subject: "You're on the media waitlist for {{event_name}}",
     body: `Hi {{first_name}},
 
 Thanks for applying for a media pass for **{{event_name}}**. Our media list is full right now, so we've placed you on the **waitlist**. If a spot opens, we'll email you right away.
@@ -438,7 +438,7 @@ ${SIGN}`,
   },
   {
     id: 'media_accepted', group: 'Media Passes', name: 'Media pass approved',
-    subject: "You're In! TorqEvents Media Pass Approved",
+    subject: "You're in! Your media pass for {{event_name}} is approved",
     body: `Hello {{first_name}},
 
 Thank you for applying for a media pass for our upcoming TorqEvents show. We're excited to let you know that your team has been **accepted**.
@@ -456,7 +456,7 @@ ${SIGN}`,
   },
   {
     id: 'media_declined', group: 'Media Passes', name: 'Media pass declined',
-    subject: 'An update on your TorqEvents media pass request',
+    subject: "About your media pass request for {{event_name}}",
     body: `Hello {{first_name}},
 
 Thank you for applying for a media pass for our upcoming TorqEvents show. We've reached capacity for media at this event and aren't able to approve your request this time.
@@ -482,7 +482,7 @@ ${SIGN}`,
   },
   {
     id: 'vendor_confirmation', group: 'Sponsors', name: 'Vendor space confirmed',
-    subject: 'Your vendor space is confirmed for {{event_name}}',
+    subject: "Your vendor space is locked in for {{event_name}}",
     body: `Hi {{first_name}},
 
 Your vendor space at **{{event_name}}** is confirmed.
@@ -498,7 +498,7 @@ ${SIGN}`,
   },
   {
     id: 'attendee_announcement', group: 'Attendees', name: 'Event announcement (bulk)', marketing: true,
-    subject: '{{event_name}} is coming: {{event_date}}',
+    subject: "It's official: {{event_name}} is happening {{event_date}}",
     body: `Hello {{first_name}},
 
 The next **TorqEvents** show is almost here.
@@ -518,7 +518,7 @@ ${SIGN}`,
   },
   {
     id: 'sponsor_offers', group: 'Attendees', name: 'Thanks for your ticket + sponsor offers',
-    subject: 'Thanks for getting your ticket to {{event_name}}',
+    subject: "Your ticket unlocked perks for {{event_name}}",
     body: `Hi {{first_name}},
 
 Thanks for getting your ticket to **{{event_name}}** on **{{event_date}}**. We can't wait to see you there.
@@ -533,7 +533,7 @@ ${SIGN}`,
 
   {
     id: 'volunteer_reminder', group: 'Careers', name: 'TeamTORQ volunteer shift reminder',
-    subject: 'Reminder: your TeamTORQ shift at {{event_name}}',
+    subject: "Your TeamTORQ shift is coming up at {{event_name}}",
     body: `Hi {{first_name}},
 
 Quick reminder that you're volunteering at **{{event_name}}**.
@@ -547,7 +547,7 @@ ${SIGN}`,
   },
   {
     id: 'media_reminder', group: 'Media Passes', name: 'Media day-before reminder',
-    subject: 'Tomorrow: media check-in for {{event_name}}',
+    subject: "Tomorrow: where media check in at {{event_name}}",
     body: `Hello {{first_name}},
 
 You're on the media list for **{{event_name}}** tomorrow.
@@ -561,7 +561,7 @@ ${SIGN}`,
   },
   {
     id: 'event_update', group: 'Attendees', name: 'Event update / change (weather, time, venue)',
-    subject: 'Important update: {{event_name}}',
+    subject: "Heads up: something changed for {{event_name}}",
     body: `Hello {{first_name}},
 
 We have an important update about **{{event_name}}**.
@@ -577,7 +577,7 @@ ${SIGN}`,
   },
   {
     id: 'attendee_thank_you', group: 'Attendees', name: 'Thanks for coming (after the show)',
-    subject: 'Thanks for coming to {{event_name}}',
+    subject: "Thanks for pulling up to {{event_name}}",
     body: `Hello {{first_name}},
 
 Thank you for coming out to **{{event_name}}**. Photos and videos are going up on **@thetorqevents** this week, so tag yourself.

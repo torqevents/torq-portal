@@ -64,7 +64,7 @@ function compose(env, kind, { ord, e, tickets, offers }) {
     };
   }
   if (kind === 'week') return {
-    subject: `One week until ${e.name}`,
+    subject: `7 days until ${e.name}. Your tickets are ready`,
     body: `# One week out.\nHey ${firstName(ord.name)}, **${e.name}** is next ${new Date(e.starts_at).toLocaleDateString('en-US', { ...ET, weekday: 'long' })}. Your ${n} ticket${s} ${n === 1 ? 'is' : 'are'} ready.\n\n${ev}\n\n[Open my tickets](${orderLink})\n\nBringing the crew? Send them to **${storeUrl(originOf(env, ord)).replace(/^https?:\/\//, '').replace(/\/$/, '')}** before tickets run out.\n\n${perksBlock(env, ord, offers, 'Your sponsor perks')}\n${tips}`,
   };
   if (kind === 'day') return {
