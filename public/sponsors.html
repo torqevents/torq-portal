@@ -372,6 +372,12 @@
   .policy-item .pd {font-size:13.5px; color:var(--gray); line-height:1.6;}
   .chip-list {display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
   .chip {font-family:var(--font-mono); font-size:11px; border:1px solid var(--line); padding:5px 10px; border-radius:999px; color:var(--gray);}
+  .whatwedo{display:flex;align-items:center;gap:14px;margin:22px 0 4px;padding:16px 18px;border-radius:16px;text-decoration:none;color:inherit;border:1px solid rgba(193,31,29,.55);background:linear-gradient(135deg,rgba(193,31,29,.18),rgba(193,31,29,.04));transition:transform .2s,border-color .2s,background .2s;max-width:640px}
+  .whatwedo:hover{transform:translateY(-2px);border-color:var(--red);background:linear-gradient(135deg,rgba(193,31,29,.28),rgba(193,31,29,.08))}
+  .whatwedo .wi{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 8px 22px var(--red-glow)}
+  .whatwedo .wt{flex:1;min-width:0}.whatwedo b{display:block;font-size:15.5px;line-height:1.3}.whatwedo small{display:block;opacity:.72;font-size:13px;margin-top:3px;line-height:1.4}
+  .whatwedo .wa{flex:0 0 auto;font-weight:700;font-size:13.5px;color:#ff6b6b;white-space:nowrap}
+  @media(max-width:520px){.whatwedo .wa{display:none}}
 </style>
 <!-- TORQ two-step sign-in (MFA) gate: required for every TORQ team account -->
 <style id="tmfa-css">
@@ -630,7 +636,12 @@ function PublicForm(){
     <div class="hero">
       <div class="eyebrow">Sponsorship &amp; Partnership Inquiry</div>
       <h1>Partner with<br><span class="grad">TorqEvents</span></h1>
-      <p>Put your brand in front of Metro Atlanta's automotive community. Tell us about your brand and goals, and our team will follow up with package options. <a href="/" style="color:inherit;text-decoration:underline">See everything sponsors get</a></p>
+      <p>Put your brand in front of Metro Atlanta's automotive community. Tell us about your brand and goals, and our team will follow up with package options.</p>
+      <a class="whatwedo" href="https://sponsor.torqevents.com/" target="_blank" rel="noopener">
+        <span class="wi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+        <span class="wt"><b>See everything TorqEvents can do for your brand</b><small>Vendor space, your offer inside every ticket, social features, signage, activations and VIP passes.</small></span>
+        <span class="wa">View →</span>
+      </a>
       <div class="status-strip">
         <div class="status-chip"><span class="dot"></span>Inquiries open</div>
         <div class="status-chip"><span class="dot" style="background:var(--gold);color:var(--gold);"></span>Manual review required</div>
