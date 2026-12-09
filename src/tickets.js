@@ -216,7 +216,7 @@ export async function fulfill(env, orderId, { pi, ctx } = {}) {
     stmts.push(env.DB.prepare('UPDATE tix_types SET sold = sold + ? WHERE id = ?').bind(it.qty, it.type_id));
   }
   if (ord.promo) stmts.push(env.DB.prepare('UPDATE tix_promos SET used = used + 1 WHERE code = ?').bind(ord.promo));
-  if (ord.marketing) stmts.push(env.DB.prepare("INSERT INTO subscribers (email, name, tags, source) VALUES (?,?,?,?) ON CONFLICT(email) DO UPDATE SET name = COALESCE(NULLIF(excluded.name,''), subscribers.name)").bind(ord.email, ord.name, 'ticket buyer', 'tickets'));
+  if (ord.marketing) stmts.push(env.DB.prepare("INSERT INTO subscribers (email, list, name, tags, source) VALUES (?,'customers',?,?,?) ON CONFLICT(email, list) DO UPDATE SET name = COALESCE(NULLIF(excluded.name,''), subscribers.name)").bind(ord.email, ord.name, 'ticket buyer', 'tickets'));
   await env.DB.batch(stmts);
   const job = sendOrderEmail(env, ord.id, 'confirmation').catch(() => {});
   if (ctx) ctx.waitUntil(job); else await job;

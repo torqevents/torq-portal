@@ -79,6 +79,7 @@ export default {
     if (p === '/api/shows/all') return shows.all(c);
     if (p === '/api/shows/save' && request.method === 'POST') return shows.save(c);
     if (p === '/api/shows/archive' && request.method === 'POST') return shows.archive(c);
+    if (p === '/api/shows/announce' && request.method === 'POST') return shows.announce(c);
 
     // TORQ Tickets
     if (p.startsWith('/api/tix/')) {
@@ -98,6 +99,7 @@ export default {
     if (p === '/api/subscribers') return audience.listSubs(c);
     if (p === '/api/subscribers/import' && request.method === 'POST') return audience.importSubs(c);
     if (p === '/api/subscribers/remove' && request.method === 'POST') return audience.removeSubs(c);
+    if (p === '/api/subscribers/sync' && request.method === 'POST') return audience.syncLists(c);
     if (p === '/api/campaigns') return request.method === 'POST' ? audience.createCampaign(c) : audience.listCampaigns(c);
     if (p === '/api/email/image' && request.method === 'POST') return audience.uploadImage(c);
     if (p.startsWith('/api/img/')) { c.params.id = p.slice(9); return audience.serveImage(c); }

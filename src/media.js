@@ -2,6 +2,7 @@
 // Stored in Cloudflare D1. Public: POST /api/media/apply. Team: list + approve/decline.
 import { json, requireTeam, buildMessage, sendBatch, logResults, EMAIL_RE, clean } from './lib/server.js';
 import { byId, DEFAULT_FIELDS } from './lib/templates.js';
+import { addToList } from './audience.js';
 
 const s = (v, n = 500) => String(v ?? '').trim().slice(0, n);
 
@@ -21,6 +22,7 @@ export async function apply({ request, env }) {
   const cols = Object.keys(row);
   await env.DB.prepare(`INSERT INTO media_applications (id,${cols.join(',')}) VALUES (?,${cols.map(() => '?').join(',')})`).bind(id, ...cols.map(k => row[k])).run();
 
+  await addToList(env, { email: row.email, name: row.full_name, list: 'media', source: 'media form' });
   // Thank-you to the applicant + alert to the team.
   if (env.RESEND_API_KEY) {
     try {

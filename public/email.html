@@ -42,6 +42,8 @@ td .s{display:inline-block;font:700 10px Manrope,system-ui,sans-serif;letter-spa
 .tagp{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--dim)}
 textarea.in{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font:13px Manrope,system-ui,sans-serif}
 @media(max-width:760px){.tplgrid{grid-template-columns:1fr}}
+.lists{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.lists button{background:transparent;border:1px solid var(--line,#2a2a2e);color:inherit;border-radius:99px;padding:8px 14px;font:600 13px Sora,system-ui,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.lists button i{font-style:normal;font-size:11.5px;opacity:.65}.lists button.on{background:#e0261f;border-color:#e0261f;color:#fff}.lists button.on i{opacity:.9}
 </style>
 </head>
 <body>
@@ -149,10 +151,11 @@ async function pick(src, btn) {
 }
 
 /* ---------- Campaigns ---------- */
-let SUBS = null;
-async function loadSubs(force) { if (!SUBS || force) SUBS = (await TorqMail.api('/../subscribers')).rows; return SUBS; }
-const activeSubs = () => (SUBS || []).filter(s => s.status === 'subscribed');
-const allTags = () => [...new Set((SUBS || []).flatMap(s => String(s.tags || '').split(',').filter(Boolean)))].sort();
+let SUBS = null, LISTS = { customers: 'Customers' }, SUBLIST = 'customers';
+async function loadSubs(force) { if (!SUBS || force) { const r = await TorqMail.api('/../subscribers'); SUBS = r.rows; LISTS = r.lists || LISTS; } return SUBS; }
+const inList = (l, x = SUBS || []) => x.filter(s => (s.list || 'customers') === l);
+const activeSubs = (l = 'customers') => inList(l).filter(s => s.status === 'subscribed');
+const allTags = (l = SUBLIST) => [...new Set(inList(l).flatMap(s => String(s.tags || '').split(',').filter(Boolean)))].sort();
 
 async function renderCampaigns() {
   const pane = $('#pane');
@@ -161,7 +164,7 @@ async function renderCampaigns() {
   try { await loadSubs(true); camps = (await TorqMail.api('/../campaigns')).rows; } catch (e) { pane.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   const n = activeSubs().length;
   pane.innerHTML = `
-    <div class="stats"><div class="stat"><b>${n.toLocaleString()}</b><span>Subscribers</span></div><div class="stat"><b>${camps.length}</b><span>Campaigns sent</span></div><div class="stat"><b>${camps.reduce((a, c) => a + (c.sent_count || 0), 0).toLocaleString()}</b><span>Emails delivered</span></div><div class="stat"><b>${camps.reduce((a, c) => a + (c.scheduled_count || 0), 0)}</b><span>Scheduled</span></div></div>
+    <div class="stats"><div class="stat"><b>${n.toLocaleString()}</b><span>Customers subscribed</span></div><div class="stat"><b>${camps.length}</b><span>Campaigns sent</span></div><div class="stat"><b>${camps.reduce((a, c) => a + (c.sent_count || 0), 0).toLocaleString()}</b><span>Emails delivered</span></div><div class="stat"><b>${camps.reduce((a, c) => a + (c.scheduled_count || 0), 0)}</b><span>Scheduled</span></div></div>
     <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="font:700 18px Sora,sans-serif;margin:0 0 4px">New campaign</h2><div class="muted small">Pick a starting design, choose who gets it, then preview and send or schedule.</div></div></div>
       <div class="tplgrid">${[['campaign_merch', 'New merch drop', 'Product photos, a shop button, limited-drop urgency'], ['campaign_tickets', 'Tickets on sale', 'Show date, time and venue with a ticket button'], ['campaign_lineup', 'Lineup / car reveal', 'Tease the builds rolling into the next show'], ['campaign_recap', 'Show recap + photos', 'Thank everyone and send them to the photos'], ['campaign_update', 'General update', 'A newsletter-style roundup of what\'s new'], ['custom', 'Start from blank', 'Write your own from scratch']].map(([id, n, d]) => `<button class="tpl" data-tpl="${id}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
     </div>
@@ -173,18 +176,18 @@ async function renderCampaigns() {
 
 function openCampaign(template) {
   const pane = $('#pane');
-  const tags = allTags();
+  const tags = allTags('customers');
   pane.innerHTML = `<button class="btn" id="back" style="margin-bottom:14px">← All campaigns</button>
     <div class="card" style="margin-bottom:14px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
-      <div><div class="lbl2">Send to</div><select class="in" id="aud"><option value="all">All subscribers (${activeSubs().length.toLocaleString()})</option>${tags.map(t => `<option value="tag:${esc(t)}">Tag: ${esc(t)} (${activeSubs().filter(s => String(s.tags).split(',').includes(t)).length})</option>`).join('')}<option value="none">Nobody yet (I'll paste a list)</option></select></div>
+      <div><div class="lbl2">Send to</div><select class="in" id="aud"><option value="list:customers">Customers (${activeSubs('customers').length.toLocaleString()})</option>${tags.map(t => `<option value="tag:${esc(t)}">Customers tagged “${esc(t)}” (${activeSubs('customers').filter(s => String(s.tags).split(',').includes(t)).length})</option>`).join('')}<optgroup label="Other lists">${Object.entries(LISTS).filter(([k]) => k !== 'customers').map(([k, n]) => `<option value="list:${k}">${esc(n)} (${activeSubs(k).length.toLocaleString()})</option>`).join('')}</optgroup><option value="none">Nobody yet (I'll paste a list)</option></select></div>
       <div class="muted small" style="flex:1;min-width:220px">Unsubscribed people are skipped automatically, and every campaign includes an unsubscribe link.</div>
     </div><div id="mount"></div>`;
   $('#back').onclick = renderCampaigns;
   let campaignId = null;
-  const people = v => v === 'none' ? [] : activeSubs().filter(s => v === 'all' || String(s.tags).split(',').includes(v.slice(4))).map(s => ({ email: s.email, name: s.name || '' }));
+  const people = v => v === 'none' ? [] : (v.startsWith('list:') ? activeSubs(v.slice(5)) : activeSubs('customers').filter(s => String(s.tags).split(',').includes(v.slice(4)))).map(s => ({ email: s.email, name: s.name || '' }));
   const fill = () => { const ta = document.querySelector('#mount [data-k="to"]'); if (!ta) return; const l = people($('#aud').value); ta.value = l.map(r => r.name ? `${r.name} <${r.email}>` : r.email).join('\n'); ta.dispatchEvent(new Event('input', { bubbles: true })); };
   TorqMail.compose({
-    mount: $('#mount'), title: 'New campaign', template, marketing: true, recipients: people('all'),
+    mount: $('#mount'), title: 'New campaign', template, marketing: true, recipients: people('list:customers'),
     beforeSend: async ({ subject, count, scheduled_at }) => {
       const r = await TorqMail.api('/../campaigns', { name: subject, subject, audience: $('#aud').selectedOptions[0].textContent, recipients: count, scheduled_at });
       campaignId = r.id; return { record_ref: 'campaign:' + r.id };
@@ -201,10 +204,11 @@ async function renderSubscribers() {
   try { await loadSubs(true); } catch (e) { pane.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   const draw = () => {
     const q = SUBQ.toLowerCase();
-    const list = SUBS.filter(s => (!q || (s.email + ' ' + (s.name || '')).toLowerCase().includes(q)) && (!SUBTAG || String(s.tags).split(',').includes(SUBTAG)));
-    const un = SUBS.filter(s => s.status !== 'subscribed').length;
-    $('#subs').innerHTML = `<table><thead><tr><th><input type="checkbox" id="all"></th><th>Email</th><th>Name</th><th>Tags</th><th>Source</th><th>Status</th><th>Added</th></tr></thead><tbody>${list.slice(0, 500).map(s => `<tr><td><input type="checkbox" data-e="${esc(s.email)}"></td><td>${esc(s.email)}</td><td>${esc(s.name || '')}</td><td>${String(s.tags || '').split(',').filter(Boolean).map(t => `<span class="tagp">${esc(t)}</span>`).join(' ')}</td><td class="small muted">${esc(s.source || '')}</td><td><span class="s ${s.status === 'subscribed' ? 'sent' : 'cancelled'}">${s.status}</span></td><td class="small muted">${esc(fmt((s.created_at || '').replace('Z', '')))}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No subscribers yet. Import a list or share your sign-up link.</td></tr>'}</tbody></table>${list.length > 500 ? `<div class="muted small" style="padding:12px">Showing 500 of ${list.length.toLocaleString()}. Search to narrow it down.</div>` : ''}`;
-    $('#cnt').textContent = `${(SUBS.length - un).toLocaleString()} subscribed · ${un} unsubscribed`;
+    const base = inList(SUBLIST);
+    const list = base.filter(s => (!q || (s.email + ' ' + (s.name || '')).toLowerCase().includes(q)) && (!SUBTAG || String(s.tags).split(',').includes(SUBTAG)));
+    const un = base.filter(s => s.status !== 'subscribed').length;
+    $('#subs').innerHTML = `<table><thead><tr><th><input type="checkbox" id="all"></th><th>Email</th><th>Name</th><th>Tags</th><th>Source</th><th>Status</th><th>Added</th></tr></thead><tbody>${list.slice(0, 500).map(s => `<tr><td><input type="checkbox" data-e="${esc(s.email)}"></td><td>${esc(s.email)}</td><td>${esc(s.name || '')}</td><td>${String(s.tags || '').split(',').filter(Boolean).map(t => `<span class="tagp">${esc(t)}</span>`).join(' ')}</td><td class="small muted">${esc(s.source || '')}</td><td><span class="s ${s.status === 'subscribed' ? 'sent' : 'cancelled'}">${s.status}</span></td><td class="small muted">${esc(fmt((s.created_at || '').replace('Z', '')))}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">Nobody on the ${esc(LISTS[SUBLIST] || '')} list yet. Import a list${SUBLIST === 'customers' ? ' or share your sign-up link' : ', or press “Fill lists from forms”'}.</td></tr>`}</tbody></table>${list.length > 500 ? `<div class="muted small" style="padding:12px">Showing 500 of ${list.length.toLocaleString()}. Search to narrow it down.</div>` : ''}`;
+    $('#cnt').textContent = `${(base.length - un).toLocaleString()} subscribed · ${un} unsubscribed or bounced`;
     $('#all').onchange = e => document.querySelectorAll('#subs [data-e]').forEach(c => c.checked = e.target.checked);
   };
   const origin = location.origin.includes('portal.torqevents.com') ? 'https://join.torqevents.com' : location.origin + '/join';
@@ -213,15 +217,19 @@ async function renderSubscribers() {
       <div style="flex:1;min-width:260px"><h2 style="font:700 18px Sora,sans-serif;margin:0 0 4px">Grow your list</h2><div class="muted small">Share this sign-up link in your bio, on Fourthwall, on flyers or as a QR code at shows.</div></div>
       <code class="code" id="link">${esc(origin)}</code><button class="btn" id="copy">Copy link</button><a class="btn" href="${esc(origin)}" target="_blank">Preview</a>
     </div>
+    <div class="lists">${Object.entries(LISTS).map(([k, n]) => `<button data-l="${k}" class="${k === SUBLIST ? 'on' : ''}">${esc(n)}<i>${inList(k).length.toLocaleString()}</i></button>`).join('')}</div>
+    <p class="muted small" style="margin:-4px 0 12px">${SUBLIST === 'customers' ? 'Customers are the people you market shows to: ticket buyers who opted in, website sign-ups and lists you upload here. Show announcements go to this list.' : `Everyone who has applied through the ${esc(LISTS[SUBLIST])} form lands here automatically. This list is separate from Customers.`}</p>
     <div class="aud"><input class="in" placeholder="Search name or email" id="q" style="min-width:240px"><select class="in" id="tg"><option value="">All tags</option>${allTags().map(t => `<option>${esc(t)}</option>`).join('')}</select><span class="muted small" id="cnt"></span><span style="flex:1"></span>
-      <button class="btn" id="add">Add people</button><label class="btn" style="cursor:pointer">Import CSV<input type="file" accept=".csv,.txt" hidden id="csv"></label><button class="btn" id="exp">Export CSV</button><button class="btn" id="del">Remove selected</button></div>
+      <button class="btn" id="sync">Fill lists from forms</button><button class="btn" id="add">Add people</button><label class="btn" style="cursor:pointer">Import CSV<input type="file" accept=".csv,.txt" hidden id="csv"></label><button class="btn" id="exp">Export CSV</button><button class="btn" id="del">Remove selected</button></div>
     <div class="card" style="padding:0;overflow:auto" id="subs"></div>`;
   draw();
   $('#q').oninput = e => { SUBQ = e.target.value; draw(); };
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { SUBLIST = b.dataset.l; SUBTAG = ''; renderSubscribers(); });
+  $('#sync').onclick = async () => { $('#sync').disabled = true; $('#sync').textContent = 'Filling…'; try { const r = await TorqMail.api('/../subscribers/sync', {}); toast(r.added ? `Added ${r.added.toLocaleString()} people to their lists` : 'Every list is already up to date'); } catch (x) { toast(x.message); } renderSubscribers(); };
   $('#tg').onchange = e => { SUBTAG = e.target.value; draw(); };
   $('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#link').textContent); toast('Link copied'); } catch { toast('Copy the link above'); } };
-  $('#exp').onclick = () => { const rows = [['email', 'name', 'tags', 'source', 'status', 'added']].concat(SUBS.map(s => [s.email, s.name || '', s.tags || '', s.source || '', s.status, s.created_at])); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'torq-subscribers.csv'; a.click(); };
-  $('#del').onclick = async () => { const emails = [...document.querySelectorAll('#subs [data-e]:checked')].map(c => c.dataset.e); if (!emails.length) return toast('Tick the people to remove first.'); if (!confirm(`Remove ${emails.length} subscriber${emails.length === 1 ? '' : 's'}?`)) return; await TorqMail.api('/../subscribers/remove', { emails }); toast('Removed'); renderSubscribers(); };
+  $('#exp').onclick = () => { const rows = [['email', 'name', 'list', 'tags', 'source', 'status', 'added']].concat(inList(SUBLIST).map(s => [s.email, s.name || '', LISTS[s.list] || s.list, s.tags || '', s.source || '', s.status, s.created_at])); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'torq-' + SUBLIST + '.csv'; a.click(); };
+  $('#del').onclick = async () => { const emails = [...document.querySelectorAll('#subs [data-e]:checked')].map(c => c.dataset.e); if (!emails.length) return toast('Tick the people to remove first.'); if (!confirm(`Remove ${emails.length} subscriber${emails.length === 1 ? '' : 's'}?`)) return; await TorqMail.api('/../subscribers/remove', { emails, list: SUBLIST }); toast('Removed'); renderSubscribers(); };
   $('#add').onclick = () => importDialog('');
   $('#csv').onchange = async e => { const f = e.target.files[0]; if (f) importDialog(await f.text(), f.name); e.target.value = ''; };
 }
@@ -251,6 +259,7 @@ function importDialog(text, fname) {
   bg.innerHTML = `<div class="card" style="width:min(560px,100%)"><h2 style="font:700 19px Sora,sans-serif;margin:0 0 6px">${fname ? 'Import ' + esc(fname) : 'Add people'}</h2>
     <p class="muted small" style="margin:0 0 12px">${fname ? `Found <b>${rows.length.toLocaleString()}</b> email addresses.` : 'Paste emails, one per line (or "Name &lt;email&gt;").'} Only add people who agreed to hear from TorqEvents, such as ticket buyers, past attendees or people who signed up.</p>
     ${fname ? '' : '<textarea class="in" id="pt" rows="7" style="width:100%;margin-bottom:10px"></textarea>'}
+    <div class="lbl2">Add to list</div><select class="in" id="lst" style="width:100%;margin-bottom:10px">${Object.entries(LISTS).map(([k, n]) => `<option value="${k}" ${k === SUBLIST ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
     <div class="lbl2">Tags (optional)</div><input class="in" id="tags" placeholder="e.g. ticket buyers, winter show 2027" style="width:100%">
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" id="x">Cancel</button><button class="btn red" id="ok">Add to list</button></div></div>`;
   document.body.appendChild(bg);
@@ -260,8 +269,8 @@ function importDialog(text, fname) {
     if (!list.length) return toast('No email addresses found.');
     bg.querySelector('#ok').disabled = true;
     let n = 0;
-    for (let i = 0; i < list.length; i += 2000) n += (await TorqMail.api('/../subscribers/import', { rows: list.slice(i, i + 2000), tags: bg.querySelector('#tags').value, source: fname ? 'import: ' + fname : 'added by team' })).imported;
-    bg.remove(); toast(`Added ${n.toLocaleString()} people`); renderSubscribers();
+    for (let i = 0; i < list.length; i += 2000) n += (await TorqMail.api('/../subscribers/import', { rows: list.slice(i, i + 2000), tags: bg.querySelector('#tags').value, list: bg.querySelector('#lst').value, source: fname ? 'import: ' + fname : 'added by team' })).imported;
+    SUBLIST = bg.querySelector('#lst').value; bg.remove(); toast(`Added ${n.toLocaleString()} people to ${LISTS[SUBLIST]}`); renderSubscribers();
   };
 }
 

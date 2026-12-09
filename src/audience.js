@@ -3,44 +3,76 @@ import { json, requireTeam, EMAIL_RE, clean } from './lib/server.js';
 
 const tagsOf = t => [...new Set(String(t || '').split(/[,;|]/).map(x => x.trim().toLowerCase()).filter(Boolean))].join(',');
 
-// Public sign-up (website footer, Linktree, QR at shows). Re-subscribing clears an old unsubscribe.
+// Separate lists: customers are the people we market shows to; every other group has its own list.
+export const LISTS = { customers: 'Customers', vehicles: 'Vehicle owners', media: 'Media', ambassadors: 'Brand ambassadors', sponsors: 'Sponsors & brands', careers: 'Job applicants' };
+const listOf = v => (LISTS[v] ? v : 'customers');
+const UPSERT = `INSERT INTO subscribers (email, list, name, tags, source) VALUES (?,?,?,?,?)
+  ON CONFLICT(email, list) DO UPDATE SET name = COALESCE(NULLIF(excluded.name,''), subscribers.name),
+  tags = trim(subscribers.tags || CASE WHEN subscribers.tags != '' AND excluded.tags != '' AND instr(',' || subscribers.tags || ',', ',' || excluded.tags || ',') = 0 THEN ',' || excluded.tags ELSE '' END, ',')`;
+
+// Used by forms and checkout to drop people onto the right list automatically.
+export async function addToList(env, { email, name = '', list = 'customers', tags = '', source = '' }) {
+  email = clean(email);
+  if (!env.DB || !EMAIL_RE.test(email)) return;
+  await env.DB.prepare(UPSERT).bind(email, listOf(list), String(name || '').slice(0, 120), tagsOf(tags), String(source || list).slice(0, 60)).run().catch(() => {});
+}
+
+// Public sign-up (website footer, Linktree, QR at shows) always joins the customer list.
 export async function subscribe({ request, env }) {
   const p = await request.json().catch(() => ({}));
   if (p.website) return json({ ok: true });
   const email = clean(p.email);
   if (!EMAIL_RE.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
-  const name = String(p.name || '').trim().slice(0, 120), source = String(p.source || 'signup').slice(0, 60);
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO subscribers (email, name, tags, source) VALUES (?,?,?,?) ON CONFLICT(email) DO UPDATE SET name = COALESCE(NULLIF(excluded.name,''), subscribers.name)").bind(email, name, tagsOf(p.tags), source),
-    env.DB.prepare('DELETE FROM suppressions WHERE email = ?').bind(email),
+    env.DB.prepare(UPSERT).bind(email, 'customers', String(p.name || '').trim().slice(0, 120), tagsOf(p.tags), String(p.source || 'signup').slice(0, 60)),
+    env.DB.prepare('DELETE FROM suppressions WHERE email = ? AND reason = ?').bind(email, 'unsubscribed'),
   ]);
   return json({ ok: true });
 }
 
 export async function listSubs({ request, env }) {
   if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
-  const r = await env.DB.prepare("SELECT s.*, CASE WHEN x.email IS NULL THEN 'subscribed' ELSE 'unsubscribed' END AS status FROM subscribers s LEFT JOIN suppressions x ON x.email = s.email ORDER BY s.created_at DESC LIMIT 20000").all();
-  return json({ rows: r.results || [] });
+  const r = await env.DB.prepare(`SELECT s.*, CASE WHEN x.email IS NULL THEN 'subscribed' WHEN x.reason = 'unsubscribed' THEN 'unsubscribed' ELSE 'bounced' END AS status
+    FROM subscribers s LEFT JOIN suppressions x ON x.email = s.email ORDER BY s.created_at DESC LIMIT 50000`).all();
+  return json({ rows: r.results || [], lists: LISTS });
 }
 
 export async function importSubs({ request, env }) {
   if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
   const p = await request.json().catch(() => ({}));
-  const extra = tagsOf(p.tags), source = String(p.source || 'import').slice(0, 60);
+  const extra = tagsOf(p.tags), source = String(p.source || 'import').slice(0, 60), list = listOf(p.list);
   const rows = (Array.isArray(p.rows) ? p.rows : []).map(r => ({ email: clean(r.email), name: String(r.name || '').trim().slice(0, 120), tags: tagsOf([r.tags, extra].filter(Boolean).join(',')) })).filter(r => EMAIL_RE.test(r.email)).slice(0, 5000);
-  const stmt = env.DB.prepare(`INSERT INTO subscribers (email, name, tags, source) VALUES (?,?,?,?)
-    ON CONFLICT(email) DO UPDATE SET name = COALESCE(NULLIF(excluded.name,''), subscribers.name),
-    tags = trim(subscribers.tags || CASE WHEN subscribers.tags != '' AND excluded.tags != '' THEN ',' ELSE '' END || excluded.tags, ',')`);
-  for (let i = 0; i < rows.length; i += 90) await env.DB.batch(rows.slice(i, i + 90).map(r => stmt.bind(r.email, r.name, r.tags, source)));
+  const stmt = env.DB.prepare(UPSERT);
+  for (let i = 0; i < rows.length; i += 90) await env.DB.batch(rows.slice(i, i + 90).map(r => stmt.bind(r.email, list, r.name, r.tags, source)));
   return json({ ok: true, imported: rows.length });
 }
 
 export async function removeSubs({ request, env }) {
   if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
-  const { emails = [] } = await request.json().catch(() => ({}));
-  const list = emails.map(clean).filter(Boolean).slice(0, 2000);
-  for (let i = 0; i < list.length; i += 90) await env.DB.batch(list.slice(i, i + 90).map(e => env.DB.prepare('DELETE FROM subscribers WHERE email = ?').bind(e)));
-  return json({ ok: true, removed: list.length });
+  const { emails = [], list } = await request.json().catch(() => ({}));
+  const L = listOf(list);
+  const xs = emails.map(clean).filter(Boolean).slice(0, 2000);
+  for (let i = 0; i < xs.length; i += 90) await env.DB.batch(xs.slice(i, i + 90).map(e => env.DB.prepare('DELETE FROM subscribers WHERE email = ? AND list = ?').bind(e, L)));
+  return json({ ok: true, removed: xs.length });
+}
+
+// Fills every list from what's already in the system: ticket buyers who opted in, car owners,
+// media, ambassadors, sponsors and job applicants. Safe to run again; it only adds people.
+export async function syncLists({ request, env }) {
+  if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  const sb = async path => { try { const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } }); return r.ok ? r.json() : []; } catch { return []; } };
+  const rows = [];
+  const push = (list, email, name, tags, source) => { email = clean(email); if (EMAIL_RE.test(email)) rows.push([email, list, String(name || '').slice(0, 120), tagsOf(tags), source]); };
+  ((await env.DB.prepare("SELECT email, name FROM tix_orders WHERE status = 'paid' AND marketing = 1 AND demo = 0").all()).results || []).forEach(r => push('customers', r.email, r.name, 'ticket buyer', 'tickets'));
+  ((await env.DB.prepare('SELECT email, full_name, status FROM media_applications').all()).results || []).forEach(r => push('media', r.email, r.full_name, r.status, 'media form'));
+  (await sb('submissions?select=email,full_name,status&limit=10000')).forEach(r => push('vehicles', r.email, r.full_name, r.status, 'vehicle form'));
+  (await sb('ambassador_applications?select=email,full_name,status&limit=10000')).forEach(r => push('ambassadors', r.email, r.full_name, r.status, 'ambassador form'));
+  (await sb('sponsor_inquiries?select=email,company_name,contact_name_title,status&limit=10000')).forEach(r => push('sponsors', r.email, String(r.contact_name_title || '').split(/[,–-]/)[0].trim() || r.company_name, r.status, 'sponsor form'));
+  (await sb('careers_applications?select=email,full_name,status&limit=10000')).forEach(r => push('careers', r.email, r.full_name, r.status, 'careers form'));
+  const stmt = env.DB.prepare(`INSERT INTO subscribers (email, list, name, tags, source) VALUES (?,?,?,?,?) ON CONFLICT(email, list) DO NOTHING`);
+  let added = 0;
+  for (let i = 0; i < rows.length; i += 90) { const res = await env.DB.batch(rows.slice(i, i + 90).map(r => stmt.bind(...r))); added += res.reduce((a, x) => a + (x.meta.changes || 0), 0); }
+  return json({ ok: true, checked: rows.length, added });
 }
 
 // Campaigns: one row per send; delivery numbers come from the email log.

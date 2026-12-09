@@ -5,7 +5,7 @@
 //   GET  /api/shows/all      team: every show with ticket numbers
 //   POST /api/shows/save     admin: create or update a show + its VIP ticket
 //   POST /api/shows/archive  admin: hide a show everywhere
-import { json, requireTeam } from './lib/server.js';
+import { json, requireTeam, buildMessage, logResults } from './lib/server.js';
 import { rid } from './tickets.js';
 
 const s = (v, n = 300) => String(v ?? '').trim().slice(0, n);
@@ -24,7 +24,8 @@ export async function all({ request, env }) {
   const rows = (await env.DB.prepare('SELECT * FROM tix_events ORDER BY starts_at DESC').all()).results || [];
   const types = (await env.DB.prepare('SELECT * FROM tix_types ORDER BY sort').all()).results || [];
   const sold = (await env.DB.prepare("SELECT event_id, COALESCE(SUM(qty),0) tickets, COALESCE(SUM(total_cents),0) gross FROM tix_orders WHERE status = 'paid' AND demo = 0 GROUP BY event_id").all()).results || [];
-  return json({ shows: rows.map(e => ({ ...e, gallery: gallery(e), sectors: { ...sectorsOf(e), tickets: e.status === 'on_sale' ? 1 : 0 }, types: types.filter(t => t.event_id === e.id), sales: sold.find(x => x.event_id === e.id) || { tickets: 0, gross: 0 } })) });
+  const ann = new Set(((await env.DB.prepare("SELECT record_ref FROM auto_sent WHERE record_ref LIKE 'announce:%'").all()).results || []).map(r => r.record_ref.slice(9)));
+  return json({ shows: rows.map(e => ({ ...e, announced: ann.has(e.id), gallery: gallery(e), sectors: { ...sectorsOf(e), tickets: e.status === 'on_sale' ? 1 : 0 }, types: types.filter(t => t.event_id === e.id), sales: sold.find(x => x.event_id === e.id) || { tickets: 0, gross: 0 } })) });
 }
 
 export async function save({ request, env }) {
@@ -68,4 +69,41 @@ export async function archive({ request, env }) {
   await env.DB.prepare("UPDATE tix_events SET archived = ?, status = CASE WHEN ? = 1 THEN 'ended' ELSE status END, sectors = CASE WHEN ? = 1 THEN '{\"vehicles\":0,\"media\":0}' ELSE sectors END WHERE id = ?")
     .bind(p.restore ? 0 : 1, p.restore ? 0 : 1, p.restore ? 0 : 1, s(p.id, 80)).run();
   return json({ ok: true });
+}
+
+// "Notify subscribers": emails the show announcement to the Customers list (once per show).
+// Unsubscribed and bounced people are skipped; anything over today's sending room goes out tomorrow.
+export async function announce({ request, env, ctx }) {
+  const me = await requireTeam(request, env);
+  if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  if (!me.admin) return json({ error: 'Only admins can announce shows.' }, 403);
+  const p = await request.json().catch(() => ({}));
+  const e = await env.DB.prepare('SELECT * FROM tix_events WHERE id = ?').bind(String(p.id || '')).first();
+  if (!e) return json({ error: 'Save the show first.' }, 404);
+  const claim = await env.DB.prepare('INSERT OR IGNORE INTO auto_sent (record_ref) VALUES (?)').bind('announce:' + e.id).run();
+  if (!claim.meta.changes && !p.again) return json({ ok: true, already: true });
+  const people = (await env.DB.prepare(`SELECT s.email, s.name FROM subscribers s LEFT JOIN suppressions x ON x.email = s.email
+    WHERE s.list = 'customers' AND x.email IS NULL`).all()).results || [];
+  if (!people.length) return json({ ok: true, sent: 0, note: 'Your Customers list is empty.' });
+  const ET = { timeZone: 'America/New_York' }, d = new Date(e.starts_at), t = x => x.toLocaleTimeString('en-US', { ...ET, hour: 'numeric', minute: '2-digit' });
+  const date = d.toLocaleDateString('en-US', { ...ET, weekday: 'long', month: 'long', day: 'numeric' });
+  const origin = new URL(request.url).origin, tix = (env.TICKETS_URL || 'https://tickets.torqevents.com') + '/?e=' + encodeURIComponent(e.slug || e.id);
+  const img = e.image ? (e.image.startsWith('/') ? origin + e.image : e.image) : '';
+  const subject = `It's official: ${e.name} is happening ${d.toLocaleDateString('en-US', { ...ET, month: 'long', day: 'numeric' })}`;
+  const body = `${img ? `![${e.name}](${img})\n\n` : ''}# ${e.name}\n${e.tagline ? `**${e.tagline}**\n\n` : ''}Hey {{first_name}}, the next TorqEvents show is locked in.\n\n::event | ${e.name} | ${date} | ${t(d)}${e.ends_at ? ' – ' + t(new Date(e.ends_at)) : ''} | ${[e.venue, e.city].filter(Boolean).join(', ')}\n\n${e.about ? e.about + '\n\n' : ''}[Get your tickets](${tix})\n\nVIP spots are limited, so don't wait on this one.\n\nSee you there,\n**The TorqEvents Team**`;
+  const camp = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO campaigns (id, name, subject, audience, recipients, scheduled_at, sent_by) VALUES (?,?,?,?,?,?,?)').bind(camp, 'Show announcement: ' + e.name, subject, 'Customers', people.length, null, me.email).run();
+  const job = async () => {
+    const logoUrl = `${origin}/email/logo.png`;
+    for (let i = 0; i < people.length; i += 50) {
+      const chunk = people.slice(i, i + 50), msgs = [];
+      for (const r of chunk) msgs.push(await buildMessage(env, { to: r.email, subject, body, data: { name: r.name || '' }, marketing: true, logoUrl, style: 'branded' }));
+      // Queued through the email jobs so the daily limits and provider switching apply.
+      const jobId = crypto.randomUUID();
+      await env.DB.prepare('INSERT INTO email_jobs (id, run_at, payload, created_by) VALUES (?,?,?,?)').bind(jobId, new Date(Date.now() + 30e3).toISOString(), JSON.stringify({ messages: msgs }), me.email).run();
+      await logResults(env, msgs.map(m => ({ sent_by: me.id, sent_by_email: me.email, to: m.to[0], subject, template: 'show_announcement', category: 'Campaign', record_ref: 'campaign:' + camp, status: 'scheduled', resend_id: 'job:' + jobId, scheduled_at: new Date().toISOString() })));
+    }
+  };
+  ctx.waitUntil(job());
+  return json({ ok: true, sent: people.length });
 }

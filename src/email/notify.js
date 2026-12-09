@@ -1,5 +1,6 @@
 import { json, buildMessage, sendBatch, logResults, clean } from '../lib/server.js';
 import { byId, DEFAULT_FIELDS } from '../lib/templates.js';
+import { addToList } from '../audience.js';
 
 // Called by the public forms right after someone submits.
 // It never trusts the browser's data: it looks the entry up in Supabase, checks it is brand new,
@@ -50,6 +51,8 @@ export async function onRequestPost({ request, env }) {
     if (e[0]) rec._event = e[0].name;
   }
 
+  const LIST = { sponsor: 'sponsors', ambassador: 'ambassadors', vehicle: 'vehicles', careers: 'careers' }[p.kind];
+  if (LIST) await addToList(env, { email: rec.email, name: rec.full_name || String(rec.contact_name_title || '').split(/[,–-]/)[0].trim(), list: LIST, source: p.kind + ' form' });
   const tpl = byId(k.template);
   const logoUrl = `${new URL(request.url).origin}/email/logo.png`;
   const data = { ...DEFAULT_FIELDS, ...(rec._event ? { event_name: rec._event } : {}), ...k.data(rec) };

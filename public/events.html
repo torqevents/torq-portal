@@ -62,6 +62,8 @@ textarea.in{resize:vertical;min-height:80px}
 .legacy{margin-top:26px}
 @media(max-width:760px){.show{grid-template-columns:1fr}.show .cov{min-height:140px}.grid{grid-template-columns:1fr 1fr}.pub{grid-template-columns:1fr}}
 @media(max-width:460px){.grid{grid-template-columns:1fr}.g2{grid-column:auto}.wrap{padding:20px 14px 110px}}
+.notify{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid var(--line,#2a2a2e);border-radius:12px;cursor:pointer}
+.notify input{width:18px;height:18px;margin-top:2px;accent-color:#e0261f}.notify b{display:block;font-size:14px}.notify small{display:block;color:var(--dim,#8a8a92);font-size:12.5px;margin-top:3px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -174,6 +176,7 @@ function editor(s, legacy) {
           ${tog('media', 'Media passes', 'Listed on the media pass form', sec.media)}
         </div>
         <div class="always">✓ <span>Check-in, TORQ VOTE, the Team Hub and the Email Center always include this show.</span></div>
+        <label class="notify"><input type="checkbox" name="notify" ${s.announced ? 'disabled' : ''}> <span><b>${s.announced ? 'Subscribers were already notified' : 'Email all our subscribers about this show'}</b><small>${s.announced ? 'Each show is announced once.' : 'Sends the announcement (cover photo, date, venue and a ticket button) to everyone on the Customers list when you save. Unsubscribed people are skipped.'}</small></span></label>
         <div class="grid" style="margin-top:14px"><div class="g4"><label class="l">Confirmed cars link (optional)</label><input class="in" name="confirmed_link" value="${esc(s.confirmed_link || '')}" placeholder="Used in car approval emails"></div></div></div>
       <p class="err" id="er"></p>
     </form>
@@ -222,7 +225,12 @@ async function saveShow(s, vip, f) {
       id: s.id, supa_id, name: d.name, tagline: d.tagline, about: d.about, starts_at, ends_at, venue: d.venue, address: d.address, city, confirmed_link: d.confirmed_link, gallery: PH, sectors,
       vip: { id: vip.id, name: vip.name || 'VIP', description: vip.description, price_cents: Math.round(parseFloat(d.price || 0) * 100), capacity: d.capacity, max_per_order: d.maxper, sales_end: d.salesend ? fromLocal(d.salesend) : '', perks: d.perks.split('\n').map(x => x.trim()).filter(Boolean).join('|'), badge: vip.badge || 'Limited' },
     });
-    toast(warn ? 'Saved, but the forms list didn’t update: ' + warn : 'Saved and published');
+    let note = '';
+    if (f.notify && f.notify.checked && !f.notify.disabled) {
+      try { const a = await api('/api/shows/announce', { id: r2.id }); note = a.already ? ' · subscribers were already notified' : a.sent ? ` · announcement going out to ${a.sent.toLocaleString()} subscriber${a.sent === 1 ? '' : 's'}` : ' · no subscribers on the Customers list yet'; }
+      catch (x) { note = ' · announcement failed: ' + x.message; }
+    }
+    toast((warn ? 'Saved, but the forms list didn’t update: ' + warn : 'Saved and published') + note);
     await load(); location.hash = 'edit/' + r2.id;
   } catch (x) { er.textContent = x.message; btn.disabled = false; btn.textContent = 'Save changes'; }
 }
