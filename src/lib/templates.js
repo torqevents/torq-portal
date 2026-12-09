@@ -48,7 +48,7 @@ To discuss packages and pricing, simply **reply to this email** with:
 
 A member of our team will reach out personally. Prefer to get started right away? Fill out our sponsorship form and we'll take it from there.
 
-[Fill Out the Sponsorship Form](https://sponsor.torqevents.com)
+[See What Sponsors Get](https://sponsor.torqevents.com)
 
 Thank you for your time and consideration. We look forward to the possibility of partnering with you.
 
@@ -69,7 +69,7 @@ Sponsors receive dedicated vendor space, placement in our post-ticket-purchase s
 
 If you're interested, **reply to this email** with the best point of contact and their phone number, and we'll call to walk you through packages and pricing. You can also fill out our sponsorship form directly.
 
-[Fill Out the Sponsorship Form](https://sponsor.torqevents.com)
+[See What Sponsors Get](https://sponsor.torqevents.com)
 
 ${SIGN}`,
   },
@@ -96,7 +96,7 @@ Great news: your partnership inquiry for **{{company}}** has been approved. We'd
 2. Reply with the best **point of contact** and **phone number** so we can schedule a quick call.
 3. We'll send package options, then your sponsorship agreement, and coordinate your vendor space, activation and social media features.
 
-[Complete the Sponsorship Form](https://sponsor.torqevents.com)
+[Complete the Sponsorship Form](https://sponsor.torqevents.com/apply)
 
 Looking forward to working together.
 

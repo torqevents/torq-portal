@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sponsor TORQ · TorqEvents</title>
+<meta name="description" content="Put your brand in front of thousands of Metro Atlanta car fans. See everything a TorqEvents sponsorship includes, then apply.">
+<meta name="theme-color" content="#070606">
+<meta property="og:title" content="Sponsor TORQ">
+<meta property="og:description" content="Vendor space, ticket perks, social features and more at Metro Atlanta's ultra-premium car event.">
+<meta property="og:image" content="/email/header.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070606;--bg2:#0d0b0a;--panel:#121010;--panel2:#191615;--line:#262120;--line2:#3a3331;
+  --text:#f5f1ec;--dim:#a39b94;--dim2:#6d6661;--red:#e2222c;--red2:#ff4d55;--red3:#c11f1d;--gold:#f5c76b;
+  --sans:Manrope,system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Sora','Manrope',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--red2)}
+.disp{font-family:var(--disp);font-weight:700;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font:700 15px var(--disp);padding:16px 26px;border-radius:999px;box-shadow:0 18px 40px -14px rgba(226,34,44,.8);transition:transform .25s var(--ease),box-shadow .25s,background .2s}
+.cta:hover{transform:translateY(-2px);background:#f0303a;box-shadow:0 24px 50px -14px rgba(226,34,44,.95)}
+.ghost{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font:600 15px var(--disp);padding:15px 22px;border-radius:999px;border:1px solid var(--line2);transition:border-color .2s,background .2s}
+.ghost:hover{border-color:var(--dim2);background:rgba(255,255,255,.03)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:14px;padding:14px 22px;padding-top:max(14px,env(safe-area-inset-top));transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(7,6,6,.8);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-color:var(--line)}
+.nav img{height:22px}
+.nav .tag{font:700 10px var(--mono);letter-spacing:.22em;color:var(--red2);border:1px solid rgba(226,34,44,.45);padding:4px 9px;border-radius:999px}
+.nav .sp{flex:1}
+.nav .cta{padding:10px 18px;font-size:13.5px;box-shadow:none}
+
+/* hero */
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;padding:140px 0 70px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url('/email/hero.jpg') center/cover no-repeat;transform:scale(1.06);filter:saturate(1.1)}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,6,.55) 0%,rgba(7,6,6,.35) 35%,rgba(7,6,6,.92) 82%,var(--bg) 100%),radial-gradient(70% 60% at 15% 85%,rgba(226,34,44,.35),transparent 70%)}
+.hero .wrap{position:relative;width:100%}
+.hero h1{font-size:clamp(46px,8.4vw,104px);margin:14px 0 18px;max-width:940px}
+.hero h1 span{color:var(--red2)}
+.hero p.lede{font-size:clamp(17px,2vw,20px);color:#d9d2cb;max-width:620px;margin:0 0 30px}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--panel),var(--bg2));margin-top:-30px;position:relative;z-index:2;overflow:hidden}
+.nums div{padding:26px 24px;border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font:800 clamp(30px,4vw,44px)/1 var(--disp);letter-spacing:-.03em}
+.nums b em{font-style:normal;color:var(--red2)}
+.nums span{display:block;color:var(--dim);font-size:13.5px;margin-top:8px}
+@media(max-width:780px){.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+section{padding:110px 0 0}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sh h2{font-size:clamp(34px,5vw,58px);margin:12px 0 0;max-width:680px}
+.sh p{color:var(--dim);max-width:420px;margin:0}
+
+/* audience */
+.aud{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.aud div{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--panel)}
+.aud h4{margin:0 0 6px;font:700 17px var(--disp)}
+.aud p{margin:0;color:var(--dim);font-size:14.5px}
+@media(max-width:900px){.aud{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.aud{grid-template-columns:1fr}}
+
+/* what you get */
+.get{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{position:relative;border:1px solid var(--line);border-radius:20px;padding:28px 26px 26px;background:linear-gradient(180deg,var(--panel),var(--bg2));overflow:hidden;transition:border-color .3s,transform .3s var(--ease)}
+.card:hover{border-color:var(--line2);transform:translateY(-3px)}
+.card .n{font:700 11px var(--mono);letter-spacing:.2em;color:var(--dim2)}
+.card .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(226,34,44,.12);border:1px solid rgba(226,34,44,.35);color:var(--red2);margin:16px 0 18px}
+.card h3{margin:0 0 8px;font:700 21px/1.2 var(--disp);letter-spacing:-.02em}
+.card p{margin:0;color:var(--dim);font-size:15px}
+.card.big{grid-column:span 2;display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center}
+.card.big .ex{justify-self:center;width:100%;max-width:330px}
+@media(max-width:900px){.get{grid-template-columns:1fr 1fr}.card.big{grid-column:span 2}}
+@media(max-width:640px){.get{grid-template-columns:1fr}.card.big{grid-column:auto;grid-template-columns:1fr}}
+
+/* perk example */
+.perk{border:1px solid var(--line2);border-radius:18px;padding:18px;background:#0f0d0c;box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.perk .top{display:flex;gap:12px;align-items:center}
+.perk .lg{width:44px;height:44px;border-radius:12px;background:#fff;color:#111;display:grid;place-items:center;font:800 15px var(--disp)}
+.perk small{display:block;font:700 10px var(--mono);letter-spacing:.18em;color:var(--dim2);text-transform:uppercase}
+.perk b{font:700 15px var(--disp)}
+.perk .code{margin-top:14px;display:flex;justify-content:space-between;align-items:center;border:1px dashed rgba(245,199,107,.5);border-radius:12px;padding:10px 12px;background:rgba(245,199,107,.06)}
+.perk .code span{font:700 15px var(--mono);letter-spacing:.12em;color:var(--gold)}
+.perk .code i{font-style:normal;font:700 12px var(--disp);background:var(--gold);color:#1a1405;border-radius:8px;padding:6px 10px}
+.perk .go{margin-top:12px;color:var(--red2);font:700 13px var(--disp)}
+.ex-lbl{font:700 10px var(--mono);letter-spacing:.2em;color:var(--dim2);text-align:center;margin-bottom:10px}
+
+/* where you show up */
+.where{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.where div{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg2);display:flex;gap:10px;align-items:center;font:600 14px var(--disp)}
+.where div i{flex:0 0 8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+@media(max-width:900px){.where{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.where{grid-template-columns:1fr 1fr}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s;border-top:1px solid var(--line)}
+.steps div{padding:26px 20px 0 0;position:relative}
+.steps div::before{counter-increment:s;content:"0" counter(s);display:block;font:700 12px var(--mono);letter-spacing:.2em;color:var(--red2);margin-bottom:12px}
+.steps div::after{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(226,34,44,.2)}
+.steps h4{margin:0 0 6px;font:700 17px var(--disp)}
+.steps p{margin:0;color:var(--dim);font-size:14.5px}
+@media(max-width:900px){.steps{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding-left:22px}.steps div{padding:0 0 26px}.steps div::after{left:-27px;top:3px}}
+
+/* next show */
+.next{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--panel)}
+.next .ph{min-height:300px;background:#1a1414 center/cover no-repeat}
+.next .in{padding:38px 34px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.next h3{margin:6px 0 4px;font:800 clamp(28px,3.4vw,40px)/1.05 var(--disp);letter-spacing:-.03em}
+.next .meta{color:var(--dim)}
+.next .acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:780px){.next{grid-template-columns:1fr}.next .ph{min-height:220px}}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{list-style:none;cursor:pointer;font:700 18px var(--disp);display:flex;justify-content:space-between;gap:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--red2);font:600 24px/1 var(--disp);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--dim);margin:12px 0 0;max-width:720px}
+
+/* final */
+.final{margin:120px 0 0;padding:80px 30px;text-align:center;border-radius:30px;position:relative;overflow:hidden;border:1px solid rgba(226,34,44,.35);background:radial-gradient(80% 120% at 50% 0%,rgba(226,34,44,.35),transparent 70%),linear-gradient(180deg,#160c0c,var(--bg2))}
+.final h2{font-size:clamp(36px,6vw,68px);margin:12px auto 16px;max-width:820px}
+.final p{color:#d4ccc5;max-width:560px;margin:0 auto 30px}
+footer{padding:60px 0 50px;color:var(--dim2);font-size:13.5px}
+footer .row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:26px}
+footer a{color:var(--dim)}
+.mbar{display:none}
+@media(max-width:640px){
+  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:45;transform:translateY(140%);transition:transform .35s var(--ease)}
+  .mbar.on{transform:none}.mbar .cta{width:100%;justify-content:center}
+  .nav .cta{display:none}
+}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <a href="https://torqevents.com" aria-label="TorqEvents home"><img src="/email/logo.png" alt="TORQ"></a><span class="tag">PARTNERS</span>
+  <span class="sp"></span>
+  <a class="cta" href="/apply">Apply to sponsor</a>
+</nav>
+
+<header class="hero">
+  <div class="bg" id="heroBg"></div>
+  <div class="wrap">
+    <div class="eyebrow">Sponsor TorqEvents</div>
+    <h1 class="disp">Your brand, in front of <span>Atlanta's car scene.</span></h1>
+    <p class="lede">TORQ is Metro Atlanta's ultra-premium car event. When you sponsor a show, your business becomes part of the day for thousands of enthusiasts, and part of their tickets before they even arrive.</p>
+    <div class="acts"><a class="cta" href="/apply">Apply to sponsor <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="ghost" href="#benefits">See what's included</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="nums reveal">
+    <div><b>2,000<em>+</em></b><span>attendees per show, and growing</span></div>
+    <div><b>8</b><span>shows a year, two every season</span></div>
+    <div><b>100<em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
+    <div><b>ATL</b><span>Metro Atlanta's ultra-premium car event</span></div>
+  </div>
+
+  <section>
+    <div class="sh reveal"><div><div class="eyebrow">Who you'll reach</div><h2 class="disp">People who spend real money on their cars.</h2></div><p>TORQ draws the builders, owners and fans who keep Atlanta's car scene moving, plus the families and friends who come with them.</p></div>
+    <div class="aud">
+      <div class="reveal"><h4>Car owners &amp; builders</h4><p>People who detail, tint, wrap, tune and upgrade, and are always looking for the next shop to trust.</p></div>
+      <div class="reveal"><h4>Enthusiasts</h4><p>Fans who travel across Metro Atlanta for premium builds and the scene around them.</p></div>
+      <div class="reveal"><h4>Content creators</h4><p>Photographers, videographers and creators who post the show to their own followers.</p></div>
+      <div class="reveal"><h4>Families &amp; friends</h4><p>A daytime crowd that comes to walk the show, shop the vendors and stay for the day.</p></div>
+    </div>
+  </section>
+
+  <section id="benefits">
+    <div class="sh reveal"><div><div class="eyebrow">What a TORQ sponsorship includes</div><h2 class="disp">Everything we can do for your brand.</h2></div><p>Every partnership is built around your business. Here's the full menu we put together packages from.</p></div>
+    <div class="get">
+      <div class="card big reveal">
+        <div><div class="n">01</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+          <h3>Your offer, inside every ticket</h3><p>Our ticketing technology shows every buyer a list of sponsor offers right after checkout. Your offer also lives on their ticket page and in their ticket emails, so you reach customers before the show even starts. We track how many people see it, click it and copy your code.</p></div>
+        <div class="ex"><div class="ex-lbl">EXAMPLE · WHAT TICKET BUYERS SEE</div><div class="perk"><div class="top"><div class="lg">YB</div><div><small>Your brand</small><b>15% off your first visit</b></div></div><div class="code"><span>TORQ15</span><i>Copy code</i></div><div class="go">Book now →</div></div></div>
+      </div>
+      <div class="card reveal"><div class="n">02</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg></div><h3>Vendor space at the show</h3><p>A dedicated spot to set up your booth, show your products and meet thousands of attendees face to face.</p></div>
+      <div class="card reveal"><div class="n">03</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></div><h3>Social media features</h3><p>Branded content and promotional coverage for your business on <b>@thetorqevents</b> across Instagram and TikTok.</p></div>
+      <div class="card reveal"><div class="n">04</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4zM8 20h8M12 16v4"/></svg></div><h3>Signage &amp; brand placement</h3><p>Your logo across our event signage and ticketing, so your name is part of the TORQ experience all day.</p></div>
+      <div class="card reveal"><div class="n">05</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.8z"/></svg></div><h3>Custom activations</h3><p>Giveaways, branded products, demos or experiences on show day. We'll help plan something people remember.</p></div>
+      <div class="card reveal"><div class="n">06</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 0 0 6v3h20v-3a3 3 0 0 0 0-6V6H2z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg></div><h3>VIP passes for your team</h3><p>VIP access for you and your crew, yours to use or give away to your best customers.</p></div>
+      <div class="card reveal"><div class="n">07</div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><h3>One show or a full season</h3><p>Sponsor a single show, or partner across the year and stay in front of the same crowd at every event.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh reveal"><div><div class="eyebrow">Where your brand shows up</div><h2 class="disp">Before, during and after the show.</h2></div></div>
+    <div class="where reveal">
+      <div><i></i>Ticket checkout</div><div><i></i>Ticket emails</div><div><i></i>Instagram &amp; TikTok</div><div><i></i>Your booth</div><div><i></i>Event signage</div><div><i></i>Show-day activations</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh reveal"><div><div class="eyebrow">How it works</div><h2 class="disp">From application to show day.</h2></div><p>No pricing games. Tell us about your business and we'll build the right package with you.</p></div>
+    <div class="steps reveal">
+      <div><h4>Apply</h4><p>Fill out the short form. It takes about two minutes.</p></div>
+      <div><h4>Talk with us</h4><p>Our team reaches out by email to learn what you want to get out of TORQ.</p></div>
+      <div><h4>Pick your package</h4><p>We put together options for your goals and budget, then send your agreement.</p></div>
+      <div><h4>Get featured</h4><p>Send your logo and offer. We set you up on tickets, social and signage.</p></div>
+      <div><h4>Show day</h4><p>We send your load-in time and spot. You meet the crowd.</p></div>
+    </div>
+  </section>
+
+  <section id="next" hidden>
+    <div class="sh reveal"><div><div class="eyebrow">Next show</div><h2 class="disp">Partner with our next show.</h2></div></div>
+    <div class="next reveal"><div class="ph" id="nPh"></div><div class="in"><div class="eyebrow" id="nWhen"></div><h3 id="nName"></h3><div class="meta" id="nWhere"></div><div class="acts"><a class="cta" href="/apply">Apply for this show</a></div></div></div>
+  </section>
+
+  <section>
+    <div class="sh reveal"><div><div class="eyebrow">Questions</div><h2 class="disp">Good to know.</h2></div></div>
+    <div class="faq reveal">
+      <details><summary>What kinds of businesses sponsor TORQ?</summary><p>Automotive businesses are the best fit: detailing, tint, wraps, paint protection, performance and tuning shops, wheels and tires, dealerships and anyone who serves car owners. Not automotive? Apply anyway and tell us about your brand.</p></details>
+      <details><summary>How much does it cost?</summary><p>Every package is built around your business, so pricing depends on what you choose. Apply and our team will send you options that fit your goals and budget.</p></details>
+      <details><summary>I just want a vendor booth. Is that the same thing?</summary><p>Yes. Vendors apply through the same sponsorship form, so start there and tell us you're interested in vendor space.</p></details>
+      <details><summary>Do you do free collabs or content swaps?</summary><p>We partner with brands through sponsorships, which is how we keep every show at the level our crowd expects.</p></details>
+      <details><summary>What happens after I apply?</summary><p>You'll get a confirmation email right away. Our team reviews every application and gets back to you by email with next steps.</p></details>
+      <details><summary>Can I sponsor more than one show?</summary><p>Yes. TORQ runs eight shows a year, and season-long partnerships keep your brand in front of the same crowd every time.</p></details>
+    </div>
+  </section>
+
+  <div class="final reveal">
+    <div class="eyebrow">Spots are limited every show</div>
+    <h2 class="disp">Let's put your brand on the map.</h2>
+    <p>Apply in about two minutes. We'll get back to you by email to talk through what TORQ can do for your business.</p>
+    <a class="cta" href="/apply">Apply to sponsor <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <footer><div class="row"><div><img src="/email/logo.png" alt="TORQ" style="height:18px;opacity:.85;margin-bottom:10px">© <span id="yr"></span> TorqEvents, LLC · <a href="mailto:support@torqevents.com">support@torqevents.com</a></div>
+    <div><a href="https://instagram.com/thetorqevents" target="_blank" rel="noopener">Instagram</a> · <a href="https://linktr.ee/torqevents" target="_blank" rel="noopener">All links</a> · <a href="https://tickets.torqevents.com">Tickets</a></div></div></footer>
+</div>
+<div class="mbar" id="mbar"><a class="cta" href="/apply">Apply to sponsor</a></div>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const nav = document.getElementById('nav'), mbar = document.getElementById('mbar'), bg = document.getElementById('heroBg');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('scroll', () => {
+  nav.classList.toggle('solid', scrollY > 30);
+  mbar.classList.toggle('on', scrollY > innerHeight * .7 && scrollY < document.body.scrollHeight - innerHeight * 1.6);
+  if (!RM && scrollY < innerHeight) bg.style.transform = `scale(1.06) translateY(${scrollY * .25}px)`;
+}, { passive: true });
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+// Next show, straight from the Events manager.
+(async () => {
+  try {
+    const { shows } = await fetch('/api/shows').then(r => r.json());
+    const s = (shows || []).filter(x => Date.parse(x.ends_at || x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+    if (!s) return;
+    const ET = { timeZone: 'America/New_York' }, d = new Date(s.starts_at);
+    document.getElementById('nWhen').textContent = d.toLocaleDateString('en-US', { ...ET, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('nName').textContent = s.name;
+    document.getElementById('nWhere').textContent = [s.venue, s.city].filter(Boolean).join(' · ');
+    const ph = document.getElementById('nPh');
+    ph.style.backgroundImage = `url('${s.image || '/email/hero.jpg'}')`;
+    const sec = document.getElementById('next'); sec.hidden = false;
+    sec.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
