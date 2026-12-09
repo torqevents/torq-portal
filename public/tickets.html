@@ -372,7 +372,8 @@ footer{border-top:1px solid var(--line);padding:40px 0 calc(120px + env(safe-are
 .cred.back .who{display:block;font:700 9.5px var(--mono);letter-spacing:.24em;color:var(--dim);margin:0 0 6px}
 .cred.back .nm{font:800 clamp(30px,8vw,44px)/.98 var(--disp);letter-spacing:-.03em;word-break:break-word}
 .cred.back .ev2{font:600 12.5px var(--disp);color:var(--dim);margin-top:10px}
-.mypass{display:grid;place-items:center;margin:6px auto 34px}
+.mypass{display:flex;flex-direction:column;align-items:center;margin:6px auto 34px;width:min(78vw,300px)}
+.mypass .cred-wrap{width:100%;padding:10px 0 0}.mypass .cred-float{width:100%}.mypass .cred .big{font-size:clamp(64px,22vw,96px)}
 .spin-hint{user-select:none;-webkit-user-select:none;margin-top:18px;display:flex;align-items:center;gap:8px;font:700 10.5px var(--mono);letter-spacing:.2em;color:var(--dim2);transition:opacity .4s}
 .spin-hint svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(5px)}}
