@@ -60,7 +60,8 @@ img{max-width:100%;display:block}
 .nums div:last-child{border-right:0}
 .nums b{display:block;font:800 clamp(30px,4vw,44px)/1 var(--disp);letter-spacing:-.03em}
 .nums b em{font-style:normal;color:var(--red2)}
-.nums span{display:block;color:var(--dim);font-size:13.5px;margin-top:8px}
+.nums b .num{display:inline;font:inherit;color:inherit;margin:0}
+.nums span:not(.num){display:block;color:var(--dim);font-size:13.5px;margin-top:8px}
 @media(max-width:780px){.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
 section{padding:110px 0 0}
@@ -230,9 +231,9 @@ footer a{color:var(--dim)}
 
 <div class="wrap">
   <div class="nums reveal">
-    <div><b><span data-to="2000" data-fmt="{,}">2,000</span><em>+</em></b><span>attendees per show, and growing</span></div>
-    <div><b><span data-to="8" data-fmt="{}">8</span></b><span>shows a year, two every season</span></div>
-    <div><b><span data-to="100" data-fmt="{}">100</span><em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
+    <div><b><span class="num" data-to="2000" data-fmt="{,}">2,000</span><em>+</em></b><span>attendees per show, and growing</span></div>
+    <div><b><span class="num" data-to="8" data-fmt="{}">8</span></b><span>shows a year, two every season</span></div>
+    <div><b><span class="num" data-to="100" data-fmt="{}">100</span><em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
     <div><b>ATL</b><span>Metro Atlanta's ultra-premium car event</span></div>
   </div>
 
