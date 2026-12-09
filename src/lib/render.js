@@ -6,6 +6,8 @@
 //   [Button](url)     -> red button (on its own line)
 //   ![alt](url)       -> image on its own line (check-in QR codes)
 //   {{name}}          -> filled from the recipient's data
+//   ::feature | 01 | Title | text      -> feature cards, two across (one per row on phones)
+//   ::buttons | Label | url | Label | url  -> a red button and an outline button side by side
 //
 // Two styles:
 //   branded  - TORQ header, red accents, buttons. Light by default; switches to TORQ black in dark mode.
@@ -60,12 +62,13 @@ function bodyHtml(body, style) {
       list = null;
     }
   };
-  let products = [];
-  const flushProducts = () => { if (products.length) { out.push(productGrid(products)); products = []; } };
+  let products = [], features = [];
+  const flushProducts = () => { if (products.length) { out.push(productGrid(products)); products = []; } if (features.length) { out.push(featureGrid(features)); features = []; } };
   for (const raw of lines) {
     const line = raw.trim();
     let m;
     if (line.startsWith('::product')) { flushPara(); flushList(); products.push(pipes(line)); continue; }
+    if (line.startsWith('::feature')) { flushPara(); flushList(); features.push(pipes(line)); continue; }
     flushProducts();
     if (!line) { flushPara(); flushList(); continue; }
     if (line.startsWith('::image')) {
@@ -83,6 +86,12 @@ function bodyHtml(body, style) {
       const [name, date, time, venue] = pipes(line);
       const row = (k, v) => v ? `<tr><td class="dm" style="padding:6px 0;font:700 11px ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${L.dim};width:80px;vertical-align:top">${k}</td><td class="tx" style="padding:6px 0;font:600 15px ${FONT};color:${L.text}">${esc(v)}</td></tr>` : '';
       out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="ln" style="margin:6px 0 24px;border:1px solid ${L.line};border-left:4px solid ${L.red};border-radius:10px"><tr><td style="padding:16px 20px">${name ? `<p class="tx" style="margin:0 0 6px;font:800 18px ${FONT};color:${L.text}">${esc(name)}</p>` : ''}<table role="presentation" cellpadding="0" cellspacing="0">${row('Date', date)}${row('Time', time)}${row('Venue', venue)}</table></td></tr></table>`);
+      continue;
+    }
+    if (line.startsWith('::buttons')) {
+      flushPara(); flushList();
+      const b = pipes(line), btn = (label, href, primary) => /^https?:/.test(href || '') ? `<a ${primary ? 'class="btn" ' : 'class="lk ln" '}href="${esc(href)}" style="display:inline-block;margin:0 8px 10px 0;padding:14px 22px;border-radius:8px;font:800 13px ${FONT};letter-spacing:.06em;text-transform:uppercase;text-decoration:none;${primary ? `background:${L.red};color:#ffffff;border:2px solid ${L.red}` : `background:transparent;color:${L.red};border:2px solid ${L.red}`}">${esc(label)}</a>` : '';
+      out.push(`<div style="margin:8px 0 18px">${btn(b[0], b[1], true)}${btn(b[2], b[3], false)}</div>`);
       continue;
     }
     if (line === '---') { flushPara(); flushList(); out.push(`<hr class="ln" style="border:0;border-top:1px solid ${L.line};margin:26px 0">`); continue; }
@@ -142,11 +151,24 @@ function productGrid(items) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px -6px 10px;width:calc(100% + 12px)">${rows.join('')}</table>`;
 }
 
+// ::feature | number | title | text  -> two-across cards (one per row on phones)
+function featureGrid(items) {
+  const card = ([n, title, text]) => `<td class="pcell" width="50%" valign="top" style="padding:0 6px 12px;width:50%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="fcard ln" style="background:${L.soft};border:1px solid ${L.line};border-top:3px solid ${L.red};border-radius:12px"><tr><td style="padding:16px 16px 18px">
+      <p class="rd" style="margin:0 0 8px;font:800 11px ${FONT};letter-spacing:.16em;color:${L.red}">${esc(n || '')}</p>
+      <p class="tx" style="margin:0 0 6px;font:800 16px/1.3 ${FONT};color:${L.text}">${esc(title || '')}</p>
+      <p class="dm" style="margin:0;font:14px/1.5 ${FONT};color:${L.dim}">${inline(text || '')}</p></td></tr></table></td>`;
+  const rows = [];
+  for (let i = 0; i < items.length; i += 2) rows.push(`<tr>${card(items[i])}${items[i + 1] ? card(items[i + 1]) : '<td class="pcell" width="50%" style="width:50%"></td>'}</tr>`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px -6px 12px;width:calc(100% + 12px)">${rows.join('')}</table>`;
+}
+
 export function toText(body, { unsubscribeUrl } = {}) {
   const t = String(body)
     .replace(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/gm, '')
     .replace(/^::product\s*\|(.*)$/gm, (m, r) => { const [, name, price, link] = r.split('|').map(x => x.trim()); return `- ${name}${price ? ' (' + price + ')' : ''}${link ? ': ' + link : ''}`; })
     .replace(/^::event\s*\|(.*)$/gm, (m, r) => r.split('|').map(x => x.trim()).filter(Boolean).join(' · '))
+    .replace(/^::feature\s*\|(.*)$/gm, (m, r) => { const [, title, text] = r.split('|').map(x => x.trim()); return `- ${title}: ${String(text || '').replace(/\*\*/g, '')}`; })
+    .replace(/^::buttons\s*\|(.*)$/gm, (m, r) => { const b = r.split('|').map(x => x.trim()); return [b[0] && b[1] ? `${b[0]}: ${b[1]}` : '', b[2] && b[3] ? `${b[2]}: ${b[3]}` : ''].filter(Boolean).join('\n'); })
     .replace(/^::image.*$/gm, '').replace(/^---$/gm, '')
     .replace(/^#\s+(.*)$/gm, (m, h) => h.toUpperCase())
     .replace(/^##\s+(.*)$/gm, (m, h) => `\n${h.toUpperCase()}`)
@@ -164,7 +186,7 @@ const DARK_CSS = `
   .ft{background:${D.soft}!important;border-color:${D.line}!important}
   .tx,.tx li,.tx strong{color:${D.text}!important}.dm{color:${D.dim}!important}
   .rd{color:${D.red}!important}.lk{color:${D.red}!important}.btn{background:${D.red}!important}
-  .ln{border-color:${D.line}!important}
+  .ln{border-color:${D.line}!important}.fcard{background:${D.soft}!important}
 }
 [data-ogsc] .bg{background:${D.bg}!important}[data-ogsc] .card{background:${D.card}!important}
 [data-ogsc] .ft{background:${D.soft}!important}[data-ogsc] .tx,[data-ogsc] .tx strong{color:${D.text}!important}

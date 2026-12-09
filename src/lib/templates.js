@@ -16,41 +16,32 @@ export const TEMPLATES = [
   // ── Sponsors ─────────────────────────────────────────────
   {
     id: 'sponsor_outreach', group: 'Sponsors', name: 'Sponsorship outreach (bulk)', marketing: true,
-    subject: "Your brand at our biggest show yet: TorqEvents, January 2027",
+    subject: "Put your brand in front of Atlanta's car scene",
     body: `Hello {{first_name}},
 
-We're reaching out from **TorqEvents**, Metro Atlanta's ultra-premium automotive event. We are now accepting sponsorship partners for our first and largest show of 2027, and we would welcome the opportunity to feature your business.
+We're reaching out from **TorqEvents**, Metro Atlanta's ultra-premium automotive event, and we'd love to feature your business as a sponsor.
 
-## About TorqEvents
-- Ultra-premium car shows held **eight times a year**, two per season
-- **2,000 to 3,000 attendees** per event, with steady growth at every show
-- An audience of automotive enthusiasts, builders, content creators and families from across Metro Atlanta
+::buttons | See what we can do for you | https://sponsor.torqevents.com | Apply to sponsor | https://sponsor.torqevents.com/apply
 
-## Upcoming Event
-- **Date:** {{event_date}}
-- **Time:** {{event_time}}
-- **Venue:** {{event_venue}}
-- Our first event of 2027, and our biggest to date
+## Why TorqEvents
+- **2,000 to 3,000 attendees** at every event, and growing
+- **Eight events a year**, two every season
+- Car owners, builders, enthusiasts, creators and families from across Metro Atlanta
 
-## Sponsorship Benefits
-1. **Dedicated Vendor Space:** Present your brand, products and team directly to thousands of attendees on event day.
-2. **Post-Purchase Sponsor Offers:** With our new ticketing technology, every attendee who buys a ticket receives a thank-you message along with a list of offers from our sponsors to redeem. Your business reaches customers before they even arrive.
-3. **Social Media Features:** Branded content and promotional coverage for your business across our social media channels.
-4. **Ongoing Brand Visibility:** Your business is associated with one of the fastest-growing automotive events in Metro Atlanta.
+## What We Can Do for Your Brand
+::feature | 01 | Your offer in every ticket | Every ticket buyer sees your offer right after checkout, on their ticket page and in their ticket emails.
+::feature | 02 | Vendor space | Your own spot at our events to meet thousands of attendees face to face.
+::feature | 03 | Social media features | Branded content for your business on **@thetorqevents** across Instagram and TikTok.
+::feature | 04 | Signage and placement | Your logo across our event signage and ticketing all day.
+::feature | 05 | Custom activations | Giveaways, demos or branded products that people remember.
+::feature | 06 | VIP passes for your team | VIP access for your crew, or to give to your best customers.
 
-## Sponsorship Deadline
-Sponsorship commitments close on **{{deadline}}**. If you receive this message after the deadline, we still encourage you to reply, and we will do our best to accommodate you.
+Every package is built around your business, from a single event to a full season.
 
 ## Let's Talk
-To discuss packages and pricing, simply **reply to this email** with:
-- The best **point of contact** for your business (name and title)
-- Their **phone number**, and the best time to call
+Reply with the best **point of contact** and **phone number** for your business, or apply online and our team will reach out.
 
-A member of our team will reach out personally. Prefer to get started right away? Fill out our sponsorship form and we'll take it from there.
-
-[See What Sponsors Get](https://sponsor.torqevents.com)
-
-Thank you for your time and consideration. We look forward to the possibility of partnering with you.
+::buttons | See what we can do for you | https://sponsor.torqevents.com | Apply to sponsor | https://sponsor.torqevents.com/apply
 
 ${SIGN}`,
   },
