@@ -6,7 +6,7 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_… from the Stripe webhook pointing at https://tickets.torqevents.com/api/tix/stripe
 // Without a Stripe key, preview addresses (not *.torqevents.com) run a test checkout so the flow can be tried.
 import { json, requireTeam, EMAIL_RE, clean } from './lib/server.js';
-import { sendOrderEmail, sendRefundEmail, ticketUrl } from './tickets-mail.js';
+import { sendOrderEmail, sendRefundEmail, sendCodeEmail, ticketUrl } from './tickets-mail.js';
 
 const now = () => new Date().toISOString();
 const s = (v, n = 300) => String(v ?? '').trim().slice(0, n);
@@ -270,18 +270,43 @@ export async function offerTrack({ request, env }) {
 }
 
 // "Find my tickets": always answers the same way so it can't be used to check who bought.
+// mode 'code' (default on the site): emails a 6-digit code; the tickets then show on screen after /verify.
+// mode 'email': emails the tickets themselves.
+const sha = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export async function find({ request, env, ctx }) {
   const p = await request.json().catch(() => ({}));
   const email = clean(p.email);
   if (EMAIL_RE.test(email)) {
-    const rows = (await env.DB.prepare("SELECT id FROM tix_orders WHERE email = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 5").bind(email).all()).results || [];
-    const recent = await env.DB.prepare("SELECT sent_at FROM tix_mail WHERE ref = ? AND kind = 'find'").bind(email).first();
-    if (rows.length && !(recent && Date.now() - Date.parse(recent.sent_at) < 5 * 60e3)) {
-      await env.DB.prepare("INSERT OR REPLACE INTO tix_mail (ref, kind, sent_at) VALUES (?, 'find', ?)").bind(email, now()).run();
-      ctx.waitUntil(Promise.all(rows.map(r => sendOrderEmail(env, r.id, 'resend').catch(() => {}))));
+    const rows = (await env.DB.prepare("SELECT id FROM tix_orders WHERE email = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 10").bind(email).all()).results || [];
+    const kind = p.mode === 'code' ? 'code' : 'find';
+    const recent = await env.DB.prepare('SELECT sent_at FROM tix_mail WHERE ref = ? AND kind = ?').bind(email, kind).first();
+    if (rows.length && !(recent && Date.now() - Date.parse(recent.sent_at) < (kind === 'code' ? 45e3 : 5 * 60e3))) {
+      await env.DB.prepare('INSERT OR REPLACE INTO tix_mail (ref, kind, sent_at) VALUES (?, ?, ?)').bind(email, kind, now()).run();
+      if (kind === 'code') {
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0');
+        await env.DB.prepare('INSERT OR REPLACE INTO tix_codes (email, code_hash, expires_at, tries) VALUES (?,?,?,0)').bind(email, await sha(email + ':' + code), new Date(Date.now() + 15 * 60e3).toISOString()).run();
+        ctx.waitUntil(sendCodeEmail(env, email, code).catch(() => {}));
+      } else {
+        ctx.waitUntil(Promise.all(rows.map(r => sendOrderEmail(env, r.id, 'resend').catch(() => {}))));
+      }
     }
   }
   return json({ ok: true });
+}
+
+// Code from the email -> the person's orders, so their tickets show on screen.
+export async function verify({ request, env }) {
+  const p = await request.json().catch(() => ({}));
+  const email = clean(p.email), code = String(p.code || '').replace(/\D/g, '');
+  const bad = () => json({ error: 'That code is wrong or has expired. Request a new one.' }, 400);
+  if (!EMAIL_RE.test(email) || code.length !== 6) return bad();
+  const row = await env.DB.prepare('SELECT * FROM tix_codes WHERE email = ?').bind(email).first();
+  if (!row || Date.parse(row.expires_at) < Date.now() || row.tries >= 5) return bad();
+  if (row.code_hash !== await sha(email + ':' + code)) { await env.DB.prepare('UPDATE tix_codes SET tries = tries + 1 WHERE email = ?').bind(email).run(); return bad(); }
+  await env.DB.prepare('DELETE FROM tix_codes WHERE email = ?').bind(email).run();
+  const orders = (await env.DB.prepare(`SELECT o.id, o.key, o.qty, o.paid_at, e.name, e.starts_at, e.venue FROM tix_orders o JOIN tix_events e ON e.id = o.event_id
+    WHERE o.email = ? AND o.status = 'paid' ORDER BY e.starts_at DESC LIMIT 20`).bind(email).all()).results || [];
+  return json({ orders: orders.map(o => ({ id: o.id, k: o.key, qty: o.qty, event: o.name, starts_at: o.starts_at, venue: o.venue, upcoming: Date.parse(o.starts_at) > Date.now() - 864e5 })) });
 }
 
 /* ---------------- Team ---------------- */

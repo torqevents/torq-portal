@@ -38,7 +38,7 @@ const SITES = {
 const EMAIL = { send, preview, templates, log, cancel, notify, events, decision };
 const TIX = {
   event: tix.event, promo: tix.promo, checkout: tix.checkout, 'demo-pay': tix.demoPay, stripe: tix.stripeHook,
-  order: tix.getOrder, ticket: tix.getTicket, offer: tix.offerTrack, find: tix.find,
+  order: tix.getOrder, ticket: tix.getTicket, offer: tix.offerTrack, find: tix.find, verify: tix.verify,
   scan: tix.scan, stats: tix.stats, orders: tix.orders, 'order-tickets': tix.orderTickets, action: tix.action, setup: tix.setup,
 };
 

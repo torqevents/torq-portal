@@ -369,6 +369,10 @@ footer{border-top:1px solid var(--line);padding:40px 0 calc(120px + env(safe-are
 .cred.back h4 span{color:var(--red2)}
 .cred.back .bc{height:34px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 9px,#fff 9px 12px,transparent 12px 14px);opacity:.55;border-radius:3px}
 .cred.back small{display:block;font:700 9.5px var(--mono);letter-spacing:.2em;color:var(--dim);margin-top:8px}
+.cred.back .who{display:block;font:700 9.5px var(--mono);letter-spacing:.24em;color:var(--dim);margin:0 0 6px}
+.cred.back .nm{font:800 clamp(30px,8vw,44px)/.98 var(--disp);letter-spacing:-.03em;word-break:break-word}
+.cred.back .ev2{font:600 12.5px var(--disp);color:var(--dim);margin-top:10px}
+.mypass{display:grid;place-items:center;margin:6px auto 34px}
 .spin-hint{user-select:none;-webkit-user-select:none;margin-top:18px;display:flex;align-items:center;gap:8px;font:700 10.5px var(--mono);letter-spacing:.2em;color:var(--dim2);transition:opacity .4s}
 .spin-hint svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(5px)}}
@@ -531,7 +535,7 @@ async function viewStore() {
 
   <section style="padding-top:0"><div class="wrap faq">
     <div class="sh reveal"><div><div class="eyebrow">04 · Questions</div><h2 class="disp">Good to know</h2></div></div>
-    ${[['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does VIP check-in work?', 'Head to the TORQ booth from 11:30 AM and show your QR code. The team scans you in and hands you your VIP lanyard. Each code is for one person, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send your tickets again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    ${[['How do I get my tickets?', 'Right after checkout your tickets show up on screen and in your email, each with its own QR code. We send them again the day before the show.'], ['How does VIP check-in work?', 'Head to the TORQ booth from 11:30 AM and show your QR code. The team scans you in and hands you your VIP lanyard. Each code is for one person, so forward each friend their own ticket link.'], ['I lost my ticket email.', 'Tap “My tickets” at the top of this page and enter the email you used. We’ll send you a quick code and your tickets show right on the page. You can also have them emailed again.'], ['What’s included with VIP?', 'Early entry at 11:30 AM with check-in at the TORQ booth, a VIP lanyard and a surprise gift while supplies last, and 15% off eligible TORQ merch at the show.'], ['What are sponsor perks?', 'Every ticket unlocks offers from TORQ’s sponsors and partners. You’ll see them right after checkout and they’re saved with your tickets.'], ['Want to show your car, sponsor or shoot the show?', 'Car owners apply at vehiclesubmission.torqevents.com, brands at sponsor.torqevents.com, and media at media.torqevents.com.']].map(([q, a]) => `<details class="reveal"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   </div></section>
   ${footer()}`;
   bindStore();
@@ -695,22 +699,49 @@ function demoStepOld(r) {
 }
 
 /* ---------- FIND MY TICKETS ---------- */
+// Email -> 6-digit code -> tickets on screen. Emailing the tickets is optional.
 function openFind() {
   const sh = $('#sheet');
+  const here = store.get('torq_orders') || [];
   sh.innerHTML = `<div class="grab"></div><button class="x" type="button" data-close aria-label="Close">${I.x}</button>
     <div class="eyebrow">My tickets</div><h2 class="disp">Find your tickets</h2>
-    <p style="color:var(--dim)">Enter the email you used at checkout. We’ll send your tickets to it right away.</p>
-    <form id="ff" novalidate><div class="fld"><label for="fe">Email</label><input class="in2" id="fe" type="email" inputmode="email" autocomplete="email" value="${esc((store.get('torq_me') || {}).email || '')}"></div>
-    <p class="err" id="fErr"></p><button class="cta wide" type="submit">Send my tickets</button></form>
-    ${(store.get('torq_orders') || []).length ? `<div style="margin-top:26px"><div class="eyebrow" style="margin-bottom:10px">On this device</div>${store.get('torq_orders').map(o => `<a class="ghost" style="width:100%;justify-content:space-between;margin-bottom:8px;border-radius:12px;padding:13px 16px" href="/order/${esc(o.id)}?k=${esc(o.k)}"><span>${esc(o.name)}</span>${I.arrow}</a>`).join('')}</div>` : ''}`;
+    <div id="fBody"></div>
+    ${here.length ? `<div style="margin-top:26px"><div class="eyebrow" style="margin-bottom:10px">On this device</div>${here.map(o => `<a class="ghost" style="width:100%;justify-content:space-between;margin-bottom:8px;border-radius:12px;padding:13px 16px" href="/order/${esc(o.id)}?k=${esc(o.k)}"><span>${esc(o.name)}</span>${I.arrow}</a>`).join('')}</div>` : ''}`;
   $('#scrim').classList.add('on'); sh.classList.add('on');
   $$('[data-close]', sh).forEach(b => b.onclick = closeFind);
-  $('#ff').onsubmit = async e => {
-    e.preventDefault(); const v = $('#fe').value.trim();
-    if (!/^\S+@\S+\.\S{2,}$/.test(v)) { $('#fErr').textContent = 'Enter a valid email.'; return; }
-    try { await api('find', { email: v }); } catch (x) {}
-    $('#ff').innerHTML = `<div class="demo" style="border-style:solid;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)"><b style="color:var(--ok)">Check your inbox</b><p style="margin:6px 0 0;color:var(--dim)">If <b>${esc(v)}</b> has tickets, they’re on the way. Check spam if you don’t see them in a minute.</p></div>`;
+  const body = $('#fBody');
+  const stepEmail = (v = (store.get('torq_me') || {}).email || '') => {
+    body.innerHTML = `<p style="color:var(--dim)">Enter the email you used at checkout. We’ll send you a 6-digit code, then your tickets show up right here.</p>
+      <form id="ff" novalidate><div class="fld"><label for="fe">Email</label><input class="in2" id="fe" type="email" inputmode="email" autocomplete="email" value="${esc(v)}"></div>
+      <p class="err" id="fErr"></p><button class="cta wide" type="submit">Show my tickets</button>
+      <button class="later" type="button" id="fMail" style="display:block;margin:12px auto 0">Email my tickets to me instead</button></form>`;
+    const val = () => { const x = $('#fe').value.trim(); if (!/^\S+@\S+\.\S{2,}$/.test(x)) { $('#fErr').textContent = 'Enter a valid email.'; return null; } return x; };
+    $('#ff').onsubmit = async e => { e.preventDefault(); const x = val(); if (!x) return; $('#ff button[type=submit]').disabled = true; try { await api('find', { email: x, mode: 'code' }); } catch (_) {} stepCode(x); };
+    $('#fMail').onclick = async () => { const x = val(); if (!x) return; try { await api('find', { email: x, mode: 'email' }); } catch (_) {} sent(x); };
   };
+  const sent = x => { body.innerHTML = `<div class="demo" style="border-style:solid;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)"><b style="color:var(--ok)">Check your inbox</b><p style="margin:6px 0 0;color:var(--dim)">If <b>${esc(x)}</b> has tickets, they’re on the way. Check spam if you don’t see them in a minute.</p></div>`; };
+  const stepCode = x => {
+    body.innerHTML = `<p style="color:var(--dim)">If <b>${esc(x)}</b> has tickets, we just emailed it a 6-digit code. Enter it below. (Check spam if it’s not there in a minute.)</p>
+      <form id="fc" novalidate><div class="fld"><label for="fcode">Code</label><input class="in2" id="fcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.4em;font-size:22px;text-align:center"></div>
+      <p class="err" id="fErr"></p><button class="cta wide" type="submit">See my tickets</button>
+      <button class="later" type="button" id="fBack" style="display:block;margin:12px auto 0">Use a different email</button></form>`;
+    $('#fcode').focus();
+    $('#fBack').onclick = () => stepEmail(x);
+    $('#fc').onsubmit = async e => {
+      e.preventDefault(); const c = $('#fcode').value.replace(/\D/g, '');
+      if (c.length !== 6) { $('#fErr').textContent = 'Enter the 6-digit code from the email.'; return; }
+      let r; try { r = await api('verify', { email: x, code: c }); } catch (err) { $('#fErr').textContent = err.message; return; }
+      store.set('torq_me', Object.assign(store.get('torq_me') || {}, { email: x }));
+      const list = store.get('torq_orders') || [];
+      r.orders.forEach(o => { if (!list.some(y => y.id === o.id)) list.push({ id: o.id, k: o.k, name: `${o.event} · ${o.qty} ticket${o.qty === 1 ? '' : 's'}` }); });
+      store.set('torq_orders', list.slice(0, 12));
+      if (r.orders.length === 1) { closeFind(); return navTo(`/order/${r.orders[0].id}?k=${r.orders[0].k}`); }
+      body.innerHTML = `<p style="color:var(--dim)">Here are your orders. Tap one to see the tickets and QR codes.</p>${r.orders.map(o => `<a class="ghost" style="width:100%;justify-content:space-between;margin-bottom:8px;border-radius:12px;padding:13px 16px${o.upcoming ? '' : ';opacity:.6'}" href="/order/${esc(o.id)}?k=${esc(o.k)}"><span><b>${esc(o.event)}</b><br><small style="color:var(--dim)">${esc(fDate(o.starts_at))} · ${o.qty} ticket${o.qty === 1 ? '' : 's'}${o.upcoming ? '' : ' · past'}</small></span>${I.arrow}</a>`).join('') || '<p>No tickets found for this email.</p>'}
+        <button class="later" type="button" id="fMail2" style="display:block;margin:12px auto 0">Also email them to me</button>`;
+      $('#fMail2').onclick = async () => { try { await api('find', { email: x, mode: 'email' }); } catch (_) {} $('#fMail2').textContent = 'Sent ✓'; $('#fMail2').disabled = true; };
+    };
+  };
+  stepEmail();
 }
 function closeFind() { $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); document.documentElement.style.overflow = ''; }
 $('#findBtn').onclick = openFind;
@@ -730,6 +761,7 @@ async function viewOrder(id, k, tries = 0) {
     <div class="done-head"><div class="burst"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <div class="eyebrow">${d.order.demo ? 'Test order · preview mode' : 'Order confirmed'}</div><h1 class="disp">You're in${first ? ', ' + esc(first) : ''}.</h1>
       <p>${d.tickets.length} ticket${d.tickets.length === 1 ? '' : 's'} for <b>${esc(e.name)}</b>. ${d.order.demo ? 'On the live site they’re also emailed' : `We also sent ${d.tickets.length === 1 ? 'it' : 'them'}`} to <b>${esc(d.order.email)}</b>.</p></div>
+    ${personalPass(d.tickets[0].type_name, e, d.order.name, d.tickets[0].code)}
     <div class="wallet ${d.tickets.length === 1 ? 'center' : ''}" id="wallet">${d.tickets.map((t, i) => ticketCard(t, e, i, d.tickets.length)).join('')}</div>
     ${d.tickets.length > 1 ? `<div class="dots" id="dots">${d.tickets.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
     <div class="acts">
@@ -748,11 +780,20 @@ async function viewOrder(id, k, tries = 0) {
   drawQrs();
   bindPerks(app, id);
   wallet();
+  spinCard();
   $('#calBtn').onclick = () => ics(e);
   $('#saveBtn').onclick = () => saveTickets(d.tickets, e);
   const sb = $('#shareBtn'); if (sb) sb.onclick = () => shareTickets(d.tickets, e);
   if (!store.get('torq_seen_' + id)) { confetti(); if (d.offers.length) setTimeout(() => perksPop(d.offers, id), 1500); store.set('torq_seen_' + id, 1); }
   if (location.hash === '#perks') setTimeout(() => { const p = $('#perks'); p && p.scrollIntoView({ behavior: 'smooth' }); }, 400);
+}
+// Personal spinning pass: the buyer's name is printed on the back.
+function personalPass(type, e, name, code) {
+  const big = /vip/i.test(type) ? 'VIP' : /^ga$|general/i.test(type) ? 'GA' : String(type).split(/\s+/)[0].slice(0, 5).toUpperCase();
+  return `<div class="mypass"><div class="cred-wrap"><div class="cred-float" id="credF"><div class="cred3d" id="cred" role="img" aria-label="Your ${esc(type)} pass for ${esc(name)}. Drag to spin it.">
+    <div class="cred"><div class="top"><img src="/email/logo.png" alt="TORQ"><span>${esc(fDate(e.starts_at).toUpperCase())}</span></div><div class="big">${esc(big)}</div><div class="acc">ACCESS</div><div class="row"><div><small>${/vip/i.test(type) ? 'Early entry' : 'Doors'}</small><b>${/vip/i.test(type) ? '11:30 AM' : esc(fTime(e.starts_at))}</b></div><div><small>Venue</small><b>${esc(e.venue)}</b></div><img src="/favicon.png" alt=""></div></div>
+    <div class="cred back"><img class="tq" src="/favicon.png" alt=""><div><span class="who">ISSUED TO</span><div class="nm">${esc(name || 'TORQ Guest')}</div><div class="ev2">${esc(e.name)}</div></div><div><div class="bc"></div><small>${code ? 'PASS ' + esc(code) + ' · ' : ''}TORQEVENTS · METRO ATLANTA</small></div></div>
+  </div></div></div><div class="spin-hint" id="spinHint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>SPIN IT · YOUR NAME IS ON THE BACK</div></div>`;
 }
 function ticketCard(t, e, i, n) {
   const vip = /vip/i.test(t.type_name);
@@ -811,11 +852,12 @@ async function viewTicket(token) {
   const e = d.event, t = d.ticket;
   document.title = `${t.type_name} · ${e.name}`;
   app.innerHTML = `<div class="wrap page"><div class="done-head" style="margin-bottom:22px"><div class="eyebrow">Your ticket</div><h1 class="disp" style="font-size:clamp(38px,8vw,64px)">${esc(e.name)}</h1><p>Show this at the gate. Turn your screen brightness up.</p></div>
+    ${personalPass(t.type_name, e, t.holder || d.order_name || '', t.code)}
     <div class="wallet center">${ticketCard(t, e, 0, 1)}</div>
     <div class="acts"><button class="ghost" type="button" id="calBtn">${I.cal.replace('<svg', '<svg width="15" height="15"')} Add to calendar</button><a class="ghost" href="${mapsUrl(e)}" target="_blank" rel="noopener">${I.pin.replace('<svg', '<svg width="15" height="15"')} Directions</a></div>
     ${d.offers.length ? `<section id="perks" style="padding:60px 0 0"><div class="sh"><div><div class="eyebrow">Unlocked with your ticket</div><h2 class="disp">Sponsor perks</h2></div></div><div class="perks">${d.offers.map(o => perkCard(o, t.order_id)).join('')}</div></section>` : ''}
   </div>${footer()}`;
-  drawQrs(); bindPerks(app, t.order_id);
+  drawQrs(); bindPerks(app, t.order_id); spinCard();
   $('#calBtn').onclick = () => ics(e);
 }
 

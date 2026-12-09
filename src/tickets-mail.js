@@ -53,6 +53,8 @@ function compose(env, kind, { ord, e, tickets, offers }) {
   const ev = `::event | ${e.name} | ${w.date} | ${w.time} | ${[e.venue, e.city].filter(Boolean).join(', ')}`;
   const orderLink = `${originOf(env, ord)}/order/${ord.id}?k=${ord.key}`;
   const vip = hasVip(tickets) ? '- **VIP:** early entry starts at 11:30 AM. Check in at the TORQ booth for your lanyard.\n' : '';
+  const site = originOf(env, ord).replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const checkin = `## How to check in at the show\n1. When you get there, open this email, or go to **${site}**, tap **My tickets** and enter your email. Your tickets show up on screen.\n2. Show your QR code at the gate. Each person needs their own code, and we scan it to let you in.\n3. Bad signal? Screenshot your codes now, or tell the team your 6-character code${tickets[0] ? ` (like **${short(tickets[0].token)}**)` : ''}.${hasVip(tickets) ? '\n4. VIP: head to the TORQ booth from 11:30 AM to check in and get your lanyard.' : ''}\n`;
   const tips = `## Good to know\n${vip}- Each QR code lets one person in. Forward a ticket to a friend by sending them its link.\n- Screenshot your codes in case signal is weak at the venue.\n- Address: **${[e.address, e.city].filter(Boolean).join(', ')}** · [Directions](${maps(e)})\n- Questions? Just reply to this email.`;
   if (kind === 'confirmation' || kind === 'resend') {
     const items = JSON.parse(ord.items || '[]');
@@ -60,20 +62,20 @@ function compose(env, kind, { ord, e, tickets, offers }) {
       `${items.map(i => `- ${i.qty} × ${i.name}: ${$(i.qty * i.price_cents)}`).join('\n')}${ord.discount_cents ? `\n- Code ${ord.promo}: −${$(ord.discount_cents)}` : ''}${ord.fee_cents ? `\n- Service fee: ${$(ord.fee_cents)}` : ''}\n- **Total paid: ${$(ord.total_cents)}**`;
     return {
       subject: kind === 'resend' ? `Your tickets: ${e.name}` : `You're in! ${n} ticket${s} for ${e.name}`,
-      body: `# You're in, ${firstName(ord.name)}.\nYour ${n} ticket${s} for **${e.name}** ${n === 1 ? 'is' : 'are'} confirmed. Show the QR code${s} below at the gate.\n\n${ev}\n\n## Your tickets\n${qrBlock(env, ord, tickets)}\n[View tickets on your phone](${orderLink})\n\n${perksBlock(env, ord, offers)}\n## Order ${ord.id.replace('ord_', '#')}\n${receipt}\n\n${tips}`,
+      body: `# You're in, ${firstName(ord.name)}.\nYour ${n} ticket${s} for **${e.name}** ${n === 1 ? 'is' : 'are'} confirmed. Show the QR code${s} below at the gate.\n\n${ev}\n\n## Your tickets\n${qrBlock(env, ord, tickets)}\n[View tickets on your phone](${orderLink})\n\n${checkin}\n${perksBlock(env, ord, offers)}\n## Order ${ord.id.replace('ord_', '#')}\n${receipt}\n\n${tips}`,
     };
   }
   if (kind === 'week') return {
     subject: `7 days until ${e.name}. Your tickets are ready`,
-    body: `# One week out.\nHey ${firstName(ord.name)}, **${e.name}** is next ${new Date(e.starts_at).toLocaleDateString('en-US', { ...ET, weekday: 'long' })}. Your ${n} ticket${s} ${n === 1 ? 'is' : 'are'} ready.\n\n${ev}\n\n[Open my tickets](${orderLink})\n\nBringing the crew? Send them to **${storeUrl(originOf(env, ord)).replace(/^https?:\/\//, '').replace(/\/$/, '')}** before tickets run out.\n\n${perksBlock(env, ord, offers, 'Your sponsor perks')}\n${tips}`,
+    body: `# One week out.\nHey ${firstName(ord.name)}, **${e.name}** is next ${new Date(e.starts_at).toLocaleDateString('en-US', { ...ET, weekday: 'long' })}. Your ${n} ticket${s} ${n === 1 ? 'is' : 'are'} ready.\n\n${ev}\n\n[Open my tickets](${orderLink})\n\n${checkin}\nBringing the crew? Send them to **${storeUrl(originOf(env, ord)).replace(/^https?:\/\//, '').replace(/\/$/, '')}** before tickets run out.\n\n${perksBlock(env, ord, offers, 'Your sponsor perks')}\n${tips}`,
   };
   if (kind === 'day') return {
     subject: `Tomorrow: ${e.name}. Your QR ticket${s} inside`,
-    body: `# See you tomorrow.\n**${e.name}** is tomorrow, ${w.time} at ${e.venue}. Here ${n === 1 ? 'is your ticket' : `are your ${n} tickets`} so you have ${n === 1 ? 'it' : 'them'} ready at the gate.\n\n${ev}\n\n## Your tickets\n${qrBlock(env, ord, tickets)}\n\n${tips}`,
+    body: `# See you tomorrow.\n**${e.name}** is tomorrow, ${w.time} at ${e.venue}. Here ${n === 1 ? 'is your ticket' : `are your ${n} tickets`} so you have ${n === 1 ? 'it' : 'them'} ready at the gate.\n\n${ev}\n\n## Your tickets\n${qrBlock(env, ord, tickets)}\n\n${checkin}\n${tips}`,
   };
   if (kind === 'dayof') return {
     subject: `Today! ${e.name} starts at ${new Date(e.starts_at).toLocaleTimeString('en-US', { ...ET, hour: 'numeric', minute: '2-digit' })}`,
-    body: `# It's show day.\nHave your QR code${s} open when you get to the gate. Turn your brightness up and the line moves faster.\n\n[Open my tickets](${orderLink})\n\n${ev}\n\n${tips}`,
+    body: `# It's show day.\nHave your QR code${s} open when you get to the gate. Turn your brightness up and the line moves faster.\n\n[Open my tickets](${orderLink})\n\n${ev}\n\n${checkin}\n${tips}`,
   };
   if (kind === 'thanks') return {
     subject: `Thanks for pulling up to ${e.name}`,
@@ -106,6 +108,15 @@ export async function sendOrderEmail(env, orderId, kind) {
 }
 
 // Refund (or voided comp) confirmation. Sent once per order.
+// One-time code so someone can see their tickets on the site.
+export async function sendCodeEmail(env, email, code) {
+  const o = env.TICKETS_URL || 'https://tickets.torqevents.com';
+  const m = await buildMessage(env, { to: email, subject: `${code} is your TorqEvents ticket code`, logoUrl: `${o}/email/logo.png`, data: {},
+    body: `# Your code: ${code}\nEnter this code on **tickets.torqevents.com** to see your tickets. It works for 15 minutes.\n\nDidn't ask for this? You can ignore this email. Nobody can see your tickets without the code.` });
+  const [r] = await sendBatch(env, [m]);
+  await logResults(env, [{ sent_by: 'auto', to: email, subject: m.subject, template: 'tickets_code', category: 'Tickets', record_ref: 'code:' + email, status: r.ok ? 'sent' : 'failed', resend_id: r.id, error: r.error }]).catch(() => {});
+}
+
 export async function sendRefundEmail(env, orderId) {
   if (!env.RESEND_API_KEY) return { ok: false };
   const ord = await env.DB.prepare('SELECT * FROM tix_orders WHERE id = ?').bind(orderId).first();
