@@ -51,7 +51,7 @@ async function viaBrevo(env, msgs) {
   const from = parseFrom(msgs[0].from);
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    headers: { 'api-key': String(env.BREVO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
       sender: { name: from.name || 'TorqEvents', email: from.email },
       subject: msgs[0].subject, htmlContent: msgs[0].html, textContent: msgs[0].text || undefined,
@@ -73,7 +73,7 @@ async function viaSmtp2go(env, [m]) {
     .concat(Object.entries(m.headers || {}).map(([header, value]) => ({ header, value })));
   const r = await fetch('https://api.smtp2go.com/v3/email/send', {
     method: 'POST',
-    headers: { 'X-Smtp2go-Api-Key': env.SMTP2GO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    headers: { 'X-Smtp2go-Api-Key': String(env.SMTP2GO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ sender: m.from, to: m.to, subject: m.subject, html_body: m.html, text_body: m.text || undefined, custom_headers: hdrs }),
   });
   const body = await r.json().catch(() => ({}));
