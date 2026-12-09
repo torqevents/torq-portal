@@ -265,7 +265,7 @@ document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.clas
 (async () => {
   try {
     const { shows } = await fetch('/api/shows').then(r => r.json());
-    const s = (shows || []).filter(x => Date.parse(x.ends_at || x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+    const s = (shows || []).filter(x => !/\btest\b/i.test(x.name) && Date.parse(x.ends_at || x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
     if (!s) return;
     const ET = { timeZone: 'America/New_York' }, d = new Date(s.starts_at);
     document.getElementById('nWhen').textContent = d.toLocaleDateString('en-US', { ...ET, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
