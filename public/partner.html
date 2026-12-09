@@ -266,6 +266,17 @@ footer a{color:var(--dim)}
   .mbar.on{transform:none}.mbar .cta{width:100%;justify-content:center}
   .nav .cta{display:none}
 }
+
+/* launch video */
+.film{position:relative;border-radius:26px;padding:1px;background:linear-gradient(140deg,rgba(255,77,85,.55),rgba(255,255,255,.06) 40%,rgba(255,255,255,.04) 60%,rgba(226,34,44,.45));box-shadow:0 40px 120px -40px rgba(226,34,44,.45),0 30px 80px -30px rgba(0,0,0,.9)}
+.film video{display:block;width:100%;aspect-ratio:16/9;border-radius:25px;background:#070606;object-fit:cover}
+.film .snd{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(7,6,6,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);font:700 13px var(--sans);cursor:pointer;transition:background .25s,border-color .25s,transform .25s var(--ease)}
+.film .snd:hover{background:rgba(226,34,44,.85);border-color:transparent;transform:translateY(-1px)}
+.film .snd svg{width:16px;height:16px}
+.film .snd .on{display:none}.film.sound .snd .on{display:block}.film.sound .snd .off{display:none}
+.film .rp{position:absolute;left:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(7,6,6,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background .25s}
+.film .rp:hover{background:rgba(226,34,44,.85)}
+@media (max-width:640px){.film{border-radius:18px}.film video{border-radius:17px}.film .snd{right:10px;bottom:10px;padding:9px 13px;font-size:12px}.film .rp{left:10px;bottom:10px;width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -294,6 +305,15 @@ footer a{color:var(--dim)}
     <div><b><span class="num" data-to="100" data-fmt="{}">100</span><em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
     <div><b>ATL</b><span>Metro Atlanta's ultra-premium car event</span></div>
   </div>
+
+  <section id="watch">
+    <div class="sh reveal"><div><div class="eyebrow">Watch</div><h2 class="disp">See TORQ Sponsorships in action.</h2></div><p>See how your brand shows up, from the moment a fan buys a ticket to the day they walk into the show.</p></div>
+    <div class="film reveal" id="film">
+      <video id="launch" src="/media/sponsor-launch.mp4" poster="/media/sponsor-launch.jpg" muted loop playsinline preload="metadata" aria-label="TORQ Sponsorships launch video"></video>
+      <button class="rp" id="restart" type="button" aria-label="Play from the start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="snd" id="snd" type="button" aria-label="Turn sound on"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Tap for sound</span></button>
+    </div>
+  </section>
 
   <section>
     <div class="sh reveal"><div><div class="eyebrow">Who you'll reach</div><h2 class="disp">People who spend real money on their cars.</h2></div><p>TORQ draws the builders, owners and fans who keep Atlanta's car scene moving, plus the families and friends who come with them.</p></div>
@@ -474,6 +494,19 @@ if (cio) document.querySelectorAll('[data-to]').forEach(el => { el.textContent =
     const sec = document.getElementById('next'); sec.hidden = false;
     sec.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
   } catch (e) {}
+})();
+
+// launch video: plays muted while on screen, sound on tap
+(() => {
+  const v = document.getElementById('launch'), f = document.getElementById('film'), b = document.getElementById('snd'), r = document.getElementById('restart');
+  if (!v) return;
+  const label = () => { const on = !v.muted; f.classList.toggle('sound', on); b.querySelector('span').textContent = on ? 'Sound on' : 'Tap for sound'; b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); };
+  b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.currentTime > 2) v.currentTime = 0; v.play().catch(() => {}); label(); });
+  r.addEventListener('click', () => { v.currentTime = 0; v.play().catch(() => {}); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { v.controls = true; b.hidden = true; r.hidden = true; return; }
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }), { threshold: .35 }).observe(v);
+  else v.play().catch(() => {});
 })();
 </script>
 </body>
