@@ -1310,7 +1310,7 @@ async function openSubmissionModal(id){
     sub.status='approved';
     bg.remove();
     await renderTabContent();
-    openEmailModal(sub, ev, 'approved');
+    (window.TorqMail ? TorqMail.decide('vehicle', sub.id, 'approved', ()=>openEmailModal(sub, ev, 'approved')) : openEmailModal(sub, ev, 'approved'));
   });
   bg.querySelector('#denyBtn').addEventListener('click', async ()=>{
     const note = bg.querySelector('#reviewNote').value;
@@ -1321,7 +1321,7 @@ async function openSubmissionModal(id){
     sub.status='denied';
     bg.remove();
     await renderTabContent();
-    openEmailModal(sub, ev, 'denied');
+    (window.TorqMail ? TorqMail.decide('vehicle', sub.id, 'denied', ()=>openEmailModal(sub, ev, 'denied')) : openEmailModal(sub, ev, 'denied'));
   });
 }
 

@@ -528,5 +528,29 @@
     } catch (e) {}
   }
 
-  window.TorqMail = { compose, notify, parseRecipients, api, templates };
+
+  /* Approve / decline: the server sends the right email straight away (vehicles get their QR pass). */
+  function flash(text, kind, action) {
+    let el = document.getElementById('tm-flash');
+    if (!el) { el = document.createElement('div'); el.id = 'tm-flash'; document.body.appendChild(el); }
+    el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:12px 16px;border-radius:10px;font:500 14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);color:#fff;background:' + (kind === 'err' ? '#7a1414' : '#141416') + ';border:1px solid ' + (kind === 'err' ? '#e0261f' : '#2d2d33');
+    el.textContent = text;
+    if (action) { const b = document.createElement('button'); b.textContent = action.label; b.style.cssText = 'background:#e0261f;color:#fff;border:0;border-radius:6px;padding:6px 10px;font:600 13px system-ui;cursor:pointer'; b.onclick = () => { el.remove(); action.run(); }; el.appendChild(b); }
+    clearTimeout(el._t); el._t = setTimeout(() => el && el.remove(), action ? 12000 : 5000);
+  }
+  async function decide(kind, id, status, fallback) {
+    try {
+      const r = await api('/decision', { kind, id, status });
+      if (r.skipped === 'no email for this status') return r;
+      if (r.skipped === 'already emailed') { flash('Already emailed ' + r.to + ' about this.', 'ok', fallback ? { label: 'Email again', run: fallback } : null); return r; }
+      if (!r.ok) { flash(r.error || 'The email did not send.', 'err', fallback ? { label: 'Write it myself', run: fallback } : null); return r; }
+      flash((r.queued ? 'Email queued for tomorrow morning: ' : 'Email sent to ') + r.to, 'ok');
+      return r;
+    } catch (e) {
+      flash(e.message + ' The email was not sent.', 'err', fallback ? { label: 'Write it myself', run: fallback } : null);
+      return { ok: false };
+    }
+  }
+
+  window.TorqMail = { compose, notify, decide, parseRecipients, api, templates };
 })();

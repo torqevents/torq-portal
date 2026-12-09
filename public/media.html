@@ -145,7 +145,7 @@ function renderAdmin() {
   const shows = [...new Set(ROWS.map(r => r.event_name).filter(Boolean))];
   app.style.maxWidth = '1040px';
   app.innerHTML = `<a class="btn sm" href="/hub" style="margin-bottom:16px">← Team Hub</a>
-    <div class="eyebrow">Team · Media</div><h1 style="font-size:34px">Media passes</h1><p class="lede">Review photographer, videographer and creator requests. Approving opens the branded acceptance email so you can check it and send.</p>
+    <div class="eyebrow">Team · Media</div><h1 style="font-size:34px">Media passes</h1><p class="lede">Review photographer, videographer and creator requests. Approving, waitlisting or declining emails the person straight away.</p>
     <div class="stats"><div class="stat"><b>${by('pending')}</b><span>Waiting for review</span></div><div class="stat"><b>${by('approved')}</b><span>Approved</span></div><div class="stat"><b>${by('waitlist')}</b><span>Waitlist</span></div><div class="stat"><b>${by('declined')}</b><span>Declined</span></div></div>
     <div class="bar"><div class="seg">${[['pending', 'Waiting'], ['approved', 'Approved'], ['waitlist', 'Waitlist'], ['declined', 'Declined'], ['all', 'All']].map(([v, n]) => `<button data-f="${v}" class="${FILTER === v ? 'on' : ''}">${n}</button>`).join('')}</div>
       <select class="in" id="sf" style="width:auto;padding:8px 12px"><option value="">All shows</option>${shows.map(s => `<option ${s === SHOWF ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select><span class="sp"></span>
@@ -158,7 +158,8 @@ function renderAdmin() {
   $$('[data-a]').forEach(b => b.onclick = async () => {
     const r = ROWS.find(x => x.id === b.dataset.id), st = b.dataset.a;
     try { await api('/api/media/status', { id: r.id, status: st }); r.status = st; renderAdmin(); toast('Saved'); } catch (e) { return toast(e.message); }
-    compose(r, { approved: 'media_accepted', declined: 'media_declined', waitlist: 'media_waitlist' }[st]);
+    const t = { approved: 'media_accepted', declined: 'media_declined', waitlist: 'media_waitlist' }[st];
+    if (t) TorqMail.decide('media', r.id, st, () => compose(r, t));
   });
   $$('[data-mail]').forEach(b => b.onclick = () => compose(ROWS.find(x => x.id === b.dataset.mail), 'media_accepted'));
   $('#mailAll').onclick = () => {
