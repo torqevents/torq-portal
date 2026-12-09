@@ -50,7 +50,7 @@ img{max-width:100%;display:block}
 .hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,6,.55) 0%,rgba(7,6,6,.35) 35%,rgba(7,6,6,.92) 82%,var(--bg) 100%),radial-gradient(70% 60% at 15% 85%,rgba(226,34,44,.35),transparent 70%)}
 .hero .wrap{position:relative;width:100%}
 .hero h1{font-size:clamp(46px,8.4vw,104px);margin:14px 0 18px;max-width:940px}
-.hero h1 span{color:var(--red2)}
+.hero h1 .hl,.hero h1 .hl .w{color:var(--red2)}
 .hero p.lede{font-size:clamp(17px,2vw,20px);color:#d9d2cb;max-width:620px;margin:0 0 30px}
 .hero .acts{display:flex;gap:12px;flex-wrap:wrap}
 
@@ -142,6 +142,67 @@ section{padding:110px 0 0}
 footer{padding:60px 0 50px;color:var(--dim2);font-size:13.5px}
 footer .row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:26px}
 footer a{color:var(--dim)}
+/* ---------- motion ---------- */
+.hero .streaks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero .streaks i{position:absolute;top:-20%;height:140%;width:2px;background:linear-gradient(180deg,transparent,rgba(255,77,85,.9),transparent);transform:rotate(28deg);opacity:0;animation:streak 5.5s linear infinite}
+.hero .streaks i:nth-child(1){left:12%;animation-delay:0s}.hero .streaks i:nth-child(2){left:34%;animation-delay:1.6s;animation-duration:6.5s}
+.hero .streaks i:nth-child(3){left:58%;animation-delay:3.1s}.hero .streaks i:nth-child(4){left:80%;animation-delay:.8s;animation-duration:7s}
+.hero .streaks i:nth-child(5){left:96%;animation-delay:2.4s;animation-duration:6s}
+@keyframes streak{0%{opacity:0;translate:-140px -60%}12%{opacity:.85}60%{opacity:.5}100%{opacity:0;translate:140px 60%}}
+.hero .glow{position:absolute;width:620px;height:620px;border-radius:50%;left:-160px;bottom:-260px;background:radial-gradient(circle,rgba(226,34,44,.45),transparent 65%);filter:blur(10px);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.75}}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(6px);animation:wordIn .9s var(--ease) forwards}
+@keyframes wordIn{to{opacity:1;transform:none;filter:none}}
+.hero .eyebrow,.hero .lede,.hero .acts{opacity:0;transform:translateY(14px);animation:wordIn .9s var(--ease) forwards}
+.hero .eyebrow{animation-delay:.1s}.hero .lede{animation-delay:1.05s}.hero .acts{animation-delay:1.25s}
+.hero h1 .hl .w{animation:wordIn .9s var(--ease) forwards,glowText 3.2s ease-in-out 1.6s infinite}
+@keyframes glowText{50%{text-shadow:0 0 28px rgba(255,77,85,.55)}}
+.cta.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 18px 40px -14px rgba(226,34,44,.8),0 0 0 0 rgba(226,34,44,.45)}50%{box-shadow:0 18px 40px -14px rgba(226,34,44,.8),0 0 0 12px rgba(226,34,44,0)}}
+.cta svg{transition:transform .25s var(--ease)}.cta:hover svg{transform:translateX(4px)}
+.scrollcue{position:absolute;left:50%;bottom:18px;width:22px;height:36px;border:2px solid rgba(255,255,255,.35);border-radius:12px;translate:-50% 0;opacity:0;animation:wordIn .8s 1.8s forwards}
+.scrollcue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;border-radius:2px;background:#fff;translate:-50% 0;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{60%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,-200px) var(--my,-200px),rgba(226,34,44,.16),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::before{opacity:1}
+.card .ic{transition:transform .4s var(--ease),background .3s}
+.card:hover .ic{transform:rotate(-8deg) scale(1.08);background:rgba(226,34,44,.22)}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}.reveal.d5{transition-delay:.4s}
+
+.perk{animation:float 5.5s ease-in-out infinite;position:relative;overflow:hidden}
+.perk::after{content:"";position:absolute;inset:-50%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.12) 50%,transparent 58%);animation:holo 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes float{50%{transform:translateY(-10px) rotate(-.6deg)}}
+@keyframes holo{0%,50%{transform:translateX(-55%)}100%{transform:translateX(55%)}}
+.perk .code i{cursor:pointer;transition:transform .15s}.perk .code i:active{transform:scale(.94)}
+
+.ticker{position:relative;overflow:hidden;border-block:1px solid var(--line);padding:18px 0;margin-top:6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ticker .tr{display:flex;gap:46px;width:max-content;animation:tick 26s linear infinite}
+.ticker:hover .tr{animation-play-state:paused}
+.ticker span{font:800 clamp(22px,3vw,34px) var(--disp);letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:46px;color:var(--text)}
+.ticker span::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 14px var(--red)}
+.ticker span:nth-child(even){color:transparent;-webkit-text-stroke:1px rgba(245,241,236,.55)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+.steps{position:relative}
+.steps::before{content:"";position:absolute;top:-1px;left:0;height:1px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--ease) .2s;box-shadow:0 0 10px var(--red)}
+.steps.in::before{transform:scaleX(1)}
+.steps div{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.steps.in div{opacity:1;transform:none}
+.steps.in div:nth-child(2){transition-delay:.25s}.steps.in div:nth-child(3){transition-delay:.5s}.steps.in div:nth-child(4){transition-delay:.75s}.steps.in div:nth-child(5){transition-delay:1s}
+.steps div::after{transform:scale(0);transition:transform .4s var(--ease)}
+.steps.in div::after{transform:scale(1)}
+@media(max-width:900px){.steps::before{top:0;left:-1px;width:1px;height:100%;transform:scaleY(0);transform-origin:top}.steps.in::before{transform:scaleY(1)}}
+
+.final::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(226,34,44,.35) 80%,transparent 90%);animation:spin 9s linear infinite;pointer-events:none}
+.final>*{position:relative}
+@keyframes spin{to{transform:rotate(1turn)}}
+.aud div{transition:transform .35s var(--ease),border-color .3s}.aud div:hover{transform:translateY(-4px);border-color:rgba(226,34,44,.45)}
+.where div i{animation:blink 2.2s ease-in-out infinite}.where div:nth-child(2) i{animation-delay:.3s}.where div:nth-child(3) i{animation-delay:.6s}.where div:nth-child(4) i{animation-delay:.9s}.where div:nth-child(5) i{animation-delay:1.2s}.where div:nth-child(6) i{animation-delay:1.5s}
+@keyframes blink{50%{opacity:.35;box-shadow:0 0 2px var(--red)}}
+.nav{animation:navIn .7s var(--ease) both}@keyframes navIn{from{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero h1 .w,.hero .eyebrow,.hero .lede,.hero .acts,.steps div{opacity:1!important;transform:none!important;filter:none!important}.steps::before{transform:none!important}}
+
 .mbar{display:none}
 @media(max-width:640px){
   .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:45;transform:translateY(140%);transition:transform .35s var(--ease)}
@@ -158,20 +219,20 @@ footer a{color:var(--dim)}
 </nav>
 
 <header class="hero">
-  <div class="bg" id="heroBg"></div>
+  <div class="bg" id="heroBg"></div><div class="glow"></div><div class="streaks"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="eyebrow">Sponsor TorqEvents</div>
-    <h1 class="disp">Your brand, in front of <span>Atlanta's car scene.</span></h1>
+    <h1 class="disp" id="h1">Your brand, in front of <span class="hl">Atlanta's car scene.</span></h1>
     <p class="lede">TORQ is Metro Atlanta's ultra-premium car event. When you sponsor a show, your business becomes part of the day for thousands of enthusiasts, and part of their tickets before they even arrive.</p>
-    <div class="acts"><a class="cta" href="/apply">Apply to sponsor <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="ghost" href="#benefits">See what's included</a></div>
+    <div class="acts"><a class="cta pulse" href="/apply">Apply to sponsor <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="ghost" href="#benefits">See what's included</a></div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="nums reveal">
-    <div><b>2,000<em>+</em></b><span>attendees per show, and growing</span></div>
-    <div><b>8</b><span>shows a year, two every season</span></div>
-    <div><b>100<em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
+    <div><b><span data-to="2000" data-fmt="{,}">2,000</span><em>+</em></b><span>attendees per show, and growing</span></div>
+    <div><b><span data-to="8" data-fmt="{}">8</span></b><span>shows a year, two every season</span></div>
+    <div><b><span data-to="100" data-fmt="{}">100</span><em>%</em></b><span>of ticket buyers see sponsor offers after checkout</span></div>
     <div><b>ATL</b><span>Metro Atlanta's ultra-premium car event</span></div>
   </div>
 
@@ -204,7 +265,8 @@ footer a{color:var(--dim)}
 
   <section>
     <div class="sh reveal"><div><div class="eyebrow">Where your brand shows up</div><h2 class="disp">Before, during and after the show.</h2></div></div>
-    <div class="where reveal">
+    <div class="ticker reveal" aria-hidden="true"><div class="tr" id="tick"></div></div>
+    <div class="where reveal" style="margin-top:18px">
       <div><i></i>Ticket checkout</div><div><i></i>Ticket emails</div><div><i></i>Instagram &amp; TikTok</div><div><i></i>Your booth</div><div><i></i>Event signage</div><div><i></i>Show-day activations</div>
     </div>
   </section>
@@ -258,8 +320,28 @@ addEventListener('scroll', () => {
   mbar.classList.toggle('on', scrollY > innerHeight * .7 && scrollY < document.body.scrollHeight - innerHeight * 1.6);
   if (!RM && scrollY < innerHeight) bg.style.transform = `scale(1.06) translateY(${scrollY * .25}px)`;
 }, { passive: true });
+// Headline: words rise in one after another.
+(() => {
+  const h = document.getElementById('h1'); let i = 0;
+  const wrap = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; } const w = document.createElement('span'); w.className = 'w'; w.style.animationDelay = (0.18 + i++ * 0.07) + 's'; w.textContent = t; f.appendChild(w); }); n.replaceWith(f); }
+    else if (n.nodeType === 1) wrap(n);
+  });
+  wrap(h);
+})();
+// Stagger cards in each grid.
+document.querySelectorAll('.aud,.get').forEach(g => [...g.children].forEach((c, k) => c.classList.add('d' + Math.min(5, k % 6))));
+// Spotlight that follows the cursor on cards.
+if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.card').forEach(c => c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }));
+// Ticker of everywhere a sponsor shows up.
+(() => { const items = ['Ticket checkout', 'Ticket emails', 'Instagram', 'TikTok', 'Your booth', 'Event signage', 'Show-day activations', 'VIP passes']; const t = document.getElementById('tick'); t.innerHTML = items.concat(items).map(x => `<span>${x}</span>`).join(''); })();
+// The example perk responds like the real one.
+(() => { const b = document.querySelector('.perk .code i'); if (b) b.onclick = () => { b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy code', 1600); }; })();
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
 document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+// Numbers count up the first time they scroll into view.
+const cio = 'IntersectionObserver' in window && !RM ? new IntersectionObserver(es => es.forEach(x => { if (!x.isIntersecting) return; cio.unobserve(x.target); const el = x.target, to = +el.dataset.to, t0 = performance.now(); (function step(t) { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.fmt === '{,}' ? v.toLocaleString() : v; if (k < 1) requestAnimationFrame(step); })(t0); }), { threshold: .6 }) : null;
+if (cio) document.querySelectorAll('[data-to]').forEach(el => { el.textContent = '0'; cio.observe(el); });
 
 // Next show, straight from the Events manager.
 (async () => {
