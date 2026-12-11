@@ -494,6 +494,7 @@ const TOOLS = [
   { id: 'media', name: 'Media Passes', desc: 'Review photographer, videographer and creator requests.', perm: 'sponsors.view', href: 'media#admin', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'camera' },
   { id: 'email', name: 'Email Center', desc: 'Send branded emails to sponsors, cars, applicants and lists. Preview, schedule and track every send.', perm: 'email.send', href: 'email.html', tone: 'var(--amber)', tint: 'var(--amberbg)', icon: 'mail' },
 ];
+const tool = id => TOOLS.find(t => t.id === id);
 const LINKS = [
   { name: 'Ticket site (buy tickets)', url: 'https://tickets.torqevents.com/', icon: 'qr' },
   { name: 'Vehicle submission form', url: 'https://vehiclesubmission.torqevents.com/', icon: 'car' },
@@ -716,10 +717,10 @@ async function loadData(quiet) {
 
   // needs-attention strip
   const stats = [
-    { k: 'submissions', label: 'Cars waiting review', href: TOOLS[0].href },
-    { k: 'sponsors', label: 'Sponsor inquiries waiting', href: TOOLS[1].href },
-    { k: 'ambassadors', label: 'Ambassador apps waiting', href: TOOLS[2].href },
-    { k: 'vote', label: 'Votes live right now', href: TOOLS[3].href, live: true },
+    { k: 'submissions', label: 'Cars waiting review', href: tool('submissions').href },
+    { k: 'sponsors', label: 'Sponsor inquiries waiting', href: tool('sponsors').href },
+    { k: 'ambassadors', label: 'Ambassador apps waiting', href: tool('ambassadors').href },
+    { k: 'vote', label: 'Votes live right now', href: tool('vote').href, live: true },
     { k: 'careers', label: 'New job applications', href: 'careers.html#admin' },
   ];
   const vis = stats.filter(s => can(TOOLS.find(x => x.id === s.k).perm));
@@ -747,9 +748,9 @@ async function loadData(quiet) {
 
   // activity feed
   const act = [
-    ...(can('submissions.view') ? recSub?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.full_name, meta: 'Vehicle · ' + (r.vehicle || ''), status: r.status, href: TOOLS[0].href, icon: 'car' })),
-    ...(can('sponsors.view') ? recSpo?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.company_name, meta: 'Sponsor · ' + (r.contact_name_title || ''), status: r.status, href: TOOLS[1].href, icon: 'handshake' })),
-    ...(can('ambassadors.view') ? recAmb?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.full_name, meta: 'Ambassador' + (r.instagram_handle ? ' · ' + r.instagram_handle : ''), status: r.status, href: TOOLS[2].href, icon: 'star' })),
+    ...(can('submissions.view') ? recSub?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.full_name, meta: 'Vehicle · ' + (r.vehicle || ''), status: r.status, href: tool('submissions').href, icon: 'car' })),
+    ...(can('sponsors.view') ? recSpo?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.company_name, meta: 'Sponsor · ' + (r.contact_name_title || ''), status: r.status, href: tool('sponsors').href, icon: 'handshake' })),
+    ...(can('ambassadors.view') ? recAmb?.data || [] : []).map(r => ({ t: r.submitted_at, title: r.full_name, meta: 'Ambassador' + (r.instagram_handle ? ' · ' + r.instagram_handle : ''), status: r.status, href: tool('ambassadors').href, icon: 'star' })),
   ].sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 7);
   $('#activity').innerHTML = act.length ? act.map(r => `<a class="row" href="${r.href}"><span class="dot">${I[r.icon]}</span><div style="min-width:0"><div class="ttl">${esc(r.title || 'Untitled')}</div><div class="meta">${esc(r.meta)} · ${ago(r.t)}</div></div><span class="st ${esc(r.status)}">${esc(r.status || '')}</span></a>`).join('')
     : `<div class="empty">No submissions yet.</div>`;

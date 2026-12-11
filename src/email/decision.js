@@ -2,18 +2,17 @@ import { json, requireTeam, buildMessage, sendBatch, logResults, clean, bouncedS
 import { byId, DEFAULT_FIELDS } from '../lib/templates.js';
 import { findPass, passBlock } from '../lib/pass.js';
 
-// POST /api/email/decision  { kind, id, status }
-// Called by the portal the moment a team member approves, declines or waitlists someone.
-// The server re-reads the record, checks it really has that status, and sends the matching
-// email right away (once per record and status). Approved vehicles get their check-in QR pass.
+// POST /api/email/decision  { kind, id, status, preview? }
+// Called by the portal when a team member approves, declines or waitlists someone.
+// With preview:true it only builds the email and returns it (subject + html) so the team can
+// look it over; the same call without preview sends it (once per record and status).
+// Approved vehicles get their check-in QR pass. Sponsors are never emailed about decisions.
 
 const KINDS = {
   vehicle:    { table: 'submissions', src: 'supabase', label: 'vehicle',
                 tpl: { approved: 'vehicle_approved', denied: 'vehicle_declined', declined: 'vehicle_declined', waitlist: 'vehicle_waitlisted', waitlisted: 'vehicle_waitlisted' },
                 data: r => ({ name: r.full_name, vehicle: r.vehicle }) },
-  sponsor:    { table: 'sponsor_inquiries', src: 'supabase', label: 'sponsor',
-                tpl: { approved: 'sponsor_approved', denied: 'sponsor_declined', declined: 'sponsor_declined' },
-                data: r => ({ name: String(r.contact_name_title || '').split(/[,–-]/)[0].trim(), company: r.company_name }) },
+  // Sponsors are never told they were approved or declined, so there is no 'sponsor' kind here.
   ambassador: { table: 'ambassador_applications', src: 'supabase', label: 'ambassador',
                 tpl: { approved: 'ambassador_accepted', accepted: 'ambassador_accepted', denied: 'ambassador_declined', declined: 'ambassador_declined' },
                 data: r => ({ name: r.full_name }) },
@@ -79,26 +78,35 @@ export async function onRequestPost({ request, env }) {
 
   const to = clean(rec.email);
   const ref = `${k.table}:${rec.id}`;
+  if (p.preview) {
+    const prior = await env.DB.prepare('SELECT 1 FROM auto_sent WHERE record_ref = ?').bind(`decision:${ref}:${status}`).first();
+    const msg = await build(env, request, k, rec, status, to);
+    return json({ ok: true, preview: true, to, subject: msg.subject, html: msg.html, already: !!prior });
+  }
   const claim = await env.DB.prepare('INSERT OR IGNORE INTO auto_sent (record_ref) VALUES (?)').bind(`decision:${ref}:${status}`).run();
   if (!claim.meta.changes && !p.resend) return json({ ok: true, skipped: 'already emailed', to });
   if ((await bouncedSet(env, [to])).size) return json({ ok: false, skipped: 'bounced', to, error: 'This address bounced before, so no email was sent.' });
 
-  if (p.kind === 'careers' && rec.job_id) {
+  const template = k.tpl[status];
+  const msg = await build(env, request, k, rec, status, to);
+  const [x] = await sendBatch(env, [msg]);
+  await logResults(env, [{ sent_by: me.id, sent_by_email: me.email, to, subject: msg.subject, template, category: 'Automatic', record_ref: ref,
+    status: x.queued ? 'scheduled' : x.ok ? 'sent' : 'failed', resend_id: x.id, error: x.error, scheduled_at: x.scheduled_at || null }]);
+  if (!x.ok) await env.DB.prepare('DELETE FROM auto_sent WHERE record_ref = ?').bind(`decision:${ref}:${status}`).run();
+  return json({ ok: !!x.ok, to, template, queued: !!x.queued, error: x.error });
+}
+
+async function build(env, request, k, rec, status, to) {
+  if (k.table === 'careers_applications' && rec.job_id && !rec._role) {
     const j = await sb(env, `careers_jobs?id=eq.${rec.job_id}&select=title`);
     rec._role = j[0] && j[0].title;
   }
   const origin = new URL(request.url).origin;
   const fields = await eventFields(env, { id: rec.event_id, name: rec.event_name });
   const data = { ...fields, ...k.data(rec) };
-  const template = k.tpl[status];
-  const tpl = byId(template);
+  const tpl = byId(k.tpl[status]);
   if (/\{\{\s*pass_block\s*\}\}/.test(tpl.body)) {
     data.pass_block = passBlock(origin, await findPass(env, to, { eventId: rec.event_id, submissionId: rec.id }));
   }
-  const msg = await buildMessage(env, { to, subject: tpl.subject, body: tpl.body, data, logoUrl: `${origin}/email/logo.png` });
-  const [x] = await sendBatch(env, [msg]);
-  await logResults(env, [{ sent_by: me.id, sent_by_email: me.email, to, subject: msg.subject, template, category: 'Automatic', record_ref: ref,
-    status: x.queued ? 'scheduled' : x.ok ? 'sent' : 'failed', resend_id: x.id, error: x.error, scheduled_at: x.scheduled_at || null }]);
-  if (!x.ok) await env.DB.prepare('DELETE FROM auto_sent WHERE record_ref = ?').bind(`decision:${ref}:${status}`).run();
-  return json({ ok: !!x.ok, to, template, queued: !!x.queued, error: x.error });
+  return buildMessage(env, { to, subject: tpl.subject, body: tpl.body, data, logoUrl: `${origin}/email/logo.png` });
 }

@@ -529,7 +529,8 @@
   }
 
 
-  /* Approve / decline: the server sends the right email straight away (vehicles get their QR pass). */
+  /* Approve / decline: the email is shown first; nothing goes out until someone presses Send.
+     Sponsors are never emailed about a decision. */
   function flash(text, kind, action) {
     let el = document.getElementById('tm-flash');
     if (!el) { el = document.createElement('div'); el.id = 'tm-flash'; document.body.appendChild(el); }
@@ -538,11 +539,35 @@
     if (action) { const b = document.createElement('button'); b.textContent = action.label; b.style.cssText = 'background:#e0261f;color:#fff;border:0;border-radius:6px;padding:6px 10px;font:600 13px system-ui;cursor:pointer'; b.onclick = () => { el.remove(); action.run(); }; el.appendChild(b); }
     clearTimeout(el._t); el._t = setTimeout(() => el && el.remove(), action ? 12000 : 5000);
   }
+  const DP_CSS = `.dp-bg{position:fixed;inset:0;z-index:99998;background:rgba(5,4,4,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Manrope,Inter,system-ui,sans-serif}
+.dp{width:min(720px,100%);max-height:100%;background:#0f0d0c;border:1px solid #2a2622;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#f3efe9;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dp-h{padding:14px 18px;border-bottom:1px solid #2a2622;background:#141210}.dp-h h3{margin:0 0 4px;font:700 16px Sora,Manrope,sans-serif}.dp-h p{margin:0;font:13px/1.5 Manrope,sans-serif;color:#a39d95}.dp-h b{color:#f3efe9}
+.dp-warn{margin-top:8px;color:#ffb547!important;font-weight:700}
+.dp-f{flex:1;min-height:300px;background:#0a0908;padding:12px;overflow:auto}.dp-f iframe{width:100%;height:58vh;border:0;border-radius:8px;background:#f3f1ee}
+.dp-b{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #2a2622;background:#141210}.dp-b .sp{flex:1}
+.dp-b button{border:0;border-radius:8px;padding:11px 16px;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.dp-send{background:#e2222c;color:#fff}.dp-send:disabled{opacity:.5}.dp-alt{background:#1b1816;color:#f3efe9;border:1px solid #2a2622!important}`;
+  function previewBox(r, fallback) {
+    return new Promise(done => {
+      if (!document.getElementById('dp-css')) { const st = document.createElement('style'); st.id = 'dp-css'; st.textContent = DP_CSS; document.head.appendChild(st); }
+      const bg = document.createElement('div'); bg.className = 'dp-bg';
+      bg.innerHTML = `<div class="dp" role="dialog" aria-label="Email preview"><div class="dp-h"><h3>Preview the email before it goes out</h3><p>To <b>${esc(r.to)}</b><br>Subject: <b>${esc(r.subject)}</b></p>${r.already ? '<p class="dp-warn">This person was already emailed about this decision. Sending again sends a second copy.</p>' : ''}</div><div class="dp-f"><iframe title="Email preview" sandbox=""></iframe></div><div class="dp-b"><button class="dp-alt" data-a="skip">Don't send</button>${fallback ? '<button class="dp-alt" data-a="edit">Edit before sending</button>' : ''}<span class="sp"></span><button class="dp-send" data-a="send">Send email</button></div></div>`;
+      bg.querySelector('iframe').srcdoc = r.html || '';
+      const close = v => { bg.remove(); done(v); };
+      bg.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) close(a.dataset.a); else if (e.target === bg) close('skip'); });
+      document.body.appendChild(bg);
+    });
+  }
   async function decide(kind, id, status, fallback) {
+    if (kind === 'sponsor') return { ok: true, skipped: 'sponsors are not emailed' };
     try {
-      const r = await api('/decision', { kind, id, status });
-      if (r.skipped === 'no email for this status') return r;
-      if (r.skipped === 'already emailed') { flash('Already emailed ' + r.to + ' about this.', 'ok', fallback ? { label: 'Email again', run: fallback } : null); return r; }
+      const pv = await api('/decision', { kind, id, status, preview: true });
+      if (pv.skipped === 'no email for this status' || !pv.preview) return pv;
+      const choice = await previewBox(pv, fallback);
+      if (choice === 'skip') { flash('No email sent.', 'ok'); return { ok: true, skipped: 'not sent' }; }
+      if (choice === 'edit') { fallback(); return { ok: true, skipped: 'edited' }; }
+      const r = await api('/decision', { kind, id, status, resend: pv.already });
+      if (r.skipped === 'already emailed') { flash('Already emailed ' + r.to + ' about this.', 'ok'); return r; }
       if (!r.ok) { flash(r.error || 'The email did not send.', 'err', fallback ? { label: 'Write it myself', run: fallback } : null); return r; }
       flash((r.queued ? 'Email queued for tomorrow morning: ' : 'Email sent to ') + r.to, 'ok');
       return r;
