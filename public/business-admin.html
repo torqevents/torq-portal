@@ -72,7 +72,7 @@ function toast(t) { const el = document.createElement('div'); el.className = 'to
 const money = c => c == null ? '' : '$' + (c / 100).toLocaleString('en-US');
 const fmt = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 const STATUS = { active: 'Active', paused: 'Paused', ended: 'Ended' };
-const FEATN = { booth: 'Vendor booth', offer: 'Offer in every ticket', social: 'Social promotion', results: 'Offer results', leads: 'Customer leads' };
+const FEATN = { booth: 'Vendor booth', offer: 'Offer in every ticket', social: 'Social promotion (website + Instagram collabs)', results: 'Offer results', leads: 'Customer leads' };
 let D = null, TAB = 'accounts', SUBS = null, OFFERS = null, SEL = new Set(), Q = '', ONLYOK = true;
 
 async function boot() {
