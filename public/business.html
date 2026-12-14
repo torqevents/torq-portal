@@ -276,7 +276,7 @@ function shell() {
     <button class="avatar" id="av" aria-label="Account menu" data-tour="menu">${esc(initials)}</button></header>
   <nav class="tabs" role="tablist">
     <button data-t="overview" data-tour="tab-overview">Overview</button>
-    ${HOUSE() ? '' : `<button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>`}
+    ${HOUSE() && !has('leads') ? '' : `<button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>`}
     <button data-t="results" data-tour="tab-results">Your offer ${has('offer') || has('results') ? '' : '<span class="lock">🔒</span>'}</button>
     <button data-t="help" data-tour="tab-help">Help</button>
   </nav>
@@ -310,12 +310,12 @@ function overview() {
     <div class="eyebrow">Overview</div><h1 style="margin-bottom:22px">Hi ${esc((ME.user.name || '').split(' ')[0] || 'there')}, here’s your sponsorship.</h1>
     <div class="grid g2">
       <div class="card pkg" data-tour="package"><span class="pill ${esc(a.status)}">${STATUS[a.status] || a.status}</span>
-        <div class="name">${esc(a.package_name)}</div><div class="price">${HOUSE() ? 'Our own offers, shown next to our sponsors’' : a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
+        <div class="name">${esc(a.package_name)}</div><div class="price">${HOUSE() ? 'The owner account, with every feature on' : a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
         <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Runs until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
       <div class="card" data-tour="included"><h3 style="margin-bottom:4px">What’s included</h3>${featList}</div>
     </div>
-    <div class="grid ${HOUSE() ? 'g2' : 'g3'}" style="margin-top:16px">
-      ${HOUSE() ? '' : `<div class="card stat"><b>${ME.leads ? ME.leads.fresh : '–'}</b><span>New leads</span><small>${ME.leads ? ME.leads.total + ' leads in total' : 'Included with Redline'}</small></div>`}
+    <div class="grid ${HOUSE() && !has('leads') ? 'g2' : 'g3'}" style="margin-top:16px">
+      ${HOUSE() && !has('leads') ? '' : `<div class="card stat"><b>${ME.leads ? ME.leads.fresh : '–'}</b><span>New leads</span><small>${ME.leads ? ME.leads.total + ' leads in total' : 'Included with Redline'}</small></div>`}
       <div class="card stat" id="sv"><b>–</b><span>Offer views</span><small>${has('results') ? 'Across your ticket offers' : 'Included with Turbo and Redline'}</small></div>
       <div class="card stat" id="sc"><b>–</b><span>Codes used</span><small>${has('results') ? 'People who used your offer' : 'Included with Turbo and Redline'}</small></div>
     </div></div>`;

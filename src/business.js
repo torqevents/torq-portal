@@ -24,7 +24,7 @@ export const PACKAGES = {
   turbo: { name: 'Turbo', price_cents: 120000, shows: 2, features: ['booth', 'offer', 'social', 'results'] },
   redline: { name: 'Redline', price_cents: 520000, shows: 8, features: ['booth', 'offer', 'social', 'results', 'leads'] },
   custom: { name: 'Custom', price_cents: null, shows: null, features: ['booth'] },
-  house: { name: 'TorqEvents house account', price_cents: null, shows: null, features: ['offer', 'results'] },
+  house: { name: 'TorqEvents owner account', price_cents: null, shows: null, features: ['booth', 'offer', 'social', 'results', 'leads'] },
 };
 const FEATURES = ['booth', 'offer', 'social', 'results', 'leads'];
 const STAGES = ['new', 'contacted', 'booked', 'not_interested'];
@@ -72,7 +72,7 @@ function acctOut(a) {
 }
 
 /* ---------------- emails ---------------- */
-function bizBase(env, request) { return env.BUSINESS_URL || (new URL(request.url).origin + '/business'); }
+function bizBase(env, request) { return (env.BUSINESS_URL || (new URL(request.url).origin + '/business')).replace(/\/$/, '') + '/'; }
 async function mailLink(env, request, user, acctName, kind) {
   const t = randToken();
   const days = kind === 'invite' ? 7 : 1;
