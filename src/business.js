@@ -61,13 +61,18 @@ async function bizUser(request, env) {
   const row = await env.DB.prepare(`SELECT u.*, s.expires FROM biz_sessions s JOIN biz_users u ON u.id = s.user_id WHERE s.token_hash = ?`).bind(await sha(t)).first();
   if (!row || row.expires < now() || row.disabled) return null;
   const acct = await env.DB.prepare('SELECT * FROM biz_accounts WHERE id = ?').bind(row.account_id).first();
-  if (!acct) return null;
+  if (!acct || effStatus(acct) === 'ended') return null;
   return { user: row, acct };
 }
 const features = a => { try { const f = JSON.parse(a.features || 'null'); if (Array.isArray(f)) return f.filter(x => FEATURES.includes(x)); } catch {} return (PACKAGES[a.package] || PACKAGES.custom).features; };
+// Sponsorships end on their own: after the 'active until' date passes, the account counts as ended
+// until the team renews it (moves the date forward).
+const todayET = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+const daysLeft = a => a.ends_on ? Math.round((Date.parse(a.ends_on + 'T00:00:00Z') - Date.parse(todayET() + 'T00:00:00Z')) / 864e5) : null;
+export function effStatus(a) { if (a.status === 'ended') return 'ended'; if (a.ends_on && a.ends_on < todayET()) return 'ended'; return a.status; }
 function acctOut(a) {
   const pk = PACKAGES[a.package] || PACKAGES.custom;
-  return { id: a.id, name: a.name, package: a.package, package_name: pk.name, price_cents: a.price_cents ?? pk.price_cents, status: a.status,
+  return { id: a.id, name: a.name, package: a.package, package_name: pk.name, price_cents: a.price_cents ?? pk.price_cents, status: effStatus(a), set_status: a.status, days_left: daysLeft(a), expired: a.status !== 'ended' && effStatus(a) === 'ended',
     shows_included: a.shows_included ?? pk.shows, features: features(a), starts_on: a.starts_on, ends_on: a.ends_on, website: a.website, logo_url: a.logo_url };
 }
 
@@ -104,8 +109,8 @@ async function login({ request, env }) {
   const h = await hashPass(String(p.password || ''), u.pass_salt);
   if (!sameHex(h.hash, u.pass_hash)) return fail();
   if (u.disabled) return json({ error: 'This login has been turned off. Contact the TORQ team at support@torqevents.com.' }, 403);
-  const a = await env.DB.prepare('SELECT status FROM biz_accounts WHERE id = ?').bind(u.account_id).first();
-  if (!a || a.status === 'ended') return json({ error: 'This sponsorship has ended, so the Business Manager is closed. Contact support@torqevents.com to renew.' }, 403);
+  const a = await env.DB.prepare('SELECT status, ends_on FROM biz_accounts WHERE id = ?').bind(u.account_id).first();
+  if (!a || effStatus(a) === 'ended') return json({ error: a && a.ends_on && a.status !== 'ended' ? `This sponsorship ended on ${a.ends_on}, so the Business Manager is closed. Contact support@torqevents.com to renew.` : 'This sponsorship has ended, so the Business Manager is closed. Contact support@torqevents.com to renew.' }, 403);
   return withCookie(json({ ok: true }), await startSession(env, u.id));
 }
 async function logout({ request, env }) {
@@ -129,7 +134,7 @@ async function onboarded({ request, env }) {
 async function activeOrStop(request, env, feature) {
   const s = await bizUser(request, env);
   if (!s) return { err: json({ error: 'Please sign in.' }, 401) };
-  if (s.acct.status !== 'active') return { err: json({ error: 'Your sponsorship is paused, so this is locked for now. Contact support@torqevents.com.' }, 403) };
+  if (effStatus(s.acct) !== 'active') return { err: json({ error: 'Your sponsorship is paused, so this is locked for now. Contact support@torqevents.com.' }, 403) };
   if (feature && !features(s.acct).includes(feature)) return { err: json({ error: 'This isn’t part of your package.', locked: true }, 403) };
   return { s };
 }
@@ -182,9 +187,9 @@ async function forgot({ request, env }) {
   const email = clean(p.email);
   // Same answer either way, so nobody can check who has an account.
   if (EMAIL_RE.test(email)) {
-    const u = await env.DB.prepare('SELECT u.*, a.name acct_name, a.status FROM biz_users u JOIN biz_accounts a ON a.id = u.account_id WHERE u.email = ?').bind(email).first();
+    const u = await env.DB.prepare('SELECT u.*, a.name acct_name, a.status, a.ends_on FROM biz_users u JOIN biz_accounts a ON a.id = u.account_id WHERE u.email = ?').bind(email).first();
     const recent = u && await env.DB.prepare("SELECT 1 FROM biz_tokens WHERE user_id = ? AND kind = 'reset' AND expires > ?").bind(u.id, new Date(Date.now() + 864e5 - 120e3).toISOString()).first();
-    if (u && !u.disabled && u.status !== 'ended' && !recent) await mailLink(env, request, u, u.acct_name, u.pass_hash ? 'reset' : 'invite');
+    if (u && !u.disabled && effStatus({ status: u.status, ends_on: u.ends_on }) !== 'ended' && !recent) await mailLink(env, request, u, u.acct_name, u.pass_hash ? 'reset' : 'invite');
   }
   return json({ ok: true });
 }

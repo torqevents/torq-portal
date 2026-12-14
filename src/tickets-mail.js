@@ -29,7 +29,7 @@ async function load(env, orderId) {
   if (!ord) return null;
   const e = await env.DB.prepare('SELECT * FROM tix_events WHERE id = ?').bind(ord.event_id).first();
   const tickets = (await env.DB.prepare("SELECT * FROM tix_tickets WHERE order_id = ? AND status = 'valid' ORDER BY type_name, id").bind(orderId).all()).results || [];
-  const offers = (await env.DB.prepare('SELECT * FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) AND id NOT IN (SELECT l.offer_id FROM biz_offer_links l JOIN biz_accounts a ON a.id = l.account_id WHERE a.status != \'active\') ORDER BY sort').bind(ord.event_id).all()).results || [];
+  const offers = (await env.DB.prepare('SELECT * FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) AND id NOT IN (SELECT l.offer_id FROM biz_offer_links l JOIN biz_accounts a ON a.id = l.account_id WHERE a.status != \'active\' OR (a.ends_on IS NOT NULL AND a.ends_on < date(\'now\', \'-5 hours\'))) ORDER BY sort').bind(ord.event_id).all()).results || [];
   return { ord, e, tickets, offers };
 }
 

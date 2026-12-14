@@ -301,17 +301,18 @@ function go(t) {
   TAB = t; $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ({ overview, leads: viewLeads, results: viewResults, help: viewHelp })[t]();
 }
+function renewBanner() { const d = ME.account.days_left; return ME.account.status === 'active' && d != null && d <= 30 ? `<div class="banner paused">⏳ Your sponsorship ${d === 0 ? 'ends today' : `ends in ${d} day${d === 1 ? '' : 's'}`}. <a href="mailto:support@torqevents.com?subject=${encodeURIComponent('Renew my TORQ sponsorship: ' + ME.account.name)}" style="color:inherit;text-decoration:underline">Talk to us about renewing</a> to keep your leads and offer running.</div>` : ''; }
 function pausedBanner() { return ME.account.status === 'paused' ? `<div class="banner paused">⏸ Your sponsorship is paused, so leads and results are locked for now. Contact the TORQ team to pick it back up.</div>` : ''; }
 
 function overview() {
   const a = ME.account;
   const featList = Object.keys(FEAT).filter(k => !HOUSE() || a.features.includes(k)).map(k => { const on = a.features.includes(k); return `<div class="feat ${on ? '' : 'off'}"><div class="ic ${on ? 'y' : 'n'}">${on ? '✓' : '–'}</div><div><b>${FEAT[k][0]}</b><span>${on ? FEAT[k][1] : 'Not in your package. Ask us about upgrading.'}</span></div></div>`; }).join('');
-  $('#main').innerHTML = `<div class="fade">${pausedBanner()}
+  $('#main').innerHTML = `<div class="fade">${pausedBanner()}${renewBanner()}
     <div class="eyebrow">Overview</div><h1 style="margin-bottom:22px">Hi ${esc((ME.user.name || '').split(' ')[0] || 'there')}, here’s your sponsorship.</h1>
     <div class="grid g2">
       <div class="card pkg" data-tour="package"><span class="pill ${esc(a.status)}">${STATUS[a.status] || a.status}</span>
         <div class="name">${esc(a.package_name)}</div><div class="price">${HOUSE() ? 'The owner account, with every feature on' : a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
-        <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Runs until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
+        <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Active until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
       <div class="card" data-tour="included"><h3 style="margin-bottom:4px">What’s included</h3>${featList}</div>
     </div>
     <div class="grid ${HOUSE() && !has('leads') ? 'g2' : 'g3'}" style="margin-top:16px">

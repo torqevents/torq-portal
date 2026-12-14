@@ -24,6 +24,11 @@ h1{font:700 32px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 6px}h2{fo
 .btn:hover{border-color:var(--line2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}.btn.ghost{background:none}
 .btn.danger{color:var(--red2)}.btn:disabled{opacity:.5;cursor:default}
 .tq{display:inline-block;height:.74em;width:auto;vertical-align:-.02em;margin-right:.08em}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.sumc{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--text)}.sumc b{display:block;font:800 26px var(--display)}.sumc span{color:var(--dim);font:700 12.5px var(--sans)}
+.sumc.on{border-color:var(--red)}.sumc.soon b{color:var(--amber)}.sumc.active b{color:var(--ok)}.sumc.ended b{color:var(--red2)}
+@media (max-width:760px){.sum{grid-template-columns:repeat(2,1fr)}}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 22px}
 .tabs button{background:none;border:0;padding:12px 14px;font:700 14px var(--sans);color:var(--dim);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--text);border-color:var(--red)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -88,19 +93,36 @@ function render() {
   $$('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === TAB); b.onclick = () => { TAB = b.dataset.t; render(); }; });
   ({ accounts: tabAccounts, leads: tabLeads, offers: tabOffers })[TAB]();
 }
-function tabAccounts() {
-  const t = $('#tab');
-  t.innerHTML = `<div class="bar"><button class="btn red" id="new">+ New business</button><span class="note">${D.accounts.filter(a => a.status === 'active').length} active · ${D.accounts.length} total</span></div>
-    ${D.accounts.length ? `<div class="accts">${D.accounts.map(a => `<div class="card acct" data-id="${a.id}"><div class="row"><h3>${esc(a.name)}</h3><span class="pill ${a.status}">${STATUS[a.status]}</span></div>
-      <div style="margin-top:6px"><span class="pkgname">${esc(a.package_name)}</span> <span class="note">· ${a.price_cents != null ? money(a.price_cents) : 'custom price'}${a.shows_included ? ' · ' + a.shows_included + ' shows' : ''}</span></div>
-      <div class="nums"><div><b>${a.users.filter(u => !u.disabled).length}</b>logins</div><div><b>${a.leads.n || 0}</b>leads</div><div><b>${a.leads.fresh || 0}</b>not opened</div><div><b>${a.offers.reduce((s, o) => s + (o.claims || 0), 0)}</b>codes used</div></div></div>`).join('')}</div>`
-      : `<div class="card"><h2>No businesses yet</h2><p class="lede" style="margin-top:8px">Add your first sponsor, then add their login. They’ll get an email to set up their password.</p></div>`}`;
-  $('#new').onclick = () => edit(null);
-  $$('.acct').forEach(c => c.onclick = () => edit(D.accounts.find(a => a.id === c.dataset.id)));
+const SOON = 30;
+const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+function state(a) {
+  if (a.status === 'ended') return { key: 'ended', label: a.expired ? 'Ended ' + fmtD(a.ends_on) : 'Ended', cls: 'ended', line: a.expired ? 'Active-until date passed. Renew to turn it back on.' : 'Ended by the team.' };
+  if (a.status === 'paused') return { key: 'paused', label: 'Paused', cls: 'paused', line: a.ends_on ? 'Active until ' + fmtD(a.ends_on) : 'No end date set' };
+  if (a.days_left != null && a.days_left <= SOON) return { key: 'soon', label: a.days_left === 0 ? 'Ends today' : `Ends in ${a.days_left} day${a.days_left === 1 ? '' : 's'}`, cls: 'paused', line: 'Active until ' + fmtD(a.ends_on) };
+  return { key: 'active', label: 'Active', cls: 'active', line: a.ends_on ? 'Active until ' + fmtD(a.ends_on) : 'No end date set' };
 }
-function edit(a) {
+let AF = 'all';
+function tabAccounts() {
+  const t = $('#tab'), ORDER = { soon: 0, active: 1, paused: 2, ended: 3 };
+  const all = D.accounts.map(a => ({ a, s: state(a) })).sort((x, y) => ORDER[x.s.key] - ORDER[y.s.key] || (x.a.days_left ?? 1e9) - (y.a.days_left ?? 1e9) || x.a.name.localeCompare(y.a.name));
+  const n = k => all.filter(x => x.s.key === k).length;
+  const shown = all.filter(x => AF === 'all' || x.s.key === AF);
+  t.innerHTML = `<div class="sum">${[['all', 'All', all.length], ['active', 'Active', n('active')], ['soon', `Ending within ${SOON} days`, n('soon')], ['paused', 'Paused', n('paused')], ['ended', 'Ended', n('ended')]].map(([k, l, c]) => `<button class="sumc ${k} ${AF === k ? 'on' : ''}" data-f="${k}"><b>${c}</b><span>${l}</span></button>`).join('')}</div>
+    <div class="bar"><button class="btn red" id="new">+ New business</button></div>
+    ${shown.length ? `<div class="accts">${shown.map(({ a, s: st }) => `<div class="card acct" data-id="${a.id}"><div class="row"><h3>${esc(a.name)}</h3><span class="pill ${st.cls}">${esc(st.label)}</span></div>
+      <div style="margin-top:6px"><span class="pkgname">${esc(a.package_name)}</span> <span class="note">· ${a.price_cents != null ? money(a.price_cents) : 'custom price'}${a.shows_included ? ' · ' + a.shows_included + ' shows' : ''}</span></div>
+      <div class="note" style="margin-top:6px">${esc(st.line)}</div>
+      <div class="nums"><div><b>${a.users.filter(u => !u.disabled).length}</b>logins</div><div><b>${a.leads.n || 0}</b>leads</div><div><b>${a.offers.reduce((s, o) => s + (o.claims || 0), 0)}</b>codes used</div></div>
+      ${st.key === 'soon' || st.key === 'ended' ? `<div class="bar" style="margin:14px 0 0"><button class="btn sm red" data-renew="${a.id}">Renew</button></div>` : ''}</div>`).join('')}</div>`
+      : D.accounts.length ? `<div class="card"><p class="note">Nothing here.</p></div>` : `<div class="card"><h2>No businesses yet</h2><p class="lede" style="margin-top:8px">Add your first sponsor, then add their login. They’ll get an email to set up their password.</p></div>`}`;
+  $('#new').onclick = () => edit(null);
+  $$('.sumc').forEach(b => b.onclick = () => { AF = b.dataset.f; tabAccounts(); });
+  $$('.acct').forEach(c => c.onclick = e => { const a = D.accounts.find(x => x.id === c.dataset.id); edit(a, !!e.target.dataset.renew); });
+}
+function edit(a, renew) {
   const P = D.packages, isNew = !a;
-  a = a || { name: '', package: 'turbo', status: 'active', features: P.turbo.features, price_cents: P.turbo.price_cents, shows_included: P.turbo.shows, users: [] };
+  const iso = d => d.toISOString().slice(0, 10), plus = (base, m) => { const d = new Date((base || iso(new Date())) + 'T12:00:00'); d.setMonth(d.getMonth() + m); return iso(d); };
+  a = a ? { ...a, status: a.set_status || a.status } : { name: '', package: 'turbo', status: 'active', features: P.turbo.features, price_cents: P.turbo.price_cents, shows_included: P.turbo.shows, users: [], starts_on: iso(new Date()), ends_on: plus(null, 12) };
   const bg = document.createElement('div'); bg.className = 'drawer-bg';
   bg.innerHTML = `<div class="drawer"><div class="bar" style="justify-content:space-between"><div><div class="eyebrow">${isNew ? 'New business' : 'Business'}</div><h2>${esc(a.name || 'Add a sponsor')}</h2></div><button class="btn sm ghost" data-x>Close</button></div>
     <div class="card"><div class="form">
@@ -110,7 +132,9 @@ function edit(a) {
       <div><label class="l">Price they pay ($)</label><input class="in" id="pr" inputmode="decimal" value="${a.price_cents != null ? a.price_cents / 100 : ''}"></div>
       <div><label class="l">Shows included</label><input class="in" id="sh" inputmode="numeric" value="${a.shows_included ?? ''}"></div>
       <div><label class="l">Starts</label><input class="in" id="sd" type="date" value="${esc(a.starts_on || '')}"></div>
-      <div><label class="l">Ends</label><input class="in" id="ed" type="date" value="${esc(a.ends_on || '')}"></div>
+      <div><label class="l">Active until</label><input class="in" id="ed" type="date" value="${esc(a.ends_on || '')}">
+        <div class="quick"><button type="button" class="btn sm" data-ext="6">+6 months</button><button type="button" class="btn sm" data-ext="12">+1 year</button><button type="button" class="btn sm" data-clr>No end date</button></div></div>
+      <p class="note full" style="margin:-4px 0 0">After this date their login closes and their offer stops showing, until you renew by moving the date forward.</p>
       <div class="full"><label class="l">What they get</label><div class="checks" id="fx">${Object.entries(FEATN).map(([k, n]) => `<label><input type="checkbox" value="${k}" ${a.features.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div><p class="note" style="margin:6px 0 0">Picking a package fills these in. Change them for a custom deal.</p></div>
       <div class="full"><label class="l">Website</label><input class="in" id="ws" value="${esc(a.website || '')}" placeholder="https://"></div>
       <div class="full"><label class="l">Team notes (sponsors never see these)</label><textarea class="in" id="no" rows="3">${esc(a.notes || '')}</textarea></div>
@@ -128,6 +152,10 @@ function edit(a) {
   bg.addEventListener('click', e => { if (e.target === bg || e.target.dataset.x !== undefined) close(); });
   const stNote = () => { const v = $('#st', bg).value; $('#stn', bg).textContent = v === 'ended' ? 'Ended: their logins stop working and anyone signed in is signed out.' : v === 'paused' ? 'Paused: they can sign in, but leads and results are locked.' : 'Active: everything in their package is on.'; };
   $('#st', bg).onchange = stNote; stNote();
+  const today = iso(new Date());
+  $$('[data-ext]', bg).forEach(b => b.onclick = () => { const cur = $('#ed', bg).value; $('#ed', bg).value = plus(cur && cur > today ? cur : today, +b.dataset.ext); if ($('#st', bg).value === 'ended') { $('#st', bg).value = 'active'; stNote(); } });
+  $('[data-clr]', bg).onclick = () => { $('#ed', bg).value = ''; };
+  if (renew) { const e = $('#ed', bg); e.scrollIntoView({ block: 'center' }); e.focus(); if ($('#st', bg).value === 'ended' && a.expired) { $('#st', bg).value = 'active'; stNote(); } $('#stn', bg).textContent = 'Renewing: pick the new active-until date, then save.'; }
   $('#pk', bg).onchange = () => { const p = P[$('#pk', bg).value]; if (p.price_cents) $('#pr', bg).value = p.price_cents / 100; if (p.shows) $('#sh', bg).value = p.shows; $$('#fx input', bg).forEach(c => c.checked = p.features.includes(c.value)); };
   $('#sv', bg).onclick = async () => {
     const body = { id: isNew ? undefined : a.id, name: $('#nm', bg).value, package: $('#pk', bg).value, status: $('#st', bg).value, price: $('#pr', bg).value, shows_included: $('#sh', bg).value,
