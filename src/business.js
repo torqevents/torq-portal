@@ -7,6 +7,7 @@
 // Supabase, so a sponsor account can never reach team data. Sessions are an HttpOnly cookie.
 
 import { json, requireTeam, buildMessage, sendBatch, clean } from './lib/server.js';
+import { qrPng } from './qr.js';
 
 const now = () => new Date().toISOString();
 const rid = (p, n = 12) => p + [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, n * 1.5);
@@ -39,6 +40,67 @@ async function hashPass(password, saltHex) {
 function sameHex(a, b) { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 const passOk = p => typeof p === 'string' && p.length >= 10 && p.length <= 200;
 
+/* ---------------- 2-step sign-in (authenticator app, TOTP) ----------------
+   Required on every Business Manager login. After the password, the person either scans a QR code
+   (first time) or types the 6-digit code from their authenticator app. No code, no session. */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(bytes) { let bits = 0, v = 0, out = ''; for (const b of bytes) { v = (v << 8) | b; bits += 8; while (bits >= 5) { out += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) out += B32[(v << (5 - bits)) & 31]; return out; }
+function b32dec(s) { let bits = 0, v = 0; const out = []; for (const c of String(s).replace(/[\s=]/g, '').toUpperCase()) { const i = B32.indexOf(c); if (i < 0) continue; v = (v << 5) | i; bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+async function totpAt(secret, step) {
+  const key = await crypto.subtle.importKey('raw', b32dec(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const msg = new ArrayBuffer(8), dv = new DataView(msg); dv.setUint32(0, Math.floor(step / 2 ** 32)); dv.setUint32(4, step >>> 0);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg)), o = h[h.length - 1] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
+}
+// Returns the matching 30-second step (one step of clock drift either way), or 0.
+async function totpStep(secret, code) {
+  code = String(code || '').replace(/\D/g, ''); if (code.length !== 6) return 0;
+  const c = Math.floor(Date.now() / 30000);
+  for (const d of [0, -1, 1]) if (sameHex(await totpAt(secret, c + d), code)) return c + d;
+  return 0;
+}
+const MFA_MIN = 10, MFA_TRIES = 5;
+// Called once the password checks out. Hands back a short-lived ticket for the code step.
+async function mfaChallenge(env, u) {
+  const t = randToken(), exp = new Date(Date.now() + MFA_MIN * 60e3).toISOString();
+  await env.DB.prepare('DELETE FROM biz_mfa WHERE user_id = ? OR expires < ?').bind(u.id, now()).run();
+  if (u.totp_secret) {
+    await env.DB.prepare('INSERT INTO biz_mfa (token_hash, user_id, secret, expires) VALUES (?,?,?,?)').bind(await sha(t), u.id, null, exp).run();
+    return { mfa: 'verify', ticket: t };
+  }
+  const secret = b32enc(crypto.getRandomValues(new Uint8Array(20)));
+  await env.DB.prepare('INSERT INTO biz_mfa (token_hash, user_id, secret, expires) VALUES (?,?,?,?)').bind(await sha(t), u.id, secret, exp).run();
+  const uri = `otpauth://totp/${encodeURIComponent('TORQ Business:' + u.email)}?secret=${secret}&issuer=${encodeURIComponent('TORQ Business')}&algorithm=SHA1&digits=6&period=30`;
+  const png = await qrPng(uri, 6, 2);
+  let bin = ''; for (let i = 0; i < png.length; i += 0x8000) bin += String.fromCharCode(...png.subarray(i, i + 0x8000));
+  return { mfa: 'setup', ticket: t, secret, qr: 'data:image/png;base64,' + btoa(bin) };
+}
+async function mfaVerify({ request, env }) {
+  const p = await request.json().catch(() => ({}));
+  const t = String(p.ticket || '');
+  if (!/^[a-f0-9]{64}$/.test(t)) return json({ error: 'Your sign-in timed out. Sign in again.', restart: true }, 410);
+  const th = await sha(t);
+  const row = await env.DB.prepare('SELECT * FROM biz_mfa WHERE token_hash = ?').bind(th).first();
+  if (!row || row.expires < now()) return json({ error: 'Your sign-in timed out. Sign in again.', restart: true }, 410);
+  if (row.tries >= MFA_TRIES) { await env.DB.prepare('DELETE FROM biz_mfa WHERE token_hash = ?').bind(th).run(); return json({ error: 'Too many wrong codes. Sign in again.', restart: true }, 429); }
+  const u = await env.DB.prepare('SELECT * FROM biz_users WHERE id = ?').bind(row.user_id).first();
+  if (!u || u.disabled) return json({ error: 'This login has been turned off. Contact the TORQ team at support@torqevents.com.', restart: true }, 403);
+  const secret = row.secret || u.totp_secret;
+  const step = secret ? await totpStep(secret, p.code) : 0;
+  if (!step || (u.mfa_step && step <= u.mfa_step)) {
+    await env.DB.prepare('UPDATE biz_mfa SET tries = tries + 1 WHERE token_hash = ?').bind(th).run();
+    return json({ error: 'That code isn’t right. Enter the newest 6-digit code from your authenticator app.' }, 401);
+  }
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM biz_mfa WHERE token_hash = ?').bind(th),
+    row.secret
+      ? env.DB.prepare('UPDATE biz_users SET totp_secret = ?, mfa_on = ?, mfa_step = ? WHERE id = ?').bind(row.secret, now(), step, u.id)
+      : env.DB.prepare('UPDATE biz_users SET mfa_step = ? WHERE id = ?').bind(step, u.id),
+  ]);
+  if (row.secret) await audit(env, u.account_id, u.email, 'mfa_on', null);
+  return withCookie(json({ ok: true }), await startSession(env, u.id));
+}
+
 /* ---------------- sessions ---------------- */
 function readCookie(request) {
   const m = (request.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([a-f0-9]{64})'));
@@ -59,7 +121,7 @@ async function startSession(env, userId) {
 async function bizUser(request, env) {
   const t = readCookie(request); if (!t) return null;
   const row = await env.DB.prepare(`SELECT u.*, s.expires FROM biz_sessions s JOIN biz_users u ON u.id = s.user_id WHERE s.token_hash = ?`).bind(await sha(t)).first();
-  if (!row || row.expires < now() || row.disabled) return null;
+  if (!row || row.expires < now() || row.disabled || !row.totp_secret) return null; // no 2-step sign-in, no access
   const acct = await env.DB.prepare('SELECT * FROM biz_accounts WHERE id = ?').bind(row.account_id).first();
   if (!acct || effStatus(acct) === 'ended') return null;
   return { user: row, acct };
@@ -111,7 +173,7 @@ async function login({ request, env }) {
   if (u.disabled) return json({ error: 'This login has been turned off. Contact the TORQ team at support@torqevents.com.' }, 403);
   const a = await env.DB.prepare('SELECT status, ends_on FROM biz_accounts WHERE id = ?').bind(u.account_id).first();
   if (!a || effStatus(a) === 'ended') return json({ error: a && a.ends_on && a.status !== 'ended' ? `This sponsorship ended on ${a.ends_on}, so the Business Manager is closed. Contact support@torqevents.com to renew.` : 'This sponsorship has ended, so the Business Manager is closed. Contact support@torqevents.com to renew.' }, 403);
-  return withCookie(json({ ok: true }), await startSession(env, u.id));
+  return json(await mfaChallenge(env, u));
 }
 async function logout({ request, env }) {
   const t = readCookie(request);
@@ -180,7 +242,7 @@ async function setPassword({ request, env }) {
     env.DB.prepare('UPDATE biz_users SET pass_hash = ?, pass_salt = ?, activated_at = COALESCE(activated_at, ?), name = COALESCE(?, name) WHERE id = ?').bind(h.hash, h.salt, now(), p.name ? str(p.name, 80) : null, u.id),
     env.DB.prepare('DELETE FROM biz_sessions WHERE user_id = ?').bind(u.id),
   ]);
-  return withCookie(json({ ok: true }), await startSession(env, u.id));
+  return json(await mfaChallenge(env, u)); // a new password never skips the authenticator code
 }
 async function forgot({ request, env }) {
   const p = await request.json().catch(() => ({}));
@@ -250,7 +312,7 @@ async function team(request, env) { const me = await requireTeam(request, env); 
 async function adminAccounts({ request, env }) {
   const me = await team(request, env); if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
   const accts = (await env.DB.prepare('SELECT * FROM biz_accounts ORDER BY (status = \'active\') DESC, name').all()).results || [];
-  const users = (await env.DB.prepare('SELECT id, account_id, email, name, invited_at, activated_at, last_login, disabled FROM biz_users ORDER BY created_at').all()).results || [];
+  const users = (await env.DB.prepare('SELECT id, account_id, email, name, invited_at, activated_at, last_login, disabled, mfa_on FROM biz_users ORDER BY created_at').all()).results || [];
   const lc = (await env.DB.prepare('SELECT account_id, COUNT(*) n, SUM(stage=\'new\') fresh FROM biz_leads GROUP BY account_id').all()).results || [];
   const links = (await env.DB.prepare('SELECT l.offer_id, l.account_id, o.title, o.views, o.clicks, o.claims FROM biz_offer_links l JOIN tix_offers o ON o.id = l.offer_id').all()).results || [];
   return json({ packages: PACKAGES, features: FEATURES, accounts: accts.map(a => ({ ...acctOut(a), notes: a.notes,
@@ -288,6 +350,7 @@ async function adminDeleteAccount({ request, env }) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM biz_sessions WHERE user_id IN (SELECT id FROM biz_users WHERE account_id = ?)').bind(id),
     env.DB.prepare('DELETE FROM biz_tokens WHERE user_id IN (SELECT id FROM biz_users WHERE account_id = ?)').bind(id),
+    env.DB.prepare('DELETE FROM biz_mfa WHERE user_id IN (SELECT id FROM biz_users WHERE account_id = ?)').bind(id),
     env.DB.prepare('DELETE FROM biz_users WHERE account_id = ?').bind(id),
     env.DB.prepare('DELETE FROM biz_leads WHERE account_id = ?').bind(id),
     env.DB.prepare('DELETE FROM biz_offer_links WHERE account_id = ?').bind(id),
@@ -321,9 +384,20 @@ async function adminUser({ request, env }) {
     await audit(env, u.account_id, me.email, 'user_' + action, { email: u.email });
     return json({ ok: true });
   }
+  if (action === 'reset_mfa') {
+    // Lost phone: clears the authenticator and signs them out. They scan a new QR code at next sign-in.
+    await env.DB.batch([
+      env.DB.prepare('UPDATE biz_users SET totp_secret = NULL, mfa_on = NULL, mfa_step = NULL WHERE id = ?').bind(u.id),
+      env.DB.prepare('DELETE FROM biz_sessions WHERE user_id = ?').bind(u.id),
+      env.DB.prepare('DELETE FROM biz_mfa WHERE user_id = ?').bind(u.id),
+    ]);
+    await audit(env, u.account_id, me.email, 'mfa_reset', { email: u.email });
+    return json({ ok: true });
+  }
   if (action === 'remove') {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM biz_sessions WHERE user_id = ?').bind(u.id),
+      env.DB.prepare('DELETE FROM biz_mfa WHERE user_id = ?').bind(u.id),
       env.DB.prepare('DELETE FROM biz_tokens WHERE user_id = ?').bind(u.id),
       env.DB.prepare('DELETE FROM biz_users WHERE id = ?').bind(u.id),
     ]);
@@ -394,7 +468,7 @@ async function adminOffers({ request, env }) {
 }
 
 const ROUTES = {
-  'login': login, 'logout': logout, 'me': me, 'onboarded': onboarded, 'leads': leads, 'lead': leadUpdate, 'results': results,
+  'login': login, 'mfa': mfaVerify, 'logout': logout, 'me': me, 'onboarded': onboarded, 'leads': leads, 'lead': leadUpdate, 'results': results,
   'offer': null, 'token': tokenInfo, 'password': setPassword, 'forgot': forgot, 'optin': optin,
   'admin/accounts': adminAccounts, 'admin/account': adminSaveAccount, 'admin/account/delete': adminDeleteAccount,
   'admin/user': adminUser, 'admin/subs': adminSubs, 'admin/assign': adminAssign, 'admin/offers': adminOffers,

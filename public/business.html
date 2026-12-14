@@ -214,7 +214,7 @@ function viewLogin(note) {
   </div>${poweredBy}</div>`;
   $('#f').onsubmit = async e => {
     e.preventDefault(); const b = $('#go'); b.disabled = true; $('#m').className = 'msg'; $('#m').textContent = '';
-    try { await api('login', { email: $('#em').value, password: $('#pw').value }); start(); }
+    try { const r = await api('login', { email: $('#em').value, password: $('#pw').value }); r.mfa ? viewMfa(r) : start(); }
     catch (er) { $('#m').className = 'msg err'; $('#m').textContent = er.message; b.disabled = false; }
   };
   $('#fg').onclick = () => viewForgot($('#em').value);
@@ -250,8 +250,33 @@ async function viewSet(token) {
     if ($('#pw').value.length < 10) return m.textContent = 'Use at least 10 characters.';
     if ($('#pw').value !== $('#pw2').value) return m.textContent = 'The two passwords don’t match.';
     $('#go').disabled = true;
-    try { await api('password', { token, password: $('#pw').value, name: $('#nm') ? $('#nm').value : undefined }); history.replaceState(null, '', location.pathname); start(); }
+    try { const r = await api('password', { token, password: $('#pw').value, name: $('#nm') ? $('#nm').value : undefined }); history.replaceState(null, '', location.pathname); r.mfa ? viewMfa(r) : start(); }
     catch (er) { m.textContent = er.message; $('#go').disabled = false; }
+  };
+}
+// 2-step sign-in: every login needs an authenticator code. First time, they scan a QR code.
+function viewMfa(r) {
+  const setup = r.mfa === 'setup';
+  const key = setup ? r.secret.match(/.{1,4}/g).join(' ') : '';
+  root.innerHTML = `<div class="auth"><div class="auth-card fade">${brand}
+    <h1>${setup ? 'Turn on 2-step sign-in.' : 'Enter your code.'}</h1>
+    <p class="sub">${setup ? 'Every TORQ Business login is protected with an authenticator app. Scan this QR code with Google Authenticator, Microsoft Authenticator, 1Password or Authy, then enter the 6-digit code it shows.' : 'Open your authenticator app and enter the 6-digit code for TORQ Business.'}</p>
+    ${setup ? `<div style="background:#fff;border-radius:14px;padding:12px;width:max-content;margin:4px auto 10px"><img src="${r.qr}" alt="QR code for your authenticator app" width="200" height="200" style="display:block;image-rendering:pixelated"></div>
+    <p class="sub" style="font-size:13px;text-align:center">On this phone already? Add it by hand with this key:<br><b style="letter-spacing:.06em;word-break:break-all;user-select:all">${esc(key)}</b></p>` : ''}
+    <form id="f"><label class="l" for="cd">6-digit code</label><input class="in" id="cd" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required placeholder="123456" style="letter-spacing:.3em;font-size:20px;text-align:center">
+    <button class="btn red block" id="go">${setup ? 'Turn on and sign in' : 'Verify and sign in'}</button></form>
+    <div class="msg" id="m"></div>
+    <p style="margin:18px 0 0"><button class="link" id="bk">← Use a different login</button></p>
+  </div>${poweredBy}</div>`;
+  $('#cd').focus();
+  $('#bk').onclick = () => viewLogin();
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const b = $('#go'), m = $('#m'); b.disabled = true; m.className = 'msg'; m.textContent = '';
+    try { await api('mfa', { ticket: r.ticket, code: $('#cd').value }); start(); }
+    catch (er) {
+      if (er.status === 410 || er.status === 429 || er.status === 403) { viewLogin(); $('#m').className = 'msg err'; $('#m').textContent = er.message; return; }
+      m.className = 'msg err'; m.textContent = er.message; b.disabled = false; $('#cd').select();
+    }
   };
 }
 function viewForgotExpired(msg) { viewForgot(); $('#m').className = 'msg err'; $('#m').textContent = msg; }
