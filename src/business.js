@@ -187,6 +187,42 @@ async function forgot({ request, env }) {
   }
   return json({ ok: true });
 }
+// The sponsor's own ticket offer: one per business. It shows to ticket buyers at every TORQ show
+// while the sponsorship is active. Sponsors only ever see and change their own.
+async function ownOffer(env, acctId) {
+  return env.DB.prepare(`SELECT o.* FROM biz_offer_links l JOIN tix_offers o ON o.id = l.offer_id WHERE l.account_id = ? ORDER BY o.created_at DESC LIMIT 1`).bind(acctId).first();
+}
+const offerOut = o => o && { id: o.id, title: o.title, details: o.details || '', code: o.code || '', url: o.url || '', cta: o.cta || '', live: !!o.active, views: o.views || 0, clicks: o.clicks || 0, claims: o.claims || 0 };
+async function offerGet({ request, env }) {
+  const { s, err } = await activeOrStop(request, env, 'offer'); if (err) return err;
+  return json({ offer: offerOut(await ownOffer(env, s.acct.id)), sponsor: s.acct.name });
+}
+async function offerSave({ request, env }) {
+  const { s, err } = await activeOrStop(request, env, 'offer'); if (err) return err;
+  const p = await request.json().catch(() => ({}));
+  const title = str(p.title, 90), details = str(p.details, 280), cta = str(p.cta, 24);
+  const code = str(p.code, 30).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  let url = str(p.url, 300);
+  if (!title) return json({ error: 'Add your offer, like “15% off your first detail”.' }, 400);
+  if (url) { if (!/^https?:\/\//i.test(url)) url = 'https://' + url; try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw 0; url = u.href; } catch { return json({ error: 'That link doesn’t look right. Use your website or booking page.' }, 400); } }
+  if (!code && !url) return json({ error: 'Add a code, a link, or both, so buyers can use your offer.' }, 400);
+  const live = p.live === false ? 0 : 1;
+  const cur = await ownOffer(env, s.acct.id);
+  if (cur) {
+    await env.DB.prepare('UPDATE tix_offers SET sponsor=?, title=?, details=?, code=?, url=?, cta=?, active=?, logo=COALESCE(logo, ?), sample=0 WHERE id = ?')
+      .bind(s.acct.name, title, details || null, code || null, url || null, cta || null, live, s.acct.logo_url || null, cur.id).run();
+  } else {
+    const id = rid('of_');
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO tix_offers (id, event_id, sponsor, title, details, code, url, logo, cta, active, sample, sort, created_at) VALUES (?,NULL,?,?,?,?,?,?,?,?,0,50,?)')
+        .bind(id, s.acct.name, title, details || null, code || null, url || null, s.acct.logo_url || null, cta || null, live, now()),
+      env.DB.prepare('INSERT INTO biz_offer_links (offer_id, account_id) VALUES (?,?)').bind(id, s.acct.id),
+    ]);
+  }
+  await audit(env, s.acct.id, s.user.email, cur ? 'offer_updated' : 'offer_created', { title, live });
+  return json({ ok: true, offer: offerOut(await ownOffer(env, s.acct.id)) });
+}
+
 // Vehicle form: the car owner ticked "share my details with TORQ sponsors".
 async function optin({ request, env }) {
   const p = await request.json().catch(() => ({}));
@@ -338,7 +374,11 @@ async function adminOffers({ request, env }) {
   if (request.method === 'POST') {
     const p = await request.json().catch(() => ({}));
     const offer = str(p.offer_id, 40);
-    if (p.account_id) await env.DB.prepare('INSERT OR REPLACE INTO biz_offer_links (offer_id, account_id) VALUES (?,?)').bind(offer, str(p.account_id, 40)).run();
+    if (p.account_id) {
+      const has = await env.DB.prepare('SELECT offer_id FROM biz_offer_links WHERE account_id = ? AND offer_id != ?').bind(str(p.account_id, 40), offer).first();
+      if (has) return json({ error: 'That business already has its offer. Each business gets one, so unlink the other first.' }, 409);
+      await env.DB.prepare('INSERT OR REPLACE INTO biz_offer_links (offer_id, account_id) VALUES (?,?)').bind(offer, str(p.account_id, 40)).run();
+    }
     else await env.DB.prepare('DELETE FROM biz_offer_links WHERE offer_id = ?').bind(offer).run();
     return json({ ok: true });
   }
@@ -349,14 +389,14 @@ async function adminOffers({ request, env }) {
 
 const ROUTES = {
   'login': login, 'logout': logout, 'me': me, 'onboarded': onboarded, 'leads': leads, 'lead': leadUpdate, 'results': results,
-  'token': tokenInfo, 'password': setPassword, 'forgot': forgot, 'optin': optin,
+  'offer': null, 'token': tokenInfo, 'password': setPassword, 'forgot': forgot, 'optin': optin,
   'admin/accounts': adminAccounts, 'admin/account': adminSaveAccount, 'admin/account/delete': adminDeleteAccount,
   'admin/user': adminUser, 'admin/subs': adminSubs, 'admin/assign': adminAssign, 'admin/offers': adminOffers,
 };
-const GETS = new Set(['me', 'leads', 'results', 'token', 'admin/accounts', 'admin/subs', 'admin/offers']);
+const GETS = new Set(['offer', 'me', 'leads', 'results', 'token', 'admin/accounts', 'admin/subs', 'admin/offers']);
 
 export async function route(c, path) {
-  const fn = ROUTES[path];
+  const fn = path === 'offer' ? (c.request.method === 'POST' ? offerSave : offerGet) : ROUTES[path];
   if (!fn) return json({ error: 'Not found' }, 404);
   const m = c.request.method;
   if (m !== 'POST' && !(m === 'GET' && GETS.has(path))) return json({ error: 'Method not allowed' }, 405);

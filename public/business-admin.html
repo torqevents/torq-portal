@@ -14,7 +14,7 @@ body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-f
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -140px,rgba(226,34,44,.16),transparent 70%)}
 a{color:var(--red2)}button{font:inherit;color:inherit}
 .top{position:relative;display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}.top img{height:22px}
-.tag{font:800 10px var(--mono);letter-spacing:.2em;color:#fff;background:var(--red);border-radius:6px;padding:5px 8px 4px}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:21px;font:800 10px/1 var(--mono);letter-spacing:.22em;color:#fff;background:var(--red);border-radius:6px;padding:0 7px 0 calc(7px + .22em);transform:skewX(-8deg)}
 .top .sp{flex:1}
 .wrap{position:relative;max-width:1180px;margin:0 auto;padding:28px 22px 90px}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red2)}
@@ -23,6 +23,7 @@ h1{font:700 32px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 6px}h2{fo
 .btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:800 13.5px var(--sans);cursor:pointer;text-decoration:none;color:var(--text)}
 .btn:hover{border-color:var(--line2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}.btn.ghost{background:none}
 .btn.danger{color:var(--red2)}.btn:disabled{opacity:.5;cursor:default}
+.tq{display:inline-block;height:.74em;width:auto;vertical-align:-.02em;margin-right:.08em}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 22px}
 .tabs button{background:none;border:0;padding:12px 14px;font:700 14px var(--sans);color:var(--dim);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--text);border-color:var(--red)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -82,7 +83,7 @@ async function boot() {
 }
 async function load() { D = await api('accounts'); }
 function render() {
-  app.innerHTML = `<div class="eyebrow">Team · Sponsors</div><h1>TORQ Business Manager</h1><p class="lede">Give sponsors their own login, set their package and status, and send them leads from vehicle submissions.</p>
+  app.innerHTML = `<div class="eyebrow">Team · Sponsors</div><h1><img class="tq" src="/email/logo.png" alt="TORQ"> Business Manager</h1><p class="lede">Give sponsors their own login, set their package and status, and send them leads from vehicle submissions.</p>
     <div class="tabs"><button data-t="accounts">Businesses</button><button data-t="leads">Send leads</button><button data-t="offers">Ticket offers</button></div><div id="tab"></div>`;
   $$('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === TAB); b.onclick = () => { TAB = b.dataset.t; render(); }; });
   ({ accounts: tabAccounts, leads: tabLeads, offers: tabOffers })[TAB]();

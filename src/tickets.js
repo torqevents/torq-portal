@@ -86,7 +86,7 @@ export async function event({ request, env }) {
     : await env.DB.prepare("SELECT * FROM tix_events WHERE COALESCE(archived,0) = 0 AND status IN ('on_sale','sold_out','paused') AND COALESCE(ends_at, starts_at) > ? ORDER BY starts_at LIMIT 1").bind(now()).first();
   if (!e) return json({ error: 'No upcoming show yet.' }, 404);
   const types = await typesWithStock(env, e.id);
-  const offers = await env.DB.prepare('SELECT COUNT(*) n FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL)').bind(e.id).first();
+  const offers = await env.DB.prepare('SELECT COUNT(*) n FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) AND id NOT IN (SELECT l.offer_id FROM biz_offer_links l JOIN biz_accounts a ON a.id = l.account_id WHERE a.status != \'active\')').bind(e.id).first();
   return json({ event: publicEvent(e), types: types.filter(x => x.active).map(publicType), perks: offers ? offers.n : 0, pay: payMode(env, request), stripe_pk: env.STRIPE_PUBLISHABLE_KEY || null });
 }
 
@@ -226,7 +226,7 @@ export async function fulfill(env, orderId, { pi, ctx } = {}) {
 async function orderBundle(env, ord) {
   const e = await getEvent(env, ord.event_id);
   const tickets = (await env.DB.prepare('SELECT id, token, type_name, holder, status, checked_in_at FROM tix_tickets WHERE order_id = ? ORDER BY type_name, id').bind(ord.id).all()).results || [];
-  const offers = (await env.DB.prepare('SELECT id, sponsor, title, details, code, url, logo, cta FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) ORDER BY sort, created_at').bind(ord.event_id).all()).results || [];
+  const offers = (await env.DB.prepare('SELECT id, sponsor, title, details, code, url, logo, cta FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) AND id NOT IN (SELECT l.offer_id FROM biz_offer_links l JOIN biz_accounts a ON a.id = l.account_id WHERE a.status != \'active\') ORDER BY sort, created_at').bind(ord.event_id).all()).results || [];
   return { e, tickets, offers };
 }
 
@@ -252,7 +252,7 @@ export async function getTicket({ request, env }) {
   const t = await env.DB.prepare('SELECT t.*, o.name AS buyer, o.status AS order_status, o.origin, o.event_id AS ev FROM tix_tickets t JOIN tix_orders o ON o.id = t.order_id WHERE t.token = ?').bind(s(new URL(request.url).searchParams.get('t'), 40)).first();
   if (!t) return json({ error: 'Ticket not found.' }, 404);
   const e = await getEvent(env, t.event_id);
-  const offers = (await env.DB.prepare('SELECT id, sponsor, title, details, code, url, logo, cta FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) ORDER BY sort').bind(t.event_id).all()).results || [];
+  const offers = (await env.DB.prepare('SELECT id, sponsor, title, details, code, url, logo, cta FROM tix_offers WHERE active = 1 AND (event_id = ? OR event_id IS NULL) AND id NOT IN (SELECT l.offer_id FROM biz_offer_links l JOIN biz_accounts a ON a.id = l.account_id WHERE a.status != \'active\') ORDER BY sort').bind(t.event_id).all()).results || [];
   return json({ ticket: { type_name: t.type_name, holder: t.holder, status: t.order_status === 'refunded' ? 'void' : t.status, checked_in_at: t.checked_in_at, code: shortCode(t.token), token: t.token, url: ticketUrl(env, { origin: t.origin }, t.token), order_id: t.order_id }, event: publicEvent(e), offers });
 }
 
