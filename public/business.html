@@ -267,6 +267,7 @@ async function start() {
   if (!ME.user.onboarded) setTimeout(() => tour(true), 350);
 }
 const has = f => ME.account.features.includes(f);
+const HOUSE = () => ME && ME.account.package === 'house';
 function shell() {
   const a = ME.account, initials = (ME.user.name || ME.user.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('');
   const newLeads = ME.leads ? ME.leads.fresh : 0;
@@ -275,7 +276,7 @@ function shell() {
     <button class="avatar" id="av" aria-label="Account menu" data-tour="menu">${esc(initials)}</button></header>
   <nav class="tabs" role="tablist">
     <button data-t="overview" data-tour="tab-overview">Overview</button>
-    <button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>
+    ${HOUSE() ? '' : `<button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>`}
     <button data-t="results" data-tour="tab-results">Your offer ${has('offer') || has('results') ? '' : '<span class="lock">🔒</span>'}</button>
     <button data-t="help" data-tour="tab-help">Help</button>
   </nav>
@@ -304,17 +305,17 @@ function pausedBanner() { return ME.account.status === 'paused' ? `<div class="b
 
 function overview() {
   const a = ME.account;
-  const featList = Object.keys(FEAT).map(k => { const on = a.features.includes(k); return `<div class="feat ${on ? '' : 'off'}"><div class="ic ${on ? 'y' : 'n'}">${on ? '✓' : '–'}</div><div><b>${FEAT[k][0]}</b><span>${on ? FEAT[k][1] : 'Not in your package. Ask us about upgrading.'}</span></div></div>`; }).join('');
+  const featList = Object.keys(FEAT).filter(k => !HOUSE() || a.features.includes(k)).map(k => { const on = a.features.includes(k); return `<div class="feat ${on ? '' : 'off'}"><div class="ic ${on ? 'y' : 'n'}">${on ? '✓' : '–'}</div><div><b>${FEAT[k][0]}</b><span>${on ? FEAT[k][1] : 'Not in your package. Ask us about upgrading.'}</span></div></div>`; }).join('');
   $('#main').innerHTML = `<div class="fade">${pausedBanner()}
     <div class="eyebrow">Overview</div><h1 style="margin-bottom:22px">Hi ${esc((ME.user.name || '').split(' ')[0] || 'there')}, here’s your sponsorship.</h1>
     <div class="grid g2">
       <div class="card pkg" data-tour="package"><span class="pill ${esc(a.status)}">${STATUS[a.status] || a.status}</span>
-        <div class="name">${esc(a.package_name)}</div><div class="price">${a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
+        <div class="name">${esc(a.package_name)}</div><div class="price">${HOUSE() ? 'Our own offers, shown next to our sponsors’' : a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
         <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Runs until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
       <div class="card" data-tour="included"><h3 style="margin-bottom:4px">What’s included</h3>${featList}</div>
     </div>
-    <div class="grid g3" style="margin-top:16px">
-      <div class="card stat"><b>${ME.leads ? ME.leads.fresh : '–'}</b><span>New leads</span><small>${ME.leads ? ME.leads.total + ' leads in total' : 'Included with Redline'}</small></div>
+    <div class="grid ${HOUSE() ? 'g2' : 'g3'}" style="margin-top:16px">
+      ${HOUSE() ? '' : `<div class="card stat"><b>${ME.leads ? ME.leads.fresh : '–'}</b><span>New leads</span><small>${ME.leads ? ME.leads.total + ' leads in total' : 'Included with Redline'}</small></div>`}
       <div class="card stat" id="sv"><b>–</b><span>Offer views</span><small>${has('results') ? 'Across your ticket offers' : 'Included with Turbo and Redline'}</small></div>
       <div class="card stat" id="sc"><b>–</b><span>Codes used</span><small>${has('results') ? 'People who used your offer' : 'Included with Turbo and Redline'}</small></div>
     </div></div>`;
@@ -375,7 +376,7 @@ async function viewResults() {
   const f = o || { title: '', details: '', code: '', url: '', cta: '', live: true };
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
   const stats = o && has('results') ? `<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${(o.views || 0).toLocaleString()}</b><span>Views</span><small>Ticket buyers who saw it</small></div><div class="card stat"><b>${(o.clicks || 0).toLocaleString()}</b><span>Clicks · ${pct(o.clicks, o.views)}</span><small>Opened your link</small></div><div class="card stat"><b>${(o.claims || 0).toLocaleString()}</b><span>Codes used · ${pct(o.claims, o.views)}</span><small>Copied or used your code</small></div></div>` : '';
-  const editor = has('offer') ? `<div class="card" data-tour="offer-form"><h3>${o ? 'Edit your offer' : 'Create your offer'}</h3><p class="sub" style="margin:6px 0 4px">You get one offer. It shows to every ticket buyer right after checkout, at every TORQ show while your sponsorship is active. Changes go live as soon as you save.</p>
+  const editor = has('offer') ? `<div class="card" data-tour="offer-form"><h3>${o ? 'Edit your offer' : 'Create your offer'}</h3><p class="sub" style="margin:6px 0 4px">${HOUSE() ? 'This is TorqEvents’ own offer.' : 'You get one offer.'} It shows to every ticket buyer right after checkout, at every TORQ show while your sponsorship is active. Changes go live as soon as you save.</p>
       <form id="of">
         <label class="l" for="ot">Your offer <span class="cnt-hint" data-c="ot">0/90</span></label><input class="in" id="ot" maxlength="90" placeholder="15% off your first detail" value="${esc(f.title)}">
         <label class="l" for="od">Details <span class="cnt-hint" data-c="od">0/280</span></label><textarea class="in" id="od" rows="3" maxlength="280" placeholder="Book within 30 days of the show. One use per customer.">${esc(f.details)}</textarea>
@@ -428,6 +429,7 @@ function tour(first) {
     { el: '[data-tour="tab-help"]', t: 'Help', d: 'Answers to common questions and a direct line to the TORQ team.' },
     { el: '[data-tour="menu"]', t: 'Your account', d: 'Change your password, sign out, or take this tour again any time.' },
   ];
+  for (let k = steps.length - 1; k >= 0; k--) if (!document.querySelector(steps[k].el)) steps.splice(k, 1);
   const finish = () => { $$('.tour-dim,.tour-hole,.tour-pop,.welcome').forEach(x => x.remove()); window.removeEventListener('resize', place); if (first) api('onboarded', {}).catch(() => {}); ME.user.onboarded = true; };
   let i = 0, hole, pop, dim;
   function place() {
