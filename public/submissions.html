@@ -705,7 +705,10 @@ async function PublicForm(){
           <input type="checkbox" id="agreeBox" name="agree" required>
           <label for="agreeBox">I have read and agree to the TORQ Events Vehicle Registration Terms &amp; Agreement above.</label>
         </div>
-        <div class="err" style="margin-left:27px;">You must agree to the terms to submit.</div>
+        <div class="err" style="margin-left:27px;">You must agree to the terms to submit.</div>        <div class="agree-row">
+          <input type="checkbox" id="sponsorOptIn" name="sponsorOptIn">
+          <label for="sponsorOptIn">Optional: share my name, email, phone, car and Instagram with TORQ sponsors so they can send me offers for my car. You can ask us to stop any time at support@torqevents.com.</label>
+        </div>
       </div>
 
       <div class="submit-bar">
@@ -838,6 +841,7 @@ function bindPublicFormEvents(){
       const { error: insErr } = await sb.from('submissions').insert(row);
       if(insErr) throw insErr;
       window.TorqMail && TorqMail.notify('vehicle', { id: row.id });
+      if (fd.get('sponsorOptIn')) fetch('/api/biz/optin', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: row.id }) }).catch(() => {});
 
       const { data: events } = await sb.from('events').select('*').eq('id', row.event_id).maybeSingle();
       document.getElementById('app').innerHTML = ConfirmationScreen(row, events);

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TORQ Business Manager</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070606">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070606;--panel:#121010;--panel2:#191615;--line:#262120;--line2:#3a3331;--text:#f5f1ec;--dim:#a39b94;--dim2:#6d6661;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.13);
+  --ok:#34d27b;--okbg:rgba(52,210,123,.12);--amber:#ffb547;--amberbg:rgba(255,181,71,.12);--sans:'Manrope',system-ui,sans-serif;--display:'Sora','Manrope',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1000px 460px at 50% -180px,rgba(226,34,44,.2),transparent 70%)}
+a{color:var(--red2);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+.hide{display:none!important}
+/* auth */
+.auth{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px}
+.auth-card{width:min(420px,100%);background:linear-gradient(180deg,#151211,#0f0d0c);border:1px solid var(--line);border-radius:22px;padding:34px 30px;box-shadow:0 40px 100px -40px rgba(0,0,0,.9)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.brand img{height:26px}
+.tag{font:800 10px var(--mono);letter-spacing:.22em;color:#fff;background:var(--red);border-radius:6px;padding:5px 8px 4px;transform:skewX(-8deg)}
+h1{font:700 30px/1.1 var(--display);letter-spacing:-.025em;margin:0 0 8px}
+h2{font:700 22px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+h3{font:700 16px var(--display);margin:0}
+.sub{color:var(--dim);margin:0 0 24px}
+label.l{display:block;font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:16px 0 7px}
+input.in,select.in,textarea.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:13px 14px;font:15px var(--sans);outline:none;transition:border-color .2s,box-shadow .2s}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:13px 18px;font:800 14px var(--sans);letter-spacing:.01em;cursor:pointer;background:var(--panel2);border:1px solid var(--line);color:var(--text);transition:transform .15s var(--ease),background .2s}
+.btn:hover{text-decoration:none;border-color:var(--line2)}.btn:active{transform:scale(.98)}
+.btn.red{background:linear-gradient(160deg,var(--red2),var(--red));border-color:transparent;color:#fff;box-shadow:0 10px 30px -10px rgba(226,34,44,.7)}
+.btn.block{width:100%;margin-top:22px}.btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.55;cursor:default}
+.msg{margin-top:14px;font:600 13.5px var(--sans);min-height:1em}.msg.err{color:var(--red2)}.msg.ok{color:var(--ok)}
+.link{background:none;border:0;padding:0;color:var(--dim);cursor:pointer;font:600 13.5px var(--sans)}.link:hover{color:var(--text)}
+.powered{display:flex;align-items:center;gap:10px;margin-top:26px;color:var(--dim2);font:700 10px var(--mono);letter-spacing:.2em}.powered img{height:26px}
+/* app */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 22px;background:rgba(7,6,6,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{height:22px}footer.f span{white-space:normal}.top .acct{margin-left:6px;padding-left:14px;border-left:1px solid var(--line);font:700 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.top .sp{flex:1}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;font:800 13px var(--sans);cursor:pointer}
+.menu{position:absolute;right:18px;top:62px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px;min-width:220px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.menu .who{padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}.menu .who b{display:block}.menu .who span{color:var(--dim);font-size:13px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:9px;cursor:pointer;font:600 14px var(--sans)}.menu button:hover{background:var(--panel2)}
+.tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:67px;z-index:15;background:rgba(7,6,6,.82);backdrop-filter:blur(14px)}
+.tabs button{background:none;border:0;padding:15px 14px 13px;font:700 14px var(--sans);color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tabs button.on{color:var(--text);border-color:var(--red)}
+.tabs .cnt{font:800 11px var(--mono);background:var(--red);color:#fff;border-radius:999px;padding:2px 7px}
+.tabs .lock{font-size:12px;opacity:.7}
+main{position:relative;max-width:1120px;margin:0 auto;padding:30px 22px 90px}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red2);margin-bottom:8px}
+.card{background:linear-gradient(180deg,#141110,#100e0d);border:1px solid var(--line);border-radius:18px;padding:24px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1.25fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.pill{display:inline-flex;align-items:center;gap:7px;font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:6px 11px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.active{color:var(--ok);background:var(--okbg)}.pill.paused{color:var(--amber);background:var(--amberbg)}.pill.ended{color:var(--red2);background:var(--redbg)}
+.pkg{position:relative;overflow:hidden}
+.pkg::after{content:"";position:absolute;right:-120px;top:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(closest-side,rgba(226,34,44,.35),transparent)}
+.pkg .name{font:800 46px/1 var(--display);letter-spacing:-.04em;margin:14px 0 4px}
+.pkg .price{font:700 18px var(--display);color:var(--dim)}
+.kv{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px;position:relative;z-index:1}.kv div span{display:block;font:700 10.5px var(--mono);letter-spacing:.16em;color:var(--dim2);text-transform:uppercase}.kv div b{font:700 15px var(--sans)}
+.feat{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.feat:last-child{border-bottom:0}
+.feat .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800}
+.feat .ic.y{background:var(--okbg);color:var(--ok)}.feat .ic.n{background:var(--panel2);color:var(--dim2)}
+.feat b{display:block;font-size:14.5px}.feat span{color:var(--dim);font-size:13.5px}
+.feat.off b{color:var(--dim)}
+.stat{padding:20px}.stat b{display:block;font:800 34px/1 var(--display);letter-spacing:-.03em}.stat span{color:var(--dim);font-size:13.5px}
+.stat small{display:block;margin-top:6px;color:var(--dim2);font:600 12px var(--sans)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;overflow-x:auto}
+.seg button{background:none;border:0;padding:8px 12px;border-radius:8px;font:700 13px var(--sans);color:var(--dim);cursor:pointer;white-space:nowrap}.seg button.on{background:var(--panel2);color:var(--text)}
+.search{flex:1;min-width:200px}
+.lead{display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto;gap:16px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.lead:last-child{border-bottom:0}
+.lead .nm{font:700 15.5px var(--display)}.lead .vh{color:var(--dim);font-size:13.5px}
+.lead .ct a{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lead .ct a:hover{color:var(--red2)}
+.lead .meta{color:var(--dim2);font:600 12px var(--sans);margin-top:3px}
+.stage{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 10px;font:700 13px var(--sans)}
+.new-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red2);margin-right:7px;vertical-align:middle}
+.empty{text-align:center;padding:50px 20px;color:var(--dim)}.empty h3{color:var(--text);margin-bottom:6px}
+.locked{text-align:center;padding:48px 24px}.locked .lk{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;background:var(--redbg);color:var(--red2);font-size:24px}
+.offer{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:14px;align-items:center;padding:18px;border-bottom:1px solid var(--line)}.offer:last-child{border-bottom:0}
+.offer .m b{display:block;font:800 26px/1 var(--display)}.offer .m span{color:var(--dim);font-size:12.5px}
+.code{font:700 13px var(--mono);color:var(--red2);background:var(--redbg);border-radius:6px;padding:2px 7px}
+.faq{border-bottom:1px solid var(--line);padding:16px 0}.faq:last-child{border-bottom:0}.faq b{display:block;margin-bottom:4px}.faq p{margin:0;color:var(--dim)}
+.banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;margin-bottom:18px;font-weight:600}
+.banner.paused{background:var(--amberbg);color:var(--amber);border:1px solid rgba(255,181,71,.25)}
+footer.f{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;max-width:1120px;margin:0 auto;padding:0 22px 40px;color:var(--dim2);font-size:13px}
+footer.f img{height:24px;vertical-align:middle;margin-left:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;background:#1b1816;border:1px solid var(--line2);border-radius:12px;padding:12px 16px;font-weight:700;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.fade{animation:fade .45s var(--ease) both}@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+/* tour */
+.tour-dim{position:fixed;inset:0;z-index:60}
+.tour-hole{position:fixed;z-index:61;border-radius:14px;box-shadow:0 0 0 9999px rgba(4,3,3,.78),0 0 0 2px var(--red2);transition:all .35s var(--ease);pointer-events:none}
+.tour-pop{position:fixed;z-index:62;width:min(360px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.7);transition:top .35s var(--ease),left .35s var(--ease)}
+.tour-pop .st{font:700 10.5px var(--mono);letter-spacing:.18em;color:var(--red2);margin-bottom:6px}
+.tour-pop p{color:var(--dim);margin:6px 0 16px}
+.tour-pop .row{display:flex;gap:8px;align-items:center}.tour-pop .row .sp{flex:1}
+.dots{display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--red2)}
+.welcome{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,3,3,.82);backdrop-filter:blur(8px)}
+.welcome .card{max-width:480px;text-align:center;padding:34px 30px}
+.welcome img{height:30px;margin-bottom:22px}
+@media (max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.lead{grid-template-columns:1fr 1fr}.offer{grid-template-columns:1fr 1fr 1fr}.offer .t{grid-column:1/-1}}
+@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.lead{grid-template-columns:1fr}footer.f span{white-space:normal}.top .acct{display:none}main{padding:22px 16px 80px}.pkg .name{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const LOGO = '/email/logo.png', TECH = '/brand/torq-technologies.png';
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const root = $('#root');
+async function api(path, body) {
+  const r = await fetch('/api/biz/' + path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'Something went wrong. Try again.'); e.status = r.status; e.locked = j.locked; throw e; }
+  return j;
+}
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+const money = c => c == null ? '' : '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
+const fmtDate = d => { if (!d) return ''; const x = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d); return isNaN(x) ? d : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const STATUS = { active: 'Active', paused: 'Paused', ended: 'Ended' };
+const FEAT = {
+  booth: ['Vendor booth', 'Your own space at the show to meet car owners face to face.'],
+  offer: ['Your offer in every ticket', 'Every ticket buyer sees your deal right after checkout.'],
+  social: ['Social promotion', 'Your brand featured on TORQ’s Instagram and TikTok.'],
+  results: ['Offer results', 'See how many people viewed, clicked and used your offer.'],
+  leads: ['Customer leads', 'Car owners from TORQ shows, sent straight to your Leads tab.'],
+};
+const STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['booked', 'Booked'], ['not_interested', 'Not interested']];
+const poweredBy = `<div class="powered">POWERED BY <img src="${TECH}" alt="TORQ Technologies"></div>`;
+const brand = `<div class="brand"><img src="${LOGO}" alt="TORQ"><span class="tag">BUSINESS</span></div>`;
+
+/* ---------------- sign in / set password / forgot ---------------- */
+function viewLogin(note) {
+  root.innerHTML = `<div class="auth"><div class="auth-card fade">${brand}
+    <h1>Welcome back.</h1><p class="sub">Sign in to your TORQ Business Manager to see your sponsorship, leads and results.</p>
+    <form id="f"><label class="l" for="em">Email</label><input class="in" id="em" type="email" autocomplete="email" required>
+    <label class="l" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn red block" id="go">Sign in</button></form>
+    <div class="msg ${note ? 'ok' : ''}" id="m">${esc(note || '')}</div>
+    <p style="margin:18px 0 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="link" id="fg">Forgot your password?</button><a href="https://sponsor.torqevents.com" style="font:600 13.5px var(--sans)">Become a sponsor</a></p>
+  </div>${poweredBy}</div>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const b = $('#go'); b.disabled = true; $('#m').className = 'msg'; $('#m').textContent = '';
+    try { await api('login', { email: $('#em').value, password: $('#pw').value }); start(); }
+    catch (er) { $('#m').className = 'msg err'; $('#m').textContent = er.message; b.disabled = false; }
+  };
+  $('#fg').onclick = () => viewForgot($('#em').value);
+}
+function viewForgot(email) {
+  root.innerHTML = `<div class="auth"><div class="auth-card fade">${brand}
+    <h1>Reset your password.</h1><p class="sub">Enter the email you use for TORQ Business. We’ll send you a link to choose a new password.</p>
+    <form id="f"><label class="l" for="em">Email</label><input class="in" id="em" type="email" autocomplete="email" required value="${esc(email || '')}">
+    <button class="btn red block" id="go">Send reset link</button></form><div class="msg" id="m"></div>
+    <p style="margin:18px 0 0"><button class="link" id="bk">← Back to sign in</button></p></div>${poweredBy}</div>`;
+  $('#bk').onclick = () => viewLogin();
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); $('#go').disabled = true;
+    try { await api('forgot', { email: $('#em').value }); $('#m').className = 'msg ok'; $('#m').textContent = 'If that email has a TORQ Business login, a reset link is on its way. Check your inbox.'; }
+    catch (er) { $('#m').className = 'msg err'; $('#m').textContent = er.message; $('#go').disabled = false; }
+  };
+}
+async function viewSet(token) {
+  root.innerHTML = `<div class="auth"><div class="auth-card fade">${brand}<p class="sub">Checking your link…</p></div></div>`;
+  let info;
+  try { info = await api('token?t=' + encodeURIComponent(token)); }
+  catch (er) { history.replaceState(null, '', location.pathname); return viewForgotExpired(er.message); }
+  const invite = info.kind === 'invite';
+  root.innerHTML = `<div class="auth"><div class="auth-card fade">${brand}
+    <h1>${invite ? 'Set up your login.' : 'Choose a new password.'}</h1><p class="sub">${invite ? 'You’ve been invited to TORQ Business. Pick a password and you’re in.' : 'Pick a new password for your TORQ Business login.'}</p>
+    <form id="f"><label class="l">Email</label><input class="in" value="${esc(info.email)}" disabled>
+    ${invite ? `<label class="l" for="nm">Your name</label><input class="in" id="nm" autocomplete="name" value="${esc(info.name || '')}">` : ''}
+    <label class="l" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters">
+    <label class="l" for="pw2">Type it again</label><input class="in" id="pw2" type="password" autocomplete="new-password" required>
+    <button class="btn red block" id="go">${invite ? 'Create my login' : 'Save new password'}</button></form><div class="msg" id="m"></div></div>${poweredBy}</div>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const m = $('#m'); m.className = 'msg err';
+    if ($('#pw').value.length < 10) return m.textContent = 'Use at least 10 characters.';
+    if ($('#pw').value !== $('#pw2').value) return m.textContent = 'The two passwords don’t match.';
+    $('#go').disabled = true;
+    try { await api('password', { token, password: $('#pw').value, name: $('#nm') ? $('#nm').value : undefined }); history.replaceState(null, '', location.pathname); start(); }
+    catch (er) { m.textContent = er.message; $('#go').disabled = false; }
+  };
+}
+function viewForgotExpired(msg) { viewForgot(); $('#m').className = 'msg err'; $('#m').textContent = msg; }
+
+/* ---------------- the Business Manager ---------------- */
+let ME = null, TAB = 'overview', LEADS = null, LF = 'all', LQ = '';
+async function start() {
+  const h = location.hash;
+  if (h.startsWith('#set=')) return viewSet(h.slice(5));
+  try { ME = await api('me'); } catch (e) { root.innerHTML = `<div class="auth"><div class="auth-card">${brand}<p class="msg err">${esc(e.message)}</p></div></div>`; return; }
+  if (!ME.signedIn) return viewLogin();
+  LEADS = null; shell();
+  if (!ME.user.onboarded) setTimeout(() => tour(true), 350);
+}
+const has = f => ME.account.features.includes(f);
+function shell() {
+  const a = ME.account, initials = (ME.user.name || ME.user.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('');
+  const newLeads = ME.leads ? ME.leads.fresh : 0;
+  root.innerHTML = `
+  <header class="top"><img src="${LOGO}" alt="TORQ"><span class="tag">BUSINESS</span><span class="acct">${esc(a.name)}</span><span class="sp"></span>
+    <button class="avatar" id="av" aria-label="Account menu" data-tour="menu">${esc(initials)}</button></header>
+  <nav class="tabs" role="tablist">
+    <button data-t="overview" data-tour="tab-overview">Overview</button>
+    <button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>
+    <button data-t="results" data-tour="tab-results">Offer results ${has('results') ? '' : '<span class="lock">🔒</span>'}</button>
+    <button data-t="help" data-tour="tab-help">Help</button>
+  </nav>
+  <main id="main"></main>
+  <footer class="f"><span>Questions? <a href="mailto:support@torqevents.com">support@torqevents.com</a> · +1 470-935-1840</span><span>Powered by<img src="${TECH}" alt="TORQ Technologies"></span></footer>`;
+  $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
+  $('#av').onclick = e => { e.stopPropagation(); menu(); };
+  go(TAB);
+}
+function menu() {
+  const old = $('.menu'); if (old) return old.remove();
+  const m = document.createElement('div'); m.className = 'menu';
+  m.innerHTML = `<div class="who"><b>${esc(ME.user.name || 'Your account')}</b><span>${esc(ME.user.email)}</span></div><button data-a="tour">Take the tour again</button><button data-a="reset">Change my password</button><button data-a="out">Sign out</button>`;
+  document.body.appendChild(m);
+  m.onclick = async e => { const a = e.target.dataset.a; if (!a) return; m.remove();
+    if (a === 'tour') { go('overview'); setTimeout(() => tour(false), 200); }
+    if (a === 'reset') { await api('forgot', { email: ME.user.email }); toast('We emailed you a link to choose a new password.'); }
+    if (a === 'out') { await api('logout', {}); ME = null; viewLogin('You’re signed out.'); } };
+  setTimeout(() => document.addEventListener('click', function h() { m.remove(); document.removeEventListener('click', h); }), 0);
+}
+function go(t) {
+  TAB = t; $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ({ overview, leads: viewLeads, results: viewResults, help: viewHelp })[t]();
+}
+function pausedBanner() { return ME.account.status === 'paused' ? `<div class="banner paused">⏸ Your sponsorship is paused, so leads and results are locked for now. Contact the TORQ team to pick it back up.</div>` : ''; }
+
+function overview() {
+  const a = ME.account;
+  const featList = Object.keys(FEAT).map(k => { const on = a.features.includes(k); return `<div class="feat ${on ? '' : 'off'}"><div class="ic ${on ? 'y' : 'n'}">${on ? '✓' : '–'}</div><div><b>${FEAT[k][0]}</b><span>${on ? FEAT[k][1] : 'Not in your package. Ask us about upgrading.'}</span></div></div>`; }).join('');
+  $('#main').innerHTML = `<div class="fade">${pausedBanner()}
+    <div class="eyebrow">Overview</div><h1 style="margin-bottom:22px">Hi ${esc((ME.user.name || '').split(' ')[0] || 'there')}, here’s your sponsorship.</h1>
+    <div class="grid g2">
+      <div class="card pkg" data-tour="package"><span class="pill ${esc(a.status)}">${STATUS[a.status] || a.status}</span>
+        <div class="name">${esc(a.package_name)}</div><div class="price">${a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
+        <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Runs until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
+      <div class="card" data-tour="included"><h3 style="margin-bottom:4px">What’s included</h3>${featList}</div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card stat"><b>${ME.leads ? ME.leads.fresh : '–'}</b><span>New leads</span><small>${ME.leads ? ME.leads.total + ' leads in total' : 'Included with Redline'}</small></div>
+      <div class="card stat" id="sv"><b>–</b><span>Offer views</span><small>${has('results') ? 'Across your ticket offers' : 'Included with Turbo and Redline'}</small></div>
+      <div class="card stat" id="sc"><b>–</b><span>Codes used</span><small>${has('results') ? 'People who used your offer' : 'Included with Turbo and Redline'}</small></div>
+    </div></div>`;
+  if (has('results') && ME.account.status === 'active') api('results').then(r => { const t = k => r.offers.reduce((s, o) => s + (o[k] || 0), 0); $('#sv b').textContent = t('views').toLocaleString(); $('#sc b').textContent = t('claims').toLocaleString(); }).catch(() => {});
+}
+function locked(what, pkg) {
+  return `<div class="card locked fade"><div class="lk">🔒</div><h2>${what} isn’t in your package yet</h2><p class="sub" style="max-width:440px;margin:10px auto 22px">${pkg}</p><a class="btn red" href="mailto:support@torqevents.com?subject=${encodeURIComponent('Upgrade my TORQ sponsorship: ' + ME.account.name)}">Ask about upgrading</a></div>`;
+}
+async function viewLeads() {
+  const m = $('#main');
+  if (!has('leads')) { m.innerHTML = locked('Customer leads', 'Redline sponsors get car owners from TORQ shows sent here as leads, ready to contact.'); return; }
+  if (ME.account.status !== 'active') { m.innerHTML = pausedBanner(); return; }
+  if (!LEADS) { m.innerHTML = '<div class="empty">Loading your leads…</div>'; try { LEADS = (await api('leads')).leads; } catch (e) { m.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; } }
+  const cnt = s => LEADS.filter(l => l.stage === s).length;
+  m.innerHTML = `<div class="fade"><div class="eyebrow">Leads</div><h1>Your leads</h1><p class="sub">Car owners from TORQ shows who agreed to hear from our sponsors. Reach out, then mark how it went.</p>
+    <div class="bar"><div class="seg" id="lf">${[['all', 'All ' + LEADS.length], ...STAGES.map(([v, n]) => [v, n + ' ' + cnt(v)])].map(([v, n]) => `<button data-f="${v}" class="${LF === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <input class="in search" id="lq" placeholder="Search name, car or show" value="${esc(LQ)}"><button class="btn sm" id="csv">Download CSV</button></div>
+    <div class="card" style="padding:0" id="ll"></div></div>`;
+  $$('#lf button').forEach(b => b.onclick = () => { LF = b.dataset.f; viewLeads(); });
+  $('#lq').oninput = e => { LQ = e.target.value; list(); };
+  $('#csv').onclick = csv;
+  list();
+}
+function list() {
+  const q = LQ.toLowerCase();
+  const rows = LEADS.filter(l => (LF === 'all' || l.stage === LF) && (!q || [l.name, l.vehicle, l.show, l.social].join(' ').toLowerCase().includes(q)));
+  const el = $('#ll');
+  if (!LEADS.length) { el.innerHTML = `<div class="empty"><h3>No leads yet</h3>When TORQ sends you leads from a show, they’ll show up here and we’ll count them on your Overview.</div>`; return; }
+  if (!rows.length) { el.innerHTML = `<div class="empty">No leads match.</div>`; return; }
+  const ig = s => { const h = String(s || '').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, ''); return h ? `<a href="https://instagram.com/${encodeURIComponent(h)}" target="_blank" rel="noopener">@${esc(h)}</a>` : ''; };
+  el.innerHTML = rows.map(l => `<div class="lead" data-id="${esc(l.id)}">
+    <div><div class="nm">${l.stage === 'new' ? '<span class="new-dot" title="New"></span>' : ''}${esc(l.name)}</div><div class="vh">${esc(l.vehicle || '')}</div><div class="meta">${esc(l.show || 'TORQ show')} · sent ${fmtDate(l.assigned_at)}</div></div>
+    <div class="ct">${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}${l.phone ? `<a href="tel:${esc(String(l.phone).replace(/[^\d+]/g, ''))}">${esc(l.phone)}</a>` : ''}${ig(l.social)}</div>
+    <div><input class="in" style="padding:9px 11px;font-size:13.5px" placeholder="Add a note" value="${esc(l.note)}" data-note></div>
+    <div><select class="stage" data-stage aria-label="Lead status">${STAGES.map(([v, n]) => `<option value="${v}" ${l.stage === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>`).join('');
+  $$('[data-stage]', el).forEach(s => s.onchange = async () => { const id = s.closest('.lead').dataset.id, l = LEADS.find(x => x.id === id); try { await api('lead', { id, stage: s.value }); if (l.stage === 'new' && s.value !== 'new' && ME.leads) ME.leads.fresh--; l.stage = s.value; toast('Saved'); } catch (e) { toast(e.message); } });
+  $$('[data-note]', el).forEach(i => i.onchange = async () => { const id = i.closest('.lead').dataset.id; try { await api('lead', { id, note: i.value }); LEADS.find(x => x.id === id).note = i.value; toast('Note saved'); } catch (e) { toast(e.message); } });
+}
+function csv() {
+  const cols = ['name', 'email', 'phone', 'vehicle', 'social', 'show', 'stage', 'note', 'assigned_at'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const body = [cols.join(','), ...LEADS.map(l => cols.map(c => q(l[c])).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/csv' })); a.download = 'torq-leads.csv'; a.click();
+}
+async function viewResults() {
+  const m = $('#main');
+  if (!has('results')) { m.innerHTML = locked('Offer results', 'Turbo and Redline sponsors put an offer in every ticket and see how many people viewed, clicked and used it.'); return; }
+  if (ME.account.status !== 'active') { m.innerHTML = pausedBanner(); return; }
+  m.innerHTML = '<div class="empty">Loading your results…</div>';
+  let r; try { r = await api('results'); } catch (e) { m.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  m.innerHTML = `<div class="fade"><div class="eyebrow">Offer results</div><h1>How your offer is doing</h1><p class="sub">Every ticket buyer sees your offer right after checkout. These numbers update live.</p>
+    <div class="card" style="padding:0">${r.offers.length ? r.offers.map(o => `<div class="offer"><div class="t"><h3>${esc(o.title)}</h3><div style="color:var(--dim);font-size:13.5px;margin-top:4px">${esc(o.event_name || 'TORQ show')}${o.code ? ` · code <span class="code">${esc(o.code)}</span>` : ''}</div></div>
+      <div class="m"><b>${(o.views || 0).toLocaleString()}</b><span>Views</span></div><div class="m"><b>${(o.clicks || 0).toLocaleString()}</b><span>Clicks · ${pct(o.clicks, o.views)}</span></div><div class="m"><b>${(o.claims || 0).toLocaleString()}</b><span>Codes used · ${pct(o.claims, o.views)}</span></div></div>`).join('')
+      : `<div class="empty"><h3>Your offer isn’t live yet</h3>Once TORQ sets up your offer for an upcoming show, its views, clicks and codes used will show here.</div>`}</div></div>`;
+}
+function viewHelp() {
+  $('#main').innerHTML = `<div class="fade"><div class="eyebrow">Help</div><h1>How TORQ Business works</h1><p class="sub">Quick answers, and how to reach the team.</p>
+  <div class="grid g2"><div class="card">
+    <div class="faq"><b>Where do my leads come from?</b><p>Car owners who register for TORQ shows and agree to hear from our sponsors. The TORQ team picks the best fits for your business and sends them to your Leads tab.</p></div>
+    <div class="faq"><b>How should I contact a lead?</b><p>Reach out by email, phone or Instagram, mention you’re a TORQ sponsor, then set the lead to Contacted, Booked or Not interested so you can keep track.</p></div>
+    <div class="faq"><b>What do the offer numbers mean?</b><p>Views are ticket buyers who saw your offer after checkout, clicks are people who opened it, and codes used are people who claimed it.</p></div>
+    <div class="faq"><b>Can I add someone from my team?</b><p>Yes. Email us their name and email and we’ll send them their own login.</p></div>
+    <div class="faq"><b>What happens if my sponsorship is paused or ends?</b><p>Your leads and results lock while it’s paused. If it ends, this login closes. Talk to us any time to renew.</p></div>
+  </div><div class="card"><h3>Talk to the TORQ team</h3><p class="sub" style="margin:8px 0 18px">We usually reply the same day.</p>
+    <a class="btn red" style="width:100%" href="mailto:support@torqevents.com">Email support@torqevents.com</a>
+    <a class="btn" style="width:100%;margin-top:10px" href="tel:+14709351840">Call +1 470-935-1840</a>
+    <button class="btn" style="width:100%;margin-top:10px" id="rt">Take the tour again</button></div></div></div>`;
+  $('#rt').onclick = () => { go('overview'); setTimeout(() => tour(false), 200); };
+}
+
+/* ---------------- first-time tour ---------------- */
+function tour(first) {
+  const steps = [
+    { el: '[data-tour="package"]', t: 'Your sponsorship', d: 'Your package, what you paid and your status live here. Active means everything is on.' },
+    { el: '[data-tour="included"]', t: 'What’s included', d: 'A check means it’s part of your package. Anything with a dash can be added by upgrading.' },
+    { el: '[data-tour="tab-leads"]', t: 'Leads', d: has('leads') ? 'Car owners TORQ sends you land here. Contact them and mark how it went.' : 'Redline sponsors get car owners from our shows sent here as leads.' },
+    { el: '[data-tour="tab-results"]', t: 'Offer results', d: has('results') ? 'See how many ticket buyers viewed, clicked and used your offer.' : 'Turbo and Redline sponsors see how their ticket offer performs here.' },
+    { el: '[data-tour="tab-help"]', t: 'Help', d: 'Answers to common questions and a direct line to the TORQ team.' },
+    { el: '[data-tour="menu"]', t: 'Your account', d: 'Change your password, sign out, or take this tour again any time.' },
+  ];
+  const finish = () => { $$('.tour-dim,.tour-hole,.tour-pop,.welcome').forEach(x => x.remove()); window.removeEventListener('resize', place); if (first) api('onboarded', {}).catch(() => {}); ME.user.onboarded = true; };
+  let i = 0, hole, pop, dim;
+  function place() {
+    const s = steps[i], t = $(s.el); if (!t) return next();
+    t.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    setTimeout(() => {
+      const r = t.getBoundingClientRect(), pad = 8;
+      Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+      pop.innerHTML = `<div class="st">STEP ${i + 1} OF ${steps.length}</div><h3>${s.t}</h3><p>${s.d}</p><div class="row"><div class="dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><span class="sp"></span><button class="link" data-a="skip">Skip</button><button class="btn sm red" data-a="next">${i === steps.length - 1 ? 'Done' : 'Next'}</button></div>`;
+      const pw = pop.offsetWidth, ph = pop.offsetHeight, below = r.bottom + 16 + ph < innerHeight;
+      pop.style.top = (below ? r.bottom + 16 : Math.max(12, r.top - ph - 16)) + 'px';
+      pop.style.left = Math.min(innerWidth - pw - 14, Math.max(14, r.left + r.width / 2 - pw / 2)) + 'px';
+    }, 180);
+  }
+  function next() { i++; if (i >= steps.length) return finish(); place(); }
+  function begin() {
+    dim = document.createElement('div'); dim.className = 'tour-dim'; hole = document.createElement('div'); hole.className = 'tour-hole'; pop = document.createElement('div'); pop.className = 'tour-pop';
+    document.body.append(dim, hole, pop);
+    pop.onclick = e => { const a = e.target.dataset.a; if (a === 'next') next(); if (a === 'skip') finish(); };
+    window.addEventListener('resize', place); place();
+  }
+  if (!first) return begin();
+  const w = document.createElement('div'); w.className = 'welcome';
+  w.innerHTML = `<div class="card fade"><img src="${LOGO}" alt="TORQ"><div class="eyebrow">Welcome to TORQ Business</div><h1>${esc(ME.account.name)}, you’re in.</h1><p class="sub" style="margin:10px 0 24px">This is your home for your TORQ sponsorship. Take a 30-second tour to see where everything is.</p>
+    <button class="btn red" style="width:100%" data-a="go">Show me around</button><button class="link" style="margin-top:14px" data-a="skip">Skip for now</button>${poweredBy.replace('class="powered"', 'class="powered" style="justify-content:center"')}</div>`;
+  document.body.appendChild(w);
+  w.onclick = e => { const a = e.target.dataset.a; if (a === 'go') { w.remove(); begin(); } if (a === 'skip') finish(); };
+}
+start();
+</script>
+</body>
+</html>

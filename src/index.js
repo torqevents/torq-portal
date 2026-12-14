@@ -15,6 +15,7 @@ import * as audience from './audience.js';
 import { runDueJobs } from './jobs.js';
 import * as tix from './tickets.js';
 import * as shows from './shows.js';
+import * as biz from './business.js';
 import { runTicketJobs } from './tickets-mail.js';
 import { json } from './lib/server.js';
 
@@ -32,6 +33,7 @@ const SITES = {
   ticket: '/tickets',
   media: '/media',
   join: '/join',
+  business: '/business',
   subscribe: '/join',
 };
 
@@ -80,6 +82,9 @@ export default {
     if (p === '/api/shows/save' && request.method === 'POST') return shows.save(c);
     if (p === '/api/shows/archive' && request.method === 'POST') return shows.archive(c);
     if (p === '/api/shows/announce' && request.method === 'POST') return shows.announce(c);
+
+    // TORQ Business Manager (sponsor logins, leads, results) and its team controls
+    if (p.startsWith('/api/biz/')) return biz.route(c, p.slice(9).replace(/\/$/, ''));
 
     // TORQ Tickets
     if (p.startsWith('/api/tix/')) {

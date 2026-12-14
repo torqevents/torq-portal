@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Business Manager · TORQ Team</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--amber:#ffb547;--amberbg:rgba(255,181,71,.12);--sans:'Manrope',system-ui,sans-serif;--display:'Sora','Manrope',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -140px,rgba(226,34,44,.16),transparent 70%)}
+a{color:var(--red2)}button{font:inherit;color:inherit}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}.top img{height:22px}
+.tag{font:800 10px var(--mono);letter-spacing:.2em;color:#fff;background:var(--red);border-radius:6px;padding:5px 8px 4px}
+.top .sp{flex:1}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:28px 22px 90px}
+.eyebrow{font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--red2)}
+h1{font:700 32px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 6px}h2{font:700 20px var(--display);margin:0}h3{font:700 16px var(--display);margin:0}
+.lede{color:var(--dim);margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:800 13.5px var(--sans);cursor:pointer;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--line2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}.btn.ghost{background:none}
+.btn.danger{color:var(--red2)}.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 22px}
+.tabs button{background:none;border:0;padding:12px 14px;font:700 14px var(--sans);color:var(--dim);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--text);border-color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.accts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.acct{cursor:pointer;transition:border-color .2s}.acct:hover{border-color:var(--line2)}
+.acct .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:6px;font:800 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.active{color:var(--ok);background:var(--okbg)}.pill.paused{color:var(--amber);background:var(--amberbg)}.pill.ended{color:var(--red2);background:var(--redbg)}
+.pkgname{font:800 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--red2)}
+.nums{display:flex;gap:18px;margin-top:14px;color:var(--dim);font-size:13px}.nums b{display:block;color:var(--text);font:800 20px var(--display)}
+label.l{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font:14px var(--sans);outline:none}.in:focus{border-color:var(--red)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form .full{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:600 13.5px var(--sans);cursor:pointer}
+.checks input{accent-color:var(--red)}
+.drawer-bg{position:fixed;inset:0;z-index:50;background:rgba(5,4,4,.7);backdrop-filter:blur(4px);display:flex;justify-content:flex-end}
+.drawer{width:min(640px,100%);height:100%;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:24px}
+.users .u{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.users .u:last-child{border-bottom:0}
+.users .u .who{flex:1;min-width:180px}.users .u .who span{display:block;color:var(--dim);font-size:12.5px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);padding:10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}td small{display:block;color:var(--dim);font-size:12.5px}
+tr.off td{opacity:.5}
+.ok{color:var(--ok);font:700 12px var(--sans)}.no{color:var(--dim2);font:700 12px var(--sans)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font:700 12px var(--sans);margin:2px 4px 2px 0}.chip button{background:none;border:0;color:var(--dim);cursor:pointer;padding:0 4px}
+.sticky{position:sticky;bottom:14px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1b1816ee;backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin-top:14px}
+.note{color:var(--dim);font-size:13px}.err{color:var(--red2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#1b1816;border:1px solid var(--line2);border-radius:10px;padding:11px 15px;font-weight:700}
+@media (max-width:640px){.form{grid-template-columns:1fr}td:nth-child(4),th:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><img src="/email/logo.png" alt="TORQ"><span class="tag">BUSINESS</span><span class="sp"></span><a class="btn sm" href="/">← Team Portal</a><a class="btn sm" href="/business" target="_blank" rel="noopener">Open sponsor login</a></header>
+<div class="wrap" id="app"><p class="note">Loading…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script>
+const sb = window.supabase.createClient("https://btsvcxenxtuvrvbgxdpe.supabase.co", "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-");
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+function token() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v && v.access_token) return v.access_token; } } } catch (e) {} return null; }
+async function api(path, body) { const r = await fetch('/api/biz/admin/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2800); }
+const money = c => c == null ? '' : '$' + (c / 100).toLocaleString('en-US');
+const fmt = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const STATUS = { active: 'Active', paused: 'Paused', ended: 'Ended' };
+const FEATN = { booth: 'Vendor booth', offer: 'Offer in every ticket', social: 'Social promotion', results: 'Offer results', leads: 'Customer leads' };
+let D = null, TAB = 'accounts', SUBS = null, OFFERS = null, SEL = new Set(), Q = '', ONLYOK = true;
+
+async function boot() {
+  window.torqMfaGate && window.torqMfaGate(sb);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="card"><div class="eyebrow">Team only</div><h1>Sign in first</h1><p class="lede">Sign in to the TORQ Team Portal, then open Business Manager again.</p><a class="btn red" href="/">Open the Team Portal</a></div>`; return; }
+  await load(); render();
+}
+async function load() { D = await api('accounts'); }
+function render() {
+  app.innerHTML = `<div class="eyebrow">Team · Sponsors</div><h1>TORQ Business Manager</h1><p class="lede">Give sponsors their own login, set their package and status, and send them leads from vehicle submissions.</p>
+    <div class="tabs"><button data-t="accounts">Businesses</button><button data-t="leads">Send leads</button><button data-t="offers">Ticket offers</button></div><div id="tab"></div>`;
+  $$('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === TAB); b.onclick = () => { TAB = b.dataset.t; render(); }; });
+  ({ accounts: tabAccounts, leads: tabLeads, offers: tabOffers })[TAB]();
+}
+function tabAccounts() {
+  const t = $('#tab');
+  t.innerHTML = `<div class="bar"><button class="btn red" id="new">+ New business</button><span class="note">${D.accounts.filter(a => a.status === 'active').length} active · ${D.accounts.length} total</span></div>
+    ${D.accounts.length ? `<div class="accts">${D.accounts.map(a => `<div class="card acct" data-id="${a.id}"><div class="row"><h3>${esc(a.name)}</h3><span class="pill ${a.status}">${STATUS[a.status]}</span></div>
+      <div style="margin-top:6px"><span class="pkgname">${esc(a.package_name)}</span> <span class="note">· ${a.price_cents != null ? money(a.price_cents) : 'custom price'}${a.shows_included ? ' · ' + a.shows_included + ' shows' : ''}</span></div>
+      <div class="nums"><div><b>${a.users.filter(u => !u.disabled).length}</b>logins</div><div><b>${a.leads.n || 0}</b>leads</div><div><b>${a.leads.fresh || 0}</b>not opened</div><div><b>${a.offers.reduce((s, o) => s + (o.claims || 0), 0)}</b>codes used</div></div></div>`).join('')}</div>`
+      : `<div class="card"><h2>No businesses yet</h2><p class="lede" style="margin-top:8px">Add your first sponsor, then add their login. They’ll get an email to set up their password.</p></div>`}`;
+  $('#new').onclick = () => edit(null);
+  $$('.acct').forEach(c => c.onclick = () => edit(D.accounts.find(a => a.id === c.dataset.id)));
+}
+function edit(a) {
+  const P = D.packages, isNew = !a;
+  a = a || { name: '', package: 'turbo', status: 'active', features: P.turbo.features, price_cents: P.turbo.price_cents, shows_included: P.turbo.shows, users: [] };
+  const bg = document.createElement('div'); bg.className = 'drawer-bg';
+  bg.innerHTML = `<div class="drawer"><div class="bar" style="justify-content:space-between"><div><div class="eyebrow">${isNew ? 'New business' : 'Business'}</div><h2>${esc(a.name || 'Add a sponsor')}</h2></div><button class="btn sm ghost" data-x>Close</button></div>
+    <div class="card"><div class="form">
+      <div class="full"><label class="l">Business name</label><input class="in" id="nm" value="${esc(a.name)}" placeholder="770 Auto Spa"></div>
+      <div><label class="l">Package</label><select class="in" id="pk">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${a.package === k ? 'selected' : ''}>${v.name}${v.price_cents ? ' · ' + money(v.price_cents) : ''}</option>`).join('')}</select></div>
+      <div><label class="l">Status</label><select class="in" id="st">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label class="l">Price they pay ($)</label><input class="in" id="pr" inputmode="decimal" value="${a.price_cents != null ? a.price_cents / 100 : ''}"></div>
+      <div><label class="l">Shows included</label><input class="in" id="sh" inputmode="numeric" value="${a.shows_included ?? ''}"></div>
+      <div><label class="l">Starts</label><input class="in" id="sd" type="date" value="${esc(a.starts_on || '')}"></div>
+      <div><label class="l">Ends</label><input class="in" id="ed" type="date" value="${esc(a.ends_on || '')}"></div>
+      <div class="full"><label class="l">What they get</label><div class="checks" id="fx">${Object.entries(FEATN).map(([k, n]) => `<label><input type="checkbox" value="${k}" ${a.features.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div><p class="note" style="margin:6px 0 0">Picking a package fills these in. Change them for a custom deal.</p></div>
+      <div class="full"><label class="l">Website</label><input class="in" id="ws" value="${esc(a.website || '')}" placeholder="https://"></div>
+      <div class="full"><label class="l">Team notes (sponsors never see these)</label><textarea class="in" id="no" rows="3">${esc(a.notes || '')}</textarea></div>
+    </div><p class="note" id="stn" style="margin:12px 0 0"></p>
+    <div class="bar" style="margin:16px 0 0"><button class="btn red" id="sv">${isNew ? 'Create business' : 'Save changes'}</button><span class="err" id="er"></span></div></div>
+    ${isNew ? '' : `<div class="card users" style="margin-top:14px"><h3>Logins</h3><p class="note" style="margin:4px 0 10px">Each person gets their own login. Adding someone emails them a link to set their password.</p>
+      ${a.users.map(u => `<div class="u" data-u="${u.id}"><div class="who"><b>${esc(u.name || u.email)}</b><span>${esc(u.email)} · ${u.disabled ? 'turned off' : u.activated_at ? 'last signed in ' + (fmt(u.last_login) || 'never') : 'invite sent ' + fmt(u.invited_at)}</span></div>
+        <button class="btn sm" data-a="resend">${u.activated_at ? 'Send reset link' : 'Resend invite'}</button><button class="btn sm" data-a="${u.disabled ? 'enable' : 'disable'}">${u.disabled ? 'Turn on' : 'Turn off'}</button><button class="btn sm danger" data-a="remove">Remove</button></div>`).join('') || '<p class="note">No logins yet.</p>'}
+      <div class="form" style="margin-top:14px"><div><input class="in" id="un" placeholder="Their name"></div><div><input class="in" id="ue" type="email" placeholder="Their email"></div></div>
+      <div class="bar" style="margin:10px 0 0"><button class="btn" id="ua">Add login and email invite</button><span class="err" id="uer"></span></div></div>
+      <div class="card" style="margin-top:14px"><h3>Remove this business</h3><p class="note" style="margin:6px 0 12px">To stop a sponsor’s access, set Status to <b>Ended</b>: everyone is signed out straight away and their history stays. Deleting removes the business, its logins and leads for good.</p><button class="btn danger" id="del">Delete business</button></div>`}
+  </div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.dataset.x !== undefined) close(); });
+  const stNote = () => { const v = $('#st', bg).value; $('#stn', bg).textContent = v === 'ended' ? 'Ended: their logins stop working and anyone signed in is signed out.' : v === 'paused' ? 'Paused: they can sign in, but leads and results are locked.' : 'Active: everything in their package is on.'; };
+  $('#st', bg).onchange = stNote; stNote();
+  $('#pk', bg).onchange = () => { const p = P[$('#pk', bg).value]; if (p.price_cents) $('#pr', bg).value = p.price_cents / 100; if (p.shows) $('#sh', bg).value = p.shows; $$('#fx input', bg).forEach(c => c.checked = p.features.includes(c.value)); };
+  $('#sv', bg).onclick = async () => {
+    const body = { id: isNew ? undefined : a.id, name: $('#nm', bg).value, package: $('#pk', bg).value, status: $('#st', bg).value, price: $('#pr', bg).value, shows_included: $('#sh', bg).value,
+      starts_on: $('#sd', bg).value, ends_on: $('#ed', bg).value, website: $('#ws', bg).value, notes: $('#no', bg).value, features: $$('#fx input:checked', bg).map(c => c.value) };
+    if (!isNew && body.status === 'ended' && a.status !== 'ended' && !confirm(`End ${a.name}'s sponsorship? Everyone on this account is signed out and can't sign in again until you set it back to Active.`)) return;
+    try { const r = await api('account', body); await load(); close(); render(); toast(isNew ? 'Business created. Now add their login.' : 'Saved'); if (isNew) edit(D.accounts.find(x => x.id === r.id)); }
+    catch (e) { $('#er', bg).textContent = e.message; }
+  };
+  if (isNew) return;
+  const refresh = async m => { await load(); close(); render(); edit(D.accounts.find(x => x.id === a.id)); if (m) toast(m); };
+  $('#ua', bg).onclick = async () => { $('#ua', bg).disabled = true; try { const r = await api('user', { action: 'add', account_id: a.id, name: $('#un', bg).value, email: $('#ue', bg).value }); refresh(r.sent ? 'Invite emailed.' : 'Login added, but the invite email did not send. Use Resend invite.'); } catch (e) { $('#uer', bg).textContent = e.message; $('#ua', bg).disabled = false; } };
+  $$('[data-u]', bg).forEach(row => row.onclick = async e => { const act = e.target.dataset.a; if (!act) return;
+    if (act === 'remove' && !confirm('Remove this login? They will be signed out and the login deleted.')) return;
+    try { const r = await api('user', { action: act, user_id: row.dataset.u }); refresh({ resend: r.sent ? 'Email sent.' : 'The email did not send. Try again.', disable: 'Login turned off and signed out.', enable: 'Login turned on.', remove: 'Login removed.' }[act]); } catch (er) { toast(er.message); } });
+  $('#del', bg).onclick = async () => { if (!confirm(`Delete ${a.name}? This removes the business, every login and every lead sent to them. This can’t be undone.`)) return; try { await api('account/delete', { id: a.id }); await load(); close(); render(); toast('Business deleted.'); } catch (e) { toast(e.message); } };
+}
+
+async function tabLeads() {
+  const t = $('#tab');
+  if (!D.accounts.some(a => a.status === 'active')) { t.innerHTML = `<div class="card"><h2>Add a business first</h2><p class="lede" style="margin-top:8px">Leads are sent to an active business. Create one on the Businesses tab.</p></div>`; return; }
+  if (!SUBS) { t.innerHTML = '<p class="note">Loading vehicle submissions…</p>'; try { SUBS = (await api('subs')).subs; } catch (e) { t.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; } }
+  const shows = [...new Set(SUBS.map(s => s.show).filter(Boolean))];
+  t.innerHTML = `<p class="lede">Pick cars and a business, then send them as leads. Only owners who ticked “share my details with TORQ sponsors” on the vehicle form can be sent.</p>
+    <div class="bar"><input class="in" id="q" placeholder="Search name, car or email" style="flex:1;min-width:220px" value="${esc(Q)}"><select class="in" id="sf" style="width:auto"><option value="">All shows</option>${shows.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+      <label class="checks"><label><input type="checkbox" id="ok" ${ONLYOK ? 'checked' : ''}>Only owners who opted in</label></label></div>
+    <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th style="width:34px"></th><th>Owner</th><th>Car</th><th>Show</th><th>Sharing</th><th>Sent to</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="sticky"><b id="cnt">0 selected</b><select class="in" id="to" style="width:auto"><option value="">Send to which business?</option>${D.accounts.filter(a => a.status === 'active').map(a => `<option value="${a.id}">${esc(a.name)} · ${esc(a.package_name)}${a.features.includes('leads') ? '' : ' (no leads in package)'}</option>`).join('')}</select><button class="btn red" id="send">Send as leads</button><span class="note" id="hint"></span></div>`;
+  const draw = () => {
+    const q = Q.toLowerCase(), sf = $('#sf').value;
+    const rows = SUBS.filter(s => (!ONLYOK || s.optin) && (!sf || s.show === sf) && (!q || [s.full_name, s.vehicle, s.email].join(' ').toLowerCase().includes(q)));
+    $('#rows').innerHTML = rows.map(s => `<tr class="${s.optin ? '' : 'off'}"><td><input type="checkbox" data-s="${s.id}" ${SEL.has(s.id) ? 'checked' : ''} ${s.optin ? '' : 'disabled'} aria-label="Select ${esc(s.full_name)}"></td>
+      <td><b>${esc(s.full_name)}</b><small>${esc(s.email)}</small></td><td>${esc(s.vehicle)}<small>${esc(s.status)}</small></td><td>${esc(s.show)}<small>${fmt(s.submitted_at)}</small></td>
+      <td>${s.optin ? '<span class="ok">OK to share</span>' : '<span class="no">Didn’t opt in</span>'}</td>
+      <td>${s.assigned.map(x => `<span class="chip">${esc(x.name)}<button data-un="${s.id}" data-acct="${x.account_id}" title="Take back this lead">×</button></span>`).join('') || '<span class="note">–</span>'}</td></tr>`).join('') || `<tr><td colspan="6" class="note" style="padding:24px">${ONLYOK ? 'No opted-in owners match. Owners can only opt in on the vehicle form from now on.' : 'Nothing matches.'}</td></tr>`;
+    $('#cnt').textContent = SEL.size + ' selected';
+    $$('[data-s]').forEach(c => c.onchange = () => { c.checked ? SEL.add(c.dataset.s) : SEL.delete(c.dataset.s); $('#cnt').textContent = SEL.size + ' selected'; });
+    $$('[data-un]').forEach(b => b.onclick = async () => { if (!confirm('Take this lead back from that business? It disappears from their Leads tab.')) return; await api('assign', { account_id: b.dataset.acct, submission_ids: [b.dataset.un], remove: true }); SUBS = null; await load(); tabLeads(); toast('Lead taken back.'); });
+  };
+  $('#q').oninput = e => { Q = e.target.value; draw(); }; $('#sf').onchange = draw; $('#ok').onchange = e => { ONLYOK = e.target.checked; draw(); };
+  $('#to').onchange = () => { const a = D.accounts.find(x => x.id === $('#to').value); $('#hint').textContent = a && !a.features.includes('leads') ? 'Their package doesn’t include leads, so they won’t see these until you turn Customer leads on.' : ''; };
+  $('#send').onclick = async () => {
+    if (!$('#to').value) return toast('Pick a business.'); if (!SEL.size) return toast('Select at least one car.');
+    $('#send').disabled = true;
+    try { const r = await api('assign', { account_id: $('#to').value, submission_ids: [...SEL] }); SEL.clear(); SUBS = null; await load(); tabLeads(); toast(`${r.added} lead${r.added === 1 ? '' : 's'} sent${r.skipped ? ` · ${r.skipped} skipped (no opt-in)` : ''}.`); }
+    catch (e) { toast(e.message); $('#send').disabled = false; }
+  };
+  draw();
+}
+async function tabOffers() {
+  const t = $('#tab');
+  t.innerHTML = '<p class="note">Loading ticket offers…</p>';
+  try { OFFERS = (await api('offers')).offers; } catch (e) { t.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  t.innerHTML = `<p class="lede">Link each sponsor offer from Tickets to its business, so the business sees its views, clicks and codes used. Create and edit offers in the Tickets tool.</p>
+    <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Offer</th><th>Show</th><th>Views · clicks · codes</th><th>Belongs to</th></tr></thead><tbody>${OFFERS.map(o => `<tr><td><b>${esc(o.title)}</b><small>${esc(o.sponsor)}${o.sample ? ' · sample' : ''}</small></td><td>${esc(o.event_name || '')}</td><td>${o.views} · ${o.clicks} · ${o.claims}</td>
+      <td><select class="in" data-o="${o.id}" style="min-width:180px"><option value="">Not linked</option>${D.accounts.map(a => `<option value="${a.id}" ${o.account_id === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="4" class="note" style="padding:24px">No ticket offers yet.</td></tr>'}</tbody></table></div>`;
+  $$('[data-o]').forEach(s => s.onchange = async () => { try { await api('offers', { offer_id: s.dataset.o, account_id: s.value || null }); await load(); toast('Saved'); } catch (e) { toast(e.message); } });
+}
+boot();
+</script>
+</body>
+</html>
