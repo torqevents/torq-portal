@@ -7,6 +7,7 @@ import * as cancel from './email/cancel.js';
 import * as notify from './email/notify.js';
 import * as events from './email/events.js';
 import * as decision from './email/decision.js';
+import * as interview from './email/interview.js';
 import * as unsubscribe from './unsubscribe.js';
 import { onRequest as hub } from './hub.js';
 import * as qr from './qr.js';
@@ -37,7 +38,7 @@ const SITES = {
   subscribe: '/join',
 };
 
-const EMAIL = { send, preview, templates, log, cancel, notify, events, decision };
+const EMAIL = { send, preview, templates, log, cancel, notify, events, decision, interview };
 const TIX = {
   event: tix.event, promo: tix.promo, checkout: tix.checkout, 'demo-pay': tix.demoPay, stripe: tix.stripeHook,
   order: tix.getOrder, ticket: tix.getTicket, offer: tix.offerTrack, find: tix.find, verify: tix.verify,
@@ -75,6 +76,9 @@ export default {
       return hub(c);
     }
     if (p === '/api/qr.png') return qr.onRequestGet(c);
+    // Careers interview invites: the applicant picks one of the two times the team offered.
+    if (p === '/api/interview') return request.method === 'POST' ? interview.publicPick(c) : interview.publicInfo(c);
+    if (p === '/api/interview/ics') return interview.publicIcs(c);
 
     // Events manager (one show record for tickets and every form)
     if (p === '/api/shows') return shows.publicList(c);

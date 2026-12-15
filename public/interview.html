@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070606">
+<title>Pick your interview time · TorqEvents</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070606;--panel2:#191615;--line:#262120;--line2:#3a3331;--text:#f5f1ec;--dim:#a39b94;--dim2:#6d6661;--red:#e2222c;--red2:#ff4d55;--ok:#34d27b;--sans:'Manrope',system-ui,sans-serif;--display:'Sora','Manrope',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,rgba(226,34,44,.16),transparent 70%),var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
+.card{width:min(460px,100%);background:linear-gradient(180deg,#151211,#0f0d0c);border:1px solid var(--line);border-radius:22px;padding:32px 28px;box-shadow:0 40px 100px -40px rgba(0,0,0,.9);animation:in .5s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}.brand img{height:24px}
+.tag{display:inline-flex;align-items:center;height:21px;font:700 10px/1 var(--mono);letter-spacing:.22em;color:#fff;background:var(--red);border-radius:6px;padding:0 7px 0 calc(7px + .22em);transform:skewX(-8deg)}
+h1{font:700 28px/1.12 var(--display);letter-spacing:-.025em;margin:0 0 8px}
+.sub{color:var(--dim);margin:0 0 22px}
+.slots{display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;color:var(--text);font:inherit;transition:border-color .2s,background .2s}
+.slot:hover{border-color:var(--line2)}
+.slot[aria-checked="true"]{border-color:var(--red);background:rgba(226,34,44,.1)}
+.slot:disabled{opacity:.45;cursor:not-allowed}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center}
+.slot[aria-checked="true"] .dot{border-color:var(--red)}.slot[aria-checked="true"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+.slot b{display:block;font:700 15.5px var(--sans)}.slot small{color:var(--dim);font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:20px;border:0;border-radius:12px;padding:15px 18px;font:800 15px var(--sans);cursor:pointer;color:#fff;background:linear-gradient(160deg,var(--red2),var(--red));box-shadow:0 10px 30px -10px rgba(226,34,44,.7);text-decoration:none}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);box-shadow:none;color:var(--text);margin-top:10px}
+.link{display:block;margin:16px auto 0;background:none;border:0;color:var(--dim);font:600 14px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--text)}
+.msg{margin-top:14px;font:600 14px var(--sans);min-height:1em;color:var(--red2)}
+.done{text-align:center}.done .big{width:62px;height:62px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:rgba(52,210,123,.12);color:var(--ok);font-size:30px}
+.when{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0 4px;font:700 16px var(--sans)}
+.foot{margin-top:24px;color:var(--dim2);font:700 10px var(--mono);letter-spacing:.2em;display:flex;align-items:center;gap:10px}.foot img{height:24px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="card" id="card" aria-live="polite"><div class="brand"><img src="/email/logo.png" alt="TORQ"><span class="tag">CAREERS</span></div><p class="sub">Loading your interview times…</p></div>
+  <div class="foot">POWERED BY <img src="/brand/torq-technologies.png" alt="TORQ Technologies"></div>
+</main>
+<script>
+{
+  const q = new URLSearchParams(location.search), t = q.get('t') || '';
+  let pick = q.get('pick') === '1' ? 1 : q.get('pick') === '0' ? 0 : null, D = null;
+  const card = document.getElementById('card');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const brand = '<div class="brand"><img src="/email/logo.png" alt="TORQ"><span class="tag">CAREERS</span></div>';
+  const say = (h, p) => { card.innerHTML = `${brand}<h1>${esc(h)}</h1><p class="sub" style="margin:0">${esc(p)}</p>`; };
+
+  function booked(d) {
+    const s = d.slots[d.chosen] || {};
+    card.innerHTML = `${brand}<div class="done"><div class="big" aria-hidden="true">✓</div><h1>You’re booked.</h1>
+      <p class="sub" style="margin:0">Your ${esc(d.role)} interview with TorqEvents is set for</p>
+      <div class="when">${esc(s.label)}</div>
+      <p class="sub" style="margin:10px 0 0">About ${esc(d.minutes)} minutes, over video. We sent a confirmation to your email${d.link ? ' with the video link' : ', and we’ll send the video link before the interview'}.</p>
+      ${d.link ? `<a class="btn" href="${esc(d.link)}" target="_blank" rel="noopener">Open the video link</a>` : ''}
+      <a class="btn ghost" href="/api/interview/ics?t=${encodeURIComponent(t)}">Add to my calendar</a></div>`;
+  }
+  function draw() {
+    if (D.status === 'booked') return booked(D);
+    if (D.status === 'neither') return say('Thanks for letting us know.', 'We’ll email you two new interview times soon.');
+    card.innerHTML = `${brand}<h1>Pick your interview time.</h1>
+      <p class="sub">Hi ${esc(D.first_name)}, choose the time that works for your <b>${esc(D.role)}</b> interview. It takes about ${esc(D.minutes)} minutes, over video. Times are Eastern Time.</p>
+      <div class="slots" role="radiogroup" aria-label="Interview times">${D.slots.map((s, i) => `<button type="button" class="slot" role="radio" aria-checked="${pick === i}" data-i="${i}" ${s.past ? 'disabled' : ''}><span class="dot" aria-hidden="true"></span><span><b>${esc(s.label)}</b>${s.past ? '<small>This time has passed</small>' : ''}</span></button>`).join('')}</div>
+      <button class="btn" id="go" ${pick == null || D.slots[pick].past ? 'disabled' : ''}>Confirm this time</button>
+      <button class="link" id="none">Neither time works</button>
+      <div class="msg" id="m" role="alert"></div>`;
+    card.querySelectorAll('.slot').forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+    document.getElementById('go').onclick = () => send(pick);
+    document.getElementById('none').onclick = () => send('none');
+  }
+  async function send(p) {
+    const go = document.getElementById('go'); if (go) go.disabled = true;
+    try {
+      const r = await fetch('/api/interview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t, pick: p }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && !j.status) throw new Error(j.error || 'That didn’t go through. Try again.');
+      D = { ...D, ...j }; draw();
+    } catch (e) { const m = document.getElementById('m'); if (m) m.textContent = e.message; if (go) go.disabled = false; }
+  }
+  (async () => {
+    if (!/^[a-f0-9]{48}$/.test(t)) return say('This link isn’t complete.', 'Open the button in your interview email again, or reply to that email and we’ll help.');
+    try {
+      const r = await fetch('/api/interview?t=' + encodeURIComponent(t)); const j = await r.json();
+      if (!r.ok) return say('This link isn’t active anymore.', j.error || 'Check your inbox for a newer email from TorqEvents.');
+      D = j; if (pick != null && D.slots[pick] && D.slots[pick].past) pick = null; draw();
+    } catch { say('We couldn’t load your times.', 'Check your connection and refresh this page.'); }
+  })();
+}
+</script>
+</body>
+</html>

@@ -577,5 +577,60 @@
     }
   }
 
-  window.TorqMail = { compose, notify, decide, parseRecipients, api, templates };
+  // Careers: offer two interview times. Resolves 'sent', 'hire' (skip the interview, send the welcome email) or 'cancel'.
+  // app = { id, full_name, email, job_title }. Times are entered and shown in Eastern Time.
+  const IV_CSS = `.iv-b{padding:16px 18px;display:grid;gap:12px;overflow:auto}.iv-b label{display:grid;gap:6px;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a39d95}
+.iv-b input,.iv-b select{background:#1b1816;border:1px solid #2a2622;border-radius:9px;color:#f3efe9;padding:11px 12px;font:15px Manrope,system-ui,sans-serif;color-scheme:dark;width:100%}
+.iv-b input:focus,.iv-b select:focus{outline:none;border-color:#e2222c}.iv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.iv-row{grid-template-columns:1fr}}
+.iv-note{font:13px/1.5 Manrope,sans-serif;color:#a39d95;margin:0}.iv-st{font:600 13px/1.5 Manrope,sans-serif;background:#1b1816;border:1px solid #2a2622;border-radius:9px;padding:10px 12px;color:#f3efe9}.iv-st b{color:#4ade80}.iv-err{color:#ff6b72;font:600 13px Manrope,sans-serif;min-height:1em;margin:0}`;
+  async function interview(app, opts = {}) {
+    if (!document.getElementById('dp-css')) { const st = document.createElement('style'); st.id = 'dp-css'; st.textContent = DP_CSS; document.head.appendChild(st); }
+    if (!document.getElementById('iv-css')) { const st = document.createElement('style'); st.id = 'iv-css'; st.textContent = IV_CSS; document.head.appendChild(st); }
+    let prior = null; try { prior = (await api('/interview?app_id=' + encodeURIComponent(app.id))).invite; } catch (e) {}
+    const pad = n => String(n).padStart(2, '0');
+    const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    const min = `${etNow.getFullYear()}-${pad(etNow.getMonth() + 1)}-${pad(etNow.getDate())}T${pad(etNow.getHours())}:${pad(etNow.getMinutes())}`;
+    const stLine = !prior ? '' : prior.status === 'booked' ? `<div class="iv-st">Already booked: <b>${esc(prior.slots[prior.chosen].label)}</b>. Sending new times cancels that booking link.</div>`
+      : prior.status === 'neither' ? `<div class="iv-st">${esc(app.full_name)} said neither of the last two times works. Pick two new ones.</div>`
+      : `<div class="iv-st">Times already sent (${esc(prior.slots.map(s => s.label).join(' or '))}), waiting for them to pick. Sending new times replaces them.</div>`;
+    return new Promise(done => {
+      const bg = document.createElement('div'); bg.className = 'dp-bg';
+      bg.innerHTML = `<div class="dp" role="dialog" aria-label="Schedule a virtual interview"><div class="dp-h"><h3>Schedule a virtual interview</h3><p>For <b>${esc(app.full_name)}</b> (${esc(app.email)})${app.job_title ? ' · ' + esc(app.job_title) : ''}<br>Pick two times. They choose one from the email and both of you get a confirmation.</p></div>
+        <div class="iv-b">${stLine}<div class="iv-row"><label>Option 1<input type="datetime-local" id="iv1" min="${min}" step="900"></label><label>Option 2<input type="datetime-local" id="iv2" min="${min}" step="900"></label></div>
+        <p class="iv-note">Times are Eastern Time.</p>
+        <div class="iv-row"><label>Length<select id="ivm"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label>
+        <label>Video link (optional)<input id="ivl" type="url" inputmode="url" placeholder="https://meet.google.com/…" value="${esc(prior && prior.link || '')}"></label></div>
+        <p class="iv-note">Google Meet, Zoom or Teams. They get it once they pick a time. Leave it empty to send it yourself later.</p><p class="iv-err" id="iver" role="alert"></p></div>
+        <div class="dp-b"><button class="dp-alt" data-a="cancel">Cancel</button>${opts.allowHire ? '<button class="dp-alt" data-a="hire">Skip interview, hire now</button>' : ''}<span class="sp"></span><button class="dp-send" data-a="next">Preview email</button></div></div>`;
+      const close = v => { bg.remove(); done(v); };
+      const err = t => { bg.querySelector('#iver').textContent = t; };
+      bg.addEventListener('click', async e => {
+        const a = e.target.closest('[data-a]');
+        if (!a) { if (e.target === bg) close('cancel'); return; }
+        if (a.dataset.a !== 'next') return close(a.dataset.a);
+        const body = { app_id: app.id, slots: [bg.querySelector('#iv1').value, bg.querySelector('#iv2').value], minutes: +bg.querySelector('#ivm').value, link: bg.querySelector('#ivl').value.trim() };
+        if (!body.slots[0] || !body.slots[1]) return err('Pick both times.');
+        if (body.slots[0] === body.slots[1]) return err('Pick two different times.');
+        if (body.link && !/^https:\/\//i.test(body.link)) return err('The video link must start with https://');
+        a.disabled = true; err('');
+        try {
+          const pv = await api('/interview', { ...body, preview: true });
+          bg.style.display = 'none';
+          const choice = await previewBox(pv, null);
+          if (choice !== 'send') { bg.style.display = ''; a.disabled = false; return; }
+          if (opts.beforeSend) await opts.beforeSend();
+          const r = await api('/interview', body);
+          if (!r.ok) { bg.style.display = ''; a.disabled = false; return err(r.error || 'The email did not send.'); }
+          flash((r.queued ? 'Interview email queued: ' : 'Interview times sent to ') + r.to, 'ok');
+          close('sent');
+        } catch (x) { bg.style.display = ''; a.disabled = false; err(x.message); }
+      });
+      document.body.appendChild(bg);
+      bg.querySelector('#iv1').focus();
+    });
+  }
+  // The latest interview invite for an applicant (or null), for showing its status.
+  async function interviewStatus(appId) { try { return (await api('/interview?app_id=' + encodeURIComponent(appId))).invite; } catch (e) { return null; } }
+
+  window.TorqMail = { compose, notify, decide, parseRecipients, api, templates, interview, interviewStatus };
 })();

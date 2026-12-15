@@ -382,6 +382,38 @@ Please reply to this email with a few times that work for you this week, and we'
 ${SIGN}`,
   },
   {
+    id: 'careers_interview_pick', group: 'Careers', name: 'Interview: pick a time',
+    subject: "{{first_name}}, pick a time for your {{role}} interview",
+    body: `Hi {{first_name}},
+
+Thank you for applying for the **{{role}}** position at TorqEvents. We'd like to meet you in a virtual interview.
+
+Pick the time that works best for you:
+
+[{{slot_1}}]({{pick_1}})
+
+[{{slot_2}}]({{pick_2}})
+
+The interview takes about {{minutes}} minutes, over video. Times are Eastern Time. If neither time works, open either button and tap **Neither time works**, and we'll send new options.
+
+${SIGN}`,
+  },
+  {
+    id: 'careers_interview_booked', group: 'Careers', name: 'Interview: time confirmed',
+    subject: "You're booked: {{role}} interview, {{slot}}",
+    body: `Hi {{first_name}},
+
+You're all set. Your virtual interview for the **{{role}}** position is on **{{slot}}** (Eastern Time) and takes about {{minutes}} minutes.
+
+{{join_line}}
+
+[Add to my calendar]({{ics_url}})
+
+Need to change the time? Reply to this email and we'll work it out.
+
+${SIGN}`,
+  },
+  {
     id: 'careers_offer', group: 'Careers', name: 'Offer / welcome',
     subject: "{{first_name}}, the {{role}} job is yours",
     body: `Hi {{first_name}},
