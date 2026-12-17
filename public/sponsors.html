@@ -697,14 +697,15 @@ function PublicForm(){
         <div class="section-num">03 / ON-SITE PRESENCE &amp; BOOTH SPACE</div>
         <div class="section-title">Booth &amp; activation</div>
         <div class="field" id="f-booth">
-          <label class="flabel">Would your brand like physical booth/activation space at the event?<span class="req">*</span></label>
+          <label class="flabel">Will you bring your own booth, or rent one from us?<span class="req">*</span></label>
+          <p class="fhint" style="margin:-2px 0 12px;color:var(--gray-dim,#8a8580);font-size:14px;line-height:1.5">Every sponsor gets a booth spot at the show. This question is about the booth itself: your own setup, or one from TORQ.</p>
           <div class="radio-grid">
-            <label class="opt-row"><input type="radio" name="boothInterest" value="yes"><span>Yes, we would like on-site booth space<span class="sub">Available as an optional add-on package; separate fees apply</span></span></label>
-            <label class="opt-row"><input type="radio" name="boothInterest" value="no"><span>No, we are strictly interested in promotional/brand exposure<span class="sub">Digital media, event banners, stage/merch placement</span></span></label>
+            <label class="opt-row"><input type="radio" name="boothInterest" value="no"><span>We'll bring our own booth<span class="sub">Your own tent, table, banners and display</span></span></label>
+            <label class="opt-row"><input type="radio" name="boothInterest" value="yes"><span>We'd like to rent a booth from TORQ<span class="sub">Adds $50 to your sponsorship</span></span></label>
           </div>
           <div class="err">Choose one.</div>
         </div>
-        <div class="conditional-block" id="boothBlock" hidden>
+        <div class="conditional-block" id="boothBlock">
           <div class="field" id="f-activation">
             <label class="flabel">Activation type<span class="req">*</span></label>
             <div class="check-grid">
@@ -759,7 +760,7 @@ function PublicForm(){
           <div class="policy-item"><div class="pt">Package purchase requirement</div><div class="pd">Submitting this inquiry does not guarantee placement. If your brand is approved, purchasing an authorized sponsorship package is required to secure deliverables and confirm your partnership spot.</div></div>
           <div class="policy-item"><div class="pt">Seasonal validity</div><div class="pd">Seasonal sponsorships apply exclusively to the specific season approved (e.g., Summer 2027). Participation in future seasons requires a separate registration and seasonal fee. Deliverables and fees do not roll over between seasons.</div></div>
           <div class="policy-item"><div class="pt">Annual package savings</div><div class="pd">Brands interested in multi-season presence may opt for an Annual Package, which covers all seasonal activations across a 12-month cycle at a consolidated rate with priority placement.</div></div>
-          <div class="policy-item"><div class="pt">Booth &amp; footprint add-ons</div><div class="pd">Physical booth space, vehicle displays, and specialized utility hookups are optional add-ons billed separately from baseline brand sponsorship packages.</div></div>
+          <div class="policy-item"><div class="pt">Booth rental</div><div class="pd">Every package includes a booth spot. Bring your own booth setup, or rent one from TORQ for an extra $50. Vehicle displays and utility hookups are billed separately.</div></div>
           <div class="policy-item"><div class="pt">Payment terms</div><div class="pd">Once an approved package is selected and invoiced, payments are non-refundable due to early promotional scheduling and production commitments.</div></div>
         </div>
         <label class="opt-row" style="align-items:flex-start;">
@@ -817,7 +818,7 @@ function bindPublicFormEvents(){
   form.querySelectorAll('input[name="boothInterest"]').forEach(r=>{
     r.addEventListener('change', ()=>{
       const boothBlock = document.getElementById('boothBlock');
-      boothBlock.hidden = document.querySelector('input[name="boothInterest"]:checked')?.value !== 'yes';
+      boothBlock.hidden = false; // every sponsor has a booth spot, so the booth details always apply
     });
   });
 
@@ -845,10 +846,10 @@ function bindPublicFormEvents(){
         season: sponsorshipType === 'seasonal' ? (fd.get('season')||'') : '',
         budget_range: fd.get('budget'),
         booth_interest: boothInterest,
-        activation_types: boothInterest === 'yes' ? fd.getAll('activation') : [],
-        space_needed: boothInterest === 'yes' ? (fd.get('space')||'') : '',
-        vehicle_spots: boothInterest === 'yes' ? (fd.get('vehicleSpots')||'').trim() : '',
-        special_requirements: boothInterest === 'yes' ? fd.getAll('requirements') : [],
+        activation_types: fd.getAll('activation'),
+        space_needed: fd.get('space')||'',
+        vehicle_spots: (fd.get('vehicleSpots')||'').trim(),
+        special_requirements: fd.getAll('requirements'),
         goals: fd.get('goals').trim(),
         promotional_assets: fd.get('assets').trim(),
         roi_evaluation: fd.get('roi').trim(),
@@ -891,10 +892,8 @@ function validateForm(form){
 
   const boothInterest = fd.get('boothInterest');
   check('f-booth', !!boothInterest);
-  if(boothInterest === 'yes'){
-    check('f-activation', fd.getAll('activation').length>0);
-    check('f-space', !!fd.get('space'));
-  }
+  check('f-activation', fd.getAll('activation').length>0);
+  check('f-space', !!fd.get('space'));
 
   check('f-goals', !!fd.get('goals') && fd.get('goals').trim().length>1);
   check('f-assets', !!fd.get('assets') && fd.get('assets').trim().length>1);
@@ -1196,9 +1195,9 @@ async function openInquiryModal(id){
           <div class="dt-item"><div class="dtl">Sponsorship type</div><div class="dtv">${sub.sponsorship_type==='annual'?'Annual Partnership':'Seasonal Sponsorship'}</div></div>
           <div class="dt-item"><div class="dtl">Target season</div><div class="dtv">${escapeHtml(sub.season)||'—'}</div></div>
           <div class="dt-item"><div class="dtl">Budget range</div><div class="dtv">${escapeHtml(sub.budget_range)}</div></div>
-          <div class="dt-item"><div class="dtl">Booth interest</div><div class="dtv">${sub.booth_interest==='yes'?'Yes — wants on-site space':'No — promotional exposure only'}</div></div>
+          <div class="dt-item"><div class="dtl">Booth</div><div class="dtv">${(sub.submitted_at||'') >= '2026-12-17T18:00' ? (sub.booth_interest==='yes'?'Renting a booth from TORQ (+$50)':'Bringing their own booth') : (sub.booth_interest==='yes'?'Wants on-site space (older form)':'Promotional exposure only (older form)')}</div></div>
 
-          ${sub.booth_interest==='yes' ? `
+          ${(sub.booth_interest==='yes' || (sub.submitted_at||'') >= '2026-12-17T18:00') ? `
           <div class="dt-item full"><div class="dtl">Activation types</div><div class="dtv">${chips(sub.activation_types)}</div></div>
           <div class="dt-item"><div class="dtl">Space needed</div><div class="dtv">${escapeHtml(sub.space_needed)||'—'}</div></div>
           <div class="dt-item"><div class="dtl">Vehicle spots</div><div class="dtv">${escapeHtml(sub.vehicle_spots)||'—'}</div></div>
