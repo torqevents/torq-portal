@@ -427,15 +427,13 @@ footer a{color:var(--dim)}
   <footer><div class="row"><div><img src="/email/logo.png" alt="TORQ" style="height:18px;opacity:.85;margin-bottom:10px">© <span id="yr"></span> TorqEvents, LLC · <a href="mailto:support@torqevents.com">support@torqevents.com</a></div>
     <div><a href="https://instagram.com/thetorqevents" target="_blank" rel="noopener">Instagram</a> · <a href="https://linktr.ee/torqevents" target="_blank" rel="noopener">All links</a> · <a href="https://tickets.torqevents.com">Tickets</a></div></div></footer>
 </div>
-<div class="mbar" id="mbar"><a class="cta" href="/apply">Apply to sponsor</a></div>
 
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
-const nav = document.getElementById('nav'), mbar = document.getElementById('mbar'), bg = document.getElementById('heroBg');
+const nav = document.getElementById('nav'), bg = document.getElementById('heroBg');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('scroll', () => {
   nav.classList.toggle('solid', scrollY > 30);
-  mbar.classList.toggle('on', scrollY > innerHeight * .7 && scrollY < document.body.scrollHeight - innerHeight * 1.6);
   if (!RM && scrollY < innerHeight) bg.style.transform = `scale(1.06) translateY(${scrollY * .25}px)`;
 }, { passive: true });
 // Headline: words rise in one after another.
