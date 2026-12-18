@@ -159,6 +159,7 @@ footer.f img{height:24px;vertical-align:middle;margin-left:8px}
 .wv-x{width:36px;height:36px;border-radius:50%;border:1px solid #2c2624;background:#151111;color:#fff;font-size:15px;cursor:pointer}
 .wv-x:hover{border-color:#e2222c}
 .wv-frame{position:relative;background:#000;aspect-ratio:16/9}.wv-frame video{width:100%;height:100%;display:block;background:#000}
+.wv-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:999px;padding:16px 26px;background:#e2222c;color:#fff;font:800 16px inherit;cursor:pointer;box-shadow:0 0 60px -10px rgba(226,34,44,.8)}
 .wv-sound{position:absolute;left:16px;top:16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:9px 14px;font:600 13px inherit;cursor:pointer}
 .wv-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,4,4,.88);padding:20px}
 .wv-end h3{font-size:28px;margin:0 0 6px}.wv-end p{color:#a49c99;margin:0 0 20px}.wv-end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -471,7 +472,7 @@ function walkVideo(first) {
   w.innerHTML = `<div class="wv-box" role="dialog" aria-modal="true" aria-label="TORQ Business walkthrough video">
     <div class="wv-top"><div class="wv-t">${TQ}<span class="tag">BUSINESS</span><b>Walkthrough</b></div><button class="wv-x" data-a="close" aria-label="Close video">✕</button></div>
     <div class="wv-frame"><video playsinline controls preload="auto" poster="/media/torq-business-walkthrough.jpg" src="/media/torq-business-walkthrough.mp4"></video>
-      <button class="wv-sound" hidden>🔊 Tap for sound</button>
+      <button class="wv-sound" aria-pressed="true">🔊 Sound on</button><button class="wv-start" hidden>▶ Play with sound</button>
       <div class="wv-end" hidden><h3>You’re all set.</h3><p>Everything in the video is ready for you now.</p><div class="row"><button class="btn red" data-a="close">Start using TORQ Business</button><button class="btn" data-a="replay">Watch again</button></div><button class="link" data-a="tour" style="margin-top:14px">Prefer a quick click-through tour?</button></div></div>
     <div class="wv-bot"><span>${first ? 'Welcome to TORQ Business. Here’s a 1-minute look at everything you can do.' : 'A 1-minute look at everything in TORQ Business.'}</span><button class="link" data-a="close">${first ? 'Skip video' : 'Close'}</button></div></div>`;
   document.body.appendChild(w);
@@ -483,11 +484,18 @@ function walkVideo(first) {
     if (a === 'close') close();
     if (a === 'replay') { end.hidden = true; v.currentTime = 0; v.play().catch(() => {}); }
     if (a === 'tour') close(() => { go('overview'); setTimeout(() => tour(false), 200); }); };
-  snd.onclick = () => { v.muted = false; snd.hidden = true; };
-  v.addEventListener('ended', () => { end.hidden = false; snd.hidden = true; });
+  const start = w.querySelector('.wv-start');
+  const label = () => { snd.textContent = v.muted ? '🔇 Sound off' : '🔊 Sound on'; snd.setAttribute('aria-pressed', String(!v.muted)); };
+  snd.onclick = () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = 1; label(); };
+  v.addEventListener('volumechange', label);
+  start.onclick = () => { start.hidden = true; v.muted = false; label(); v.play().catch(() => {}); };
+  v.addEventListener('ended', () => { end.hidden = false; });
   v.addEventListener('play', () => { end.hidden = true; });
   // Browsers only allow autoplay with sound sometimes; otherwise start muted and offer sound.
-  v.play().catch(() => { v.muted = true; snd.hidden = false; v.play().catch(() => { snd.hidden = true; }); });
+  // Sound is on by default. If the browser won't start a video with sound by itself,
+  // wait for one tap rather than playing silently.
+  v.muted = false; label();
+  v.play().catch(() => { start.hidden = false; });
 }
 
 /* ---------------- first-time tour ---------------- */
