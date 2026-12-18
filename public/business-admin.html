@@ -126,7 +126,7 @@ function edit(a, renew) {
   const bg = document.createElement('div'); bg.className = 'drawer-bg';
   bg.innerHTML = `<div class="drawer"><div class="bar" style="justify-content:space-between"><div><div class="eyebrow">${isNew ? 'New business' : 'Business'}</div><h2>${esc(a.name || 'Add a sponsor')}</h2></div><button class="btn sm ghost" data-x>Close</button></div>
     <div class="card"><div class="form">
-      <div class="full"><label class="l">Business name</label><input class="in" id="nm" value="${esc(a.name)}" placeholder="770 Auto Spa"></div>
+      <div class="full"><label class="l">Business name</label><input class="in" id="nm" value="${esc(a.name)}" placeholder="Northline Detail Co."></div>
       <div><label class="l">Package</label><select class="in" id="pk">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${a.package === k ? 'selected' : ''}>${v.name}${v.price_cents ? ' · ' + money(v.price_cents) : ''}</option>`).join('')}</select></div>
       <div><label class="l">Status</label><select class="in" id="st">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div><label class="l">Price they pay ($)</label><input class="in" id="pr" inputmode="decimal" value="${a.price_cents != null ? a.price_cents / 100 : ''}"></div>

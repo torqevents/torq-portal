@@ -151,6 +151,20 @@ footer.f img{height:24px;vertical-align:middle;margin-left:8px}
 @media (max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.lead{grid-template-columns:1fr 1fr}.offer{grid-template-columns:1fr 1fr 1fr}.offer .t{grid-column:1/-1}}
 @media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.lead{grid-template-columns:1fr}footer.f span{white-space:normal}.top .acct{display:none}main{padding:22px 16px 80px}.pkg .name{font-size:38px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wv{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;animation:wvIn .35s ease}
+@keyframes wvIn{from{opacity:0}to{opacity:1}}
+.wv-box{width:min(1100px,100%);background:#0b0909;border:1px solid #2c2624;border-radius:18px;overflow:hidden;box-shadow:0 40px 120px -30px rgba(0,0,0,.9),0 0 120px -50px rgba(226,34,44,.5)}
+.wv-top,.wv-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.wv-t{display:flex;align-items:center;gap:10px}.wv-t img{height:18px}.wv-t b{font:700 14px var(--display,inherit);color:#cfc8c6}
+.wv-x{width:36px;height:36px;border-radius:50%;border:1px solid #2c2624;background:#151111;color:#fff;font-size:15px;cursor:pointer}
+.wv-x:hover{border-color:#e2222c}
+.wv-frame{position:relative;background:#000;aspect-ratio:16/9}.wv-frame video{width:100%;height:100%;display:block;background:#000}
+.wv-sound{position:absolute;left:16px;top:16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:9px 14px;font:600 13px inherit;cursor:pointer}
+.wv-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,4,4,.88);padding:20px}
+.wv-end h3{font-size:28px;margin:0 0 6px}.wv-end p{color:#a49c99;margin:0 0 20px}.wv-end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wv-bot{color:#a49c99;font-size:13px;border-top:1px solid #1e1a19}
+.wv [hidden]{display:none!important}
+@media(max-width:640px){.wv{padding:0;align-items:center}.wv-box{border-radius:0;border-left:0;border-right:0}.wv-bot span{display:none}.wv-end{padding:10px}.wv-end h3{font-size:18px;margin-bottom:10px}.wv-end p{display:none}.wv-end .row{gap:8px}.wv-end .btn{padding:9px 14px;font-size:13px;min-height:0}.wv-end .link{margin-top:8px!important;font-size:12px}}
 </style>
 </head>
 <body>
@@ -289,7 +303,7 @@ async function start() {
   try { ME = await api('me'); } catch (e) { root.innerHTML = `<div class="auth"><div class="auth-card">${brand}<p class="msg err">${esc(e.message)}</p></div></div>`; return; }
   if (!ME.signedIn) return viewLogin();
   LEADS = null; shell();
-  if (!ME.user.onboarded) setTimeout(() => tour(true), 350);
+  if (!ME.user.onboarded) setTimeout(() => walkVideo(true), 350);
 }
 const has = f => ME.account.features.includes(f);
 const HOUSE = () => ME && ME.account.package === 'house';
@@ -314,9 +328,10 @@ function shell() {
 function menu() {
   const old = $('.menu'); if (old) return old.remove();
   const m = document.createElement('div'); m.className = 'menu';
-  m.innerHTML = `<div class="who"><b>${esc(ME.user.name || 'Your account')}</b><span>${esc(ME.user.email)}</span></div><button data-a="tour">Take the tour again</button><button data-a="reset">Change my password</button><button data-a="out">Sign out</button>`;
+  m.innerHTML = `<div class="who"><b>${esc(ME.user.name || 'Your account')}</b><span>${esc(ME.user.email)}</span></div><button data-a="video">Watch the walkthrough video</button><button data-a="tour">Take the tour again</button><button data-a="reset">Change my password</button><button data-a="out">Sign out</button>`;
   document.body.appendChild(m);
   m.onclick = async e => { const a = e.target.dataset.a; if (!a) return; m.remove();
+    if (a === 'video') walkVideo(false);
     if (a === 'tour') { go('overview'); setTimeout(() => tour(false), 200); }
     if (a === 'reset') { await api('forgot', { email: ME.user.email }); toast('We emailed you a link to choose a new password.'); }
     if (a === 'out') { await api('logout', {}); ME = null; viewLogin('You’re signed out.'); } };
@@ -441,8 +456,38 @@ function viewHelp() {
   </div><div class="card"><h3>Talk to the ${TQ} team</h3><p class="sub" style="margin:8px 0 18px">We usually reply the same day.</p>
     <a class="btn red" style="width:100%" href="mailto:support@torqevents.com">Email support@torqevents.com</a>
     <a class="btn" style="width:100%;margin-top:10px" href="tel:+14709351840">Call +1 470-935-1840</a>
+    <button class="btn" style="width:100%;margin-top:10px" id="rv">Watch the walkthrough video</button>
     <button class="btn" style="width:100%;margin-top:10px" id="rt">Take the tour again</button></div></div></div>`;
+  $('#rv').onclick = () => walkVideo(false);
   $('#rt').onclick = () => { go('overview'); setTimeout(() => tour(false), 200); };
+}
+
+/* ---------------- walkthrough video ----------------
+   Plays the first time a business signs in. They can close it any time; closing or finishing
+   counts as onboarded. It can be watched again from Help or the account menu. */
+function walkVideo(first) {
+  if ($('.wv')) return;
+  const w = document.createElement('div'); w.className = 'wv';
+  w.innerHTML = `<div class="wv-box" role="dialog" aria-modal="true" aria-label="TORQ Business walkthrough video">
+    <div class="wv-top"><div class="wv-t">${TQ}<span class="tag">BUSINESS</span><b>Walkthrough</b></div><button class="wv-x" data-a="close" aria-label="Close video">✕</button></div>
+    <div class="wv-frame"><video playsinline controls preload="auto" poster="/media/torq-business-walkthrough.jpg" src="/media/torq-business-walkthrough.mp4"></video>
+      <button class="wv-sound" hidden>🔊 Tap for sound</button>
+      <div class="wv-end" hidden><h3>You’re all set.</h3><p>Everything in the video is ready for you now.</p><div class="row"><button class="btn red" data-a="close">Start using TORQ Business</button><button class="btn" data-a="replay">Watch again</button></div><button class="link" data-a="tour" style="margin-top:14px">Prefer a quick click-through tour?</button></div></div>
+    <div class="wv-bot"><span>${first ? 'Welcome to TORQ Business. Here’s a 1-minute look at everything you can do.' : 'A 1-minute look at everything in TORQ Business.'}</span><button class="link" data-a="close">${first ? 'Skip video' : 'Close'}</button></div></div>`;
+  document.body.appendChild(w);
+  const v = w.querySelector('video'), snd = w.querySelector('.wv-sound'), end = w.querySelector('.wv-end');
+  const close = then => { try { v.pause(); } catch {} w.remove(); document.removeEventListener('keydown', esc_); if (first) { api('onboarded', {}).catch(() => {}); ME.user.onboarded = true; } if (then) then(); };
+  const esc_ = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc_);
+  w.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (e.target === w) return close();
+    if (a === 'close') close();
+    if (a === 'replay') { end.hidden = true; v.currentTime = 0; v.play().catch(() => {}); }
+    if (a === 'tour') close(() => { go('overview'); setTimeout(() => tour(false), 200); }); };
+  snd.onclick = () => { v.muted = false; snd.hidden = true; };
+  v.addEventListener('ended', () => { end.hidden = false; snd.hidden = true; });
+  v.addEventListener('play', () => { end.hidden = true; });
+  // Browsers only allow autoplay with sound sometimes; otherwise start muted and offer sound.
+  v.play().catch(() => { v.muted = true; snd.hidden = false; v.play().catch(() => { snd.hidden = true; }); });
 }
 
 /* ---------------- first-time tour ---------------- */
@@ -450,7 +495,7 @@ function tour(first) {
   const steps = [
     { el: '[data-tour="package"]', t: 'Your sponsorship', d: 'Your package, what you paid and your status live here. Active means everything is on.' },
     { el: '[data-tour="included"]', t: 'What’s included', d: 'A check means it’s part of your package. Anything with a dash can be added by upgrading.' },
-    { el: '[data-tour="tab-leads"]', t: 'Leads', d: has('leads') ? 'Car owners TORQ sends you land here. Contact them and mark how it went.' : 'Redline sponsors get car owners from our shows sent here as leads.' },
+    { el: '[data-tour="tab-leads"]', t: 'Leads', d: has('leads') ? 'Car owners TORQ sends you land here. Contact them and mark how it went.' : 'Turbo and Redline sponsors get car owners from our shows sent here as leads.' },
     { el: '[data-tour="tab-results"]', t: 'Your offer', d: has('offer') ? 'Create your one ticket offer here, see exactly how buyers see it, and track views, clicks and codes used.' : 'Turbo and Redline sponsors put an offer in every ticket and track it here.' },
     { el: '[data-tour="tab-help"]', t: 'Help', d: 'Answers to common questions and a direct line to the TORQ team.' },
     { el: '[data-tour="menu"]', t: 'Your account', d: 'Change your password, sign out, or take this tour again any time.' },
