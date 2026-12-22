@@ -353,7 +353,7 @@ function overview() {
     <div class="grid g2">
       <div class="card pkg" data-tour="package"><span class="pill ${esc(a.status)}">${STATUS[a.status] || a.status}</span>
         <div class="name">${esc(a.package_name)}</div><div class="price">${HOUSE() ? 'The owner account, with every feature on' : a.price_cents != null ? money(a.price_cents) + ' sponsorship' : 'Custom sponsorship'}</div>
-        <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Active until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
+        <div class="kv">${a.shows_included ? `<div><span>Shows included</span><b>${a.shows_included}</b></div>` : ''}${Object.keys(a.seasons || {}).length ? `<div><span>Your seasons</span><b>${Object.entries(a.seasons).sort((x, y) => { const o = k => { const [s, yr] = k.split('-'); return +yr * 10 + ['spring', 'summer', 'fall', 'winter'].indexOf(s); }; return o(x[0]) - o(y[0]); }).map(([k, n]) => { const [s, yr] = k.split('-'); return `${s[0].toUpperCase() + s.slice(1)} ${yr} · ${n} show${n === 1 ? '' : 's'}`; }).join('<br>')}</b></div>` : ''}${a.starts_on ? `<div><span>Started</span><b>${fmtDate(a.starts_on)}</b></div>` : ''}${a.ends_on ? `<div><span>Active until</span><b>${fmtDate(a.ends_on)}</b></div>` : ''}<div><span>Business</span><b>${esc(a.name)}</b></div></div></div>
       <div class="card" data-tour="included"><h3 style="margin-bottom:4px">What’s included</h3>${featList}</div>
     </div>
     <div class="grid ${HOUSE() && !has('leads') ? 'g2' : 'g3'}" style="margin-top:16px">

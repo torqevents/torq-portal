@@ -132,10 +132,18 @@ const features = a => { try { const f = JSON.parse(a.features || 'null'); if (Ar
 const todayET = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 const daysLeft = a => a.ends_on ? Math.round((Date.parse(a.ends_on + 'T00:00:00Z') - Date.parse(todayET() + 'T00:00:00Z')) / 864e5) : null;
 export function effStatus(a) { if (a.status === 'ended') return 'ended'; if (a.ends_on && a.ends_on < todayET()) return 'ended'; return a.status; }
+// Seasons a sponsor is booked for, e.g. { "spring-2027": 1, "fall-2027": 2 }. TorqEvents runs 2 shows a season.
+const SEASON_KEY = /^(spring|summer|fall|winter)-20\d\d$/;
+function seasonsIn(v) {
+  let o = v; if (typeof o === 'string') { try { o = JSON.parse(o); } catch { o = null; } }
+  const out = {}; if (!o || typeof o !== 'object') return out;
+  for (const [k, n] of Object.entries(o)) { const c = parseInt(n, 10); if (SEASON_KEY.test(k) && c >= 1) out[k] = Math.min(2, c); }
+  return out;
+}
 function acctOut(a) {
   const pk = PACKAGES[a.package] || PACKAGES.custom;
   return { id: a.id, name: a.name, package: a.package, package_name: pk.name, price_cents: a.price_cents ?? pk.price_cents, status: effStatus(a), set_status: a.status, days_left: daysLeft(a), expired: a.status !== 'ended' && effStatus(a) === 'ended',
-    shows_included: a.shows_included ?? pk.shows, features: features(a), starts_on: a.starts_on, ends_on: a.ends_on, website: a.website, logo_url: a.logo_url };
+    shows_included: a.shows_included ?? pk.shows, seasons: seasonsIn(a.seasons), features: features(a), starts_on: a.starts_on, ends_on: a.ends_on, website: a.website, logo_url: a.logo_url };
 }
 
 /* ---------------- emails ---------------- */
@@ -326,19 +334,21 @@ async function adminSaveAccount({ request, env }) {
   const status = ['active', 'paused', 'ended'].includes(p.status) ? p.status : 'active';
   const feats = Array.isArray(p.features) ? p.features.filter(f => FEATURES.includes(f)) : PACKAGES[pkg].features;
   const price = p.price === '' || p.price == null ? null : Math.round(Number(String(p.price).replace(/[$,]/g, '')) * 100);
-  const shows = p.shows_included === '' || p.shows_included == null ? null : Math.max(0, Math.min(99, parseInt(p.shows_included, 10) || 0));
-  const fields = [name, pkg, Number.isFinite(price) ? price : null, status, shows, JSON.stringify(feats), str(p.starts_on, 10) || null, str(p.ends_on, 10) || null, str(p.website, 200) || null, str(p.notes, 2000) || null, now()];
+  const seasons = seasonsIn(p.seasons), booked = Object.values(seasons).reduce((t, n) => t + n, 0);
+  // When seasons are picked, the show count is simply the total of the shows booked in them.
+  const shows = booked ? booked : p.shows_included === '' || p.shows_included == null ? null : Math.max(0, Math.min(99, parseInt(p.shows_included, 10) || 0));
+  const fields = [name, pkg, Number.isFinite(price) ? price : null, status, shows, booked ? JSON.stringify(seasons) : null, JSON.stringify(feats), str(p.starts_on, 10) || null, str(p.ends_on, 10) || null, str(p.website, 200) || null, str(p.notes, 2000) || null, now()];
   let id = str(p.id, 40);
   if (id) {
     const before = await env.DB.prepare('SELECT status FROM biz_accounts WHERE id = ?').bind(id).first();
     if (!before) return json({ error: 'Account not found.' }, 404);
-    await env.DB.prepare('UPDATE biz_accounts SET name=?, package=?, price_cents=?, status=?, shows_included=?, features=?, starts_on=?, ends_on=?, website=?, notes=?, updated_at=? WHERE id = ?').bind(...fields, id).run();
+    await env.DB.prepare('UPDATE biz_accounts SET name=?, package=?, price_cents=?, status=?, shows_included=?, seasons=?, features=?, starts_on=?, ends_on=?, website=?, notes=?, updated_at=? WHERE id = ?').bind(...fields, id).run();
     // Ending a sponsorship signs everyone on that account out straight away.
     if (status === 'ended') await env.DB.prepare('DELETE FROM biz_sessions WHERE user_id IN (SELECT id FROM biz_users WHERE account_id = ?)').bind(id).run();
     if (before.status !== status) await audit(env, id, me.email, 'status', { from: before.status, to: status });
   } else {
     id = rid('ba_');
-    await env.DB.prepare('INSERT INTO biz_accounts (name, package, price_cents, status, shows_included, features, starts_on, ends_on, website, notes, updated_at, id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(...fields, id, me.email, now()).run();
+    await env.DB.prepare('INSERT INTO biz_accounts (name, package, price_cents, status, shows_included, seasons, features, starts_on, ends_on, website, notes, updated_at, id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(...fields, id, me.email, now()).run();
     await audit(env, id, me.email, 'created', { name, pkg });
   }
   return json({ ok: true, id });

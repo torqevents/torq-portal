@@ -29,6 +29,17 @@ h1{font:700 32px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 6px}h2{fo
 .sumc.on{border-color:var(--red)}.sumc.soon b{color:var(--amber)}.sumc.active b{color:var(--ok)}.sumc.ended b{color:var(--red2)}
 @media (max-width:760px){.sum{grid-template-columns:repeat(2,1fr)}}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seas{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.seas .yr{display:inline-flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seas .yr button{background:none;border:0;color:var(--dim);font:800 15px var(--sans);width:30px;height:30px;border-radius:50%;cursor:pointer}.seas .yr button:hover{color:var(--text);background:var(--panel2)}
+.seas .yr b{font:800 14px var(--display);padding:0 6px}
+.sz{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:700 13px var(--sans);color:var(--dim);cursor:pointer}.sz b{color:var(--text);margin-left:6px}
+.sz.on{border-color:var(--red);color:var(--text);background:var(--redbg)}
+.sbadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.sb{font:800 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 8px}.sb i{font-style:normal;color:var(--red2);margin-left:5px}
+.sgrid{display:grid;gap:8px}.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px}
+.srow b{font:700 14px var(--sans)}.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--dim);font:700 12.5px var(--sans);padding:7px 11px;border-radius:7px;cursor:pointer}.seg button.on{background:var(--red);color:#fff}.seg button.on[data-v="0"]{background:var(--panel2);color:var(--text)}
+.syrs{display:flex;gap:6px;margin-bottom:10px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 22px}
 .tabs button{background:none;border:0;padding:12px 14px;font:700 14px var(--sans);color:var(--dim);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--text);border-color:var(--red)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -102,21 +113,37 @@ function state(a) {
   return { key: 'active', label: 'Active', cls: 'active', line: a.ends_on ? 'Active until ' + fmtD(a.ends_on) : 'No end date set' };
 }
 let AF = 'all';
+/* Seasons: TorqEvents runs 4 seasons a year with 2 shows each. */
+const SEASONS = [['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']];
+const etNow = () => new Date(Date.now() - 5 * 3600e3);
+const SEASON_YEAR0 = etNow().getUTCFullYear() + (etNow().getUTCMonth() >= 10 ? 1 : 0); // from November, plan next year
+let SY = SEASON_YEAR0, SF = 'all';
+const sLabel = k => { const [s, y] = k.split('-'); return (SEASONS.find(x => x[0] === s) || [, s])[1] + ' ' + y; };
+const sOrder = k => { const [s, y] = k.split('-'); return +y * 10 + SEASONS.findIndex(x => x[0] === s); };
+const showsTxt = n => n + ' show' + (n === 1 ? '' : 's');
 function tabAccounts() {
   const t = $('#tab'), ORDER = { soon: 0, active: 1, paused: 2, ended: 3 };
   const all = D.accounts.map(a => ({ a, s: state(a) })).sort((x, y) => ORDER[x.s.key] - ORDER[y.s.key] || (x.a.days_left ?? 1e9) - (y.a.days_left ?? 1e9) || x.a.name.localeCompare(y.a.name));
   const n = k => all.filter(x => x.s.key === k).length;
-  const shown = all.filter(x => AF === 'all' || x.s.key === AF);
+  const shown = all.filter(x => (AF === 'all' || x.s.key === AF) && (SF === 'all' || (x.a.seasons || {})[SF]));
+  const inS = k => all.filter(x => (x.a.seasons || {})[k]).length;
   t.innerHTML = `<div class="sum">${[['all', 'All', all.length], ['active', 'Active', n('active')], ['soon', `Ending within ${SOON} days`, n('soon')], ['paused', 'Paused', n('paused')], ['ended', 'Ended', n('ended')]].map(([k, l, c]) => `<button class="sumc ${k} ${AF === k ? 'on' : ''}" data-f="${k}"><b>${c}</b><span>${l}</span></button>`).join('')}</div>
+    <div class="seas"><span class="yr"><button data-yr="-1" aria-label="Previous year">‹</button><b>${SY}</b><button data-yr="1" aria-label="Next year">›</button></span>
+      <button class="sz ${SF === 'all' ? 'on' : ''}" data-s="all">All seasons</button>
+      ${SEASONS.map(([k, l]) => { const key = k + '-' + SY; return `<button class="sz ${SF === key ? 'on' : ''}" data-s="${key}">${l} ${SY}<b>${inS(key)}</b></button>`; }).join('')}</div>
+    ${SF !== 'all' ? `<p class="note" style="margin:-6px 0 14px">${shown.length} sponsor${shown.length === 1 ? '' : 's'} in ${sLabel(SF)} · ${showsTxt(shown.reduce((t, x) => t + (x.a.seasons[SF] || 0), 0))} booked in total</p>` : ''}
     <div class="bar"><button class="btn red" id="new">+ New business</button></div>
     ${shown.length ? `<div class="accts">${shown.map(({ a, s: st }) => `<div class="card acct" data-id="${a.id}"><div class="row"><h3>${esc(a.name)}</h3><span class="pill ${st.cls}">${esc(st.label)}</span></div>
       <div style="margin-top:6px"><span class="pkgname">${esc(a.package_name)}</span> <span class="note">· ${a.price_cents != null ? money(a.price_cents) : 'custom price'}${a.shows_included ? ' · ' + a.shows_included + ' shows' : ''}</span></div>
       <div class="note" style="margin-top:6px">${esc(st.line)}</div>
+      ${Object.keys(a.seasons || {}).length ? `<div class="sbadges">${Object.entries(a.seasons).sort((x, y) => sOrder(x[0]) - sOrder(y[0])).map(([k, n]) => `<span class="sb ${SF === k ? 'on' : ''}">${sLabel(k)}<i>${n}×</i></span>`).join('')}</div>` : ''}
       <div class="nums"><div><b>${a.users.filter(u => !u.disabled).length}</b>logins</div><div><b>${a.leads.n || 0}</b>leads</div><div><b>${a.offers.reduce((s, o) => s + (o.claims || 0), 0)}</b>codes used</div></div>
       ${st.key === 'soon' || st.key === 'ended' ? `<div class="bar" style="margin:14px 0 0"><button class="btn sm red" data-renew="${a.id}">Renew</button></div>` : ''}</div>`).join('')}</div>`
       : D.accounts.length ? `<div class="card"><p class="note">Nothing here.</p></div>` : `<div class="card"><h2>No businesses yet</h2><p class="lede" style="margin-top:8px">Add your first sponsor, then add their login. They’ll get an email to set up their password.</p></div>`}`;
   $('#new').onclick = () => edit(null);
   $$('.sumc').forEach(b => b.onclick = () => { AF = b.dataset.f; tabAccounts(); });
+  $$('.sz').forEach(b => b.onclick = () => { SF = b.dataset.s; tabAccounts(); });
+  $$('[data-yr]').forEach(b => b.onclick = () => { SY += +b.dataset.yr; if (SF !== 'all') SF = SF.split('-')[0] + '-' + SY; tabAccounts(); });
   $$('.acct').forEach(c => c.onclick = e => { const a = D.accounts.find(x => x.id === c.dataset.id); edit(a, !!e.target.dataset.renew); });
 }
 function edit(a, renew) {
@@ -130,6 +157,9 @@ function edit(a, renew) {
       <div><label class="l">Package</label><select class="in" id="pk">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${a.package === k ? 'selected' : ''}>${v.name}${v.price_cents ? ' · ' + money(v.price_cents) : ''}</option>`).join('')}</select></div>
       <div><label class="l">Status</label><select class="in" id="st">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div><label class="l">Price they pay ($)</label><input class="in" id="pr" inputmode="decimal" value="${a.price_cents != null ? a.price_cents / 100 : ''}"></div>
+      <div class="full"><label class="l">Seasons and shows</label>
+        <div class="syrs" id="syrs"></div><div class="sgrid" id="sgrid"></div>
+        <p class="note" id="stot" style="margin:8px 0 0"></p></div>
       <div><label class="l">Shows included</label><input class="in" id="sh" inputmode="numeric" value="${a.shows_included ?? ''}"></div>
       <div><label class="l">Starts</label><input class="in" id="sd" type="date" value="${esc(a.starts_on || '')}"></div>
       <div><label class="l">Active until</label><input class="in" id="ed" type="date" value="${esc(a.ends_on || '')}">
@@ -152,14 +182,28 @@ function edit(a, renew) {
   bg.addEventListener('click', e => { if (e.target === bg || e.target.dataset.x !== undefined) close(); });
   const stNote = () => { const v = $('#st', bg).value; $('#stn', bg).textContent = v === 'ended' ? 'Ended: their logins stop working and anyone signed in is signed out.' : v === 'paused' ? 'Paused: they can sign in, but leads and results are locked.' : 'Active: everything in their package is on.'; };
   $('#st', bg).onchange = stNote; stNote();
+  // seasons editor
+  const SEAS = { ...(a.seasons || {}) }; let EY = SY;
+  const years = () => [...new Set([SEASON_YEAR0, SEASON_YEAR0 + 1, EY, ...Object.keys(SEAS).map(k => +k.split('-')[1])])].sort();
+  const drawSeasons = () => {
+    $('#syrs', bg).innerHTML = years().map(y => `<button type="button" class="btn sm ${y === EY ? 'red' : ''}" data-ey="${y}">${y}${Object.keys(SEAS).some(k => k.endsWith('-' + y)) ? ' •' : ''}</button>`).join('');
+    $('#sgrid', bg).innerHTML = SEASONS.map(([k, l]) => { const key = k + '-' + EY, n = SEAS[key] || 0;
+      return `<div class="srow"><b>${l} ${EY}</b><span class="seg" data-k="${key}">${[[0, 'Not in'], [1, '1 show'], [2, '2 shows']].map(([v, t]) => `<button type="button" data-v="${v}" class="${n === v ? 'on' : ''}">${t}</button>`).join('')}</span></div>`; }).join('');
+    const keys = Object.keys(SEAS).sort((x, y) => sOrder(x) - sOrder(y)), tot = keys.reduce((t, k) => t + SEAS[k], 0);
+    $('#stot', bg).textContent = tot ? `Booked: ${keys.map(k => sLabel(k) + ' (' + showsTxt(SEAS[k]) + ')').join(', ')}. ${showsTxt(tot)} in total.` : 'Pick the seasons they’re sponsoring and how many shows in each. Each season has 2 shows.';
+    const sh = $('#sh', bg); if (tot) { sh.value = tot; sh.readOnly = true; sh.title = 'Counted from the seasons above'; } else { sh.readOnly = false; sh.title = ''; }
+    $$('[data-ey]', bg).forEach(b => b.onclick = () => { EY = +b.dataset.ey; drawSeasons(); });
+    $$('.seg', bg).forEach(g => g.onclick = e => { const v = e.target.dataset.v; if (v == null) return; if (+v) SEAS[g.dataset.k] = +v; else delete SEAS[g.dataset.k]; drawSeasons(); });
+  };
+  drawSeasons();
   const today = iso(new Date());
   $$('[data-ext]', bg).forEach(b => b.onclick = () => { const cur = $('#ed', bg).value; $('#ed', bg).value = plus(cur && cur > today ? cur : today, +b.dataset.ext); if ($('#st', bg).value === 'ended') { $('#st', bg).value = 'active'; stNote(); } });
   $('[data-clr]', bg).onclick = () => { $('#ed', bg).value = ''; };
   if (renew) { const e = $('#ed', bg); e.scrollIntoView({ block: 'center' }); e.focus(); if ($('#st', bg).value === 'ended' && a.expired) { $('#st', bg).value = 'active'; stNote(); } $('#stn', bg).textContent = 'Renewing: pick the new active-until date, then save.'; }
-  $('#pk', bg).onchange = () => { const p = P[$('#pk', bg).value]; if (p.price_cents) $('#pr', bg).value = p.price_cents / 100; if (p.shows) $('#sh', bg).value = p.shows; $$('#fx input', bg).forEach(c => c.checked = p.features.includes(c.value)); };
+  $('#pk', bg).onchange = () => { const p = P[$('#pk', bg).value]; if (p.price_cents) $('#pr', bg).value = p.price_cents / 100; if (p.shows && !$('#sh', bg).readOnly) $('#sh', bg).value = p.shows; $$('#fx input', bg).forEach(c => c.checked = p.features.includes(c.value)); };
   $('#sv', bg).onclick = async () => {
     const body = { id: isNew ? undefined : a.id, name: $('#nm', bg).value, package: $('#pk', bg).value, status: $('#st', bg).value, price: $('#pr', bg).value, shows_included: $('#sh', bg).value,
-      starts_on: $('#sd', bg).value, ends_on: $('#ed', bg).value, website: $('#ws', bg).value, notes: $('#no', bg).value, features: $$('#fx input:checked', bg).map(c => c.value) };
+      seasons: SEAS, starts_on: $('#sd', bg).value, ends_on: $('#ed', bg).value, website: $('#ws', bg).value, notes: $('#no', bg).value, features: $$('#fx input:checked', bg).map(c => c.value) };
     if (!isNew && body.status === 'ended' && a.status !== 'ended' && !confirm(`End ${a.name}'s sponsorship? Everyone on this account is signed out and can't sign in again until you set it back to Active.`)) return;
     try { const r = await api('account', body); await load(); close(); render(); toast(isNew ? 'Business created. Now add their login.' : 'Saved'); if (isNew) edit(D.accounts.find(x => x.id === r.id)); }
     catch (e) { $('#er', bg).textContent = e.message; }
