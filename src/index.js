@@ -10,6 +10,7 @@ import * as decision from './email/decision.js';
 import * as interview from './email/interview.js';
 import * as unsubscribe from './unsubscribe.js';
 import { onRequest as hub } from './hub.js';
+import * as chat from './chat.js';
 import * as qr from './qr.js';
 import * as media from './media.js';
 import * as audience from './audience.js';
@@ -53,7 +54,7 @@ function pick(mod, method) {
 export default {
   // Every minute: send any scheduled emails that are due.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env));
+    ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env)); ctx.waitUntil(chat.runChatJobs(env, new Date(event.scheduledTime || Date.now())));
     // Once a day: touch the Brevo key so it never expires from 90 days of no use (it is only a backup).
     const t = new Date(event.scheduledTime || Date.now());
     if (env.BREVO_API_KEY && t.getUTCHours() === 0 && t.getUTCMinutes() === 7) {
@@ -75,6 +76,9 @@ export default {
       c.params.path = p.slice('/api/hub/'.length).split('/').filter(Boolean);
       return hub(c);
     }
+    // Team Hub Messages and Meetings (encrypted)
+    if (p.startsWith('/api/chat/')) return chat.route(c, p.slice(10).replace(/\/$/, ''));
+    if (p === '/api/meet-ics') return chat.ics(c);
     if (p === '/api/qr.png') return qr.onRequestGet(c);
     // Careers interview invites: the applicant picks one of the two times the team offered.
     if (p === '/api/interview') return request.method === 'POST' ? interview.publicPick(c) : interview.publicInfo(c);

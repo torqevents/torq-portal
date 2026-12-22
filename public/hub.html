@@ -94,6 +94,44 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{text-align:lef
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}
 .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:12px 16px;background:rgba(7,6,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.topbar img{height:20px}.topbar button{background:none;border:0;cursor:pointer}
 main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-template-columns:1fr}h1{font-size:28px}.day{min-height:64px}.chip{font-size:9.5px}}
+/* messages & meetings */
+.msgw{display:grid;grid-template-columns:250px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);min-height:560px}
+.mside{border-right:1px solid var(--line);padding:10px;background:var(--wash);overflow:auto;max-height:680px}
+.mlbl{margin:14px 8px 6px;color:var(--dim2);font:700 10.5px Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}.mlbl:first-child{margin-top:4px}
+.ch{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--dim);font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden}
+.ch:hover{background:var(--panel)}.ch.on{background:var(--panel2);color:#fff}
+.ch .u{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font:800 11px Manrope,system-ui,sans-serif;padding:1px 7px}.ch small{margin-left:auto;color:var(--dim2);font-size:11px}
+.odot{width:8px;height:8px;border-radius:50%;background:var(--dim2);flex:none}.odot.on{background:var(--ok)}
+.mmain{display:flex;flex-direction:column;min-width:0}
+.mhead{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.btn svg,.lede svg,.mhead svg{width:16px;height:16px;vertical-align:-3px}
+.lock{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:700}.lock svg{width:14px;height:14px}
+.mlist{flex:1;padding:6px 18px;overflow:auto;max-height:470px;min-height:300px}
+.msg{display:flex;gap:11px;padding:9px 0}.msg .av{width:34px;height:34px;font-size:12px;flex:none}
+.msg b{font-size:14px}.msg .tm{color:var(--dim2);font-size:12px;margin-left:7px}.msg p{margin:2px 0 0;line-height:1.5;overflow-wrap:anywhere}.msg p a{color:var(--red2)}
+.at{color:#7fb3ff}.unsent{color:var(--dim2);font-style:italic}
+.mact{background:none;border:0;color:var(--dim2);font:700 11.5px Manrope,system-ui,sans-serif;cursor:pointer;margin-left:8px;padding:0}.mact:hover{color:var(--red2)}
+.mfile{display:inline-flex;align-items:center;gap:8px;margin-top:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;max-width:100%}.mfile svg{width:16px;height:16px;flex:none}.mfile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mfile small{color:var(--dim)}
+.mcard{margin-top:8px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:var(--panel2);max-width:440px}.mcard svg{width:18px;height:18px;flex:none;color:var(--red2)}
+.daysep{display:flex;align-items:center;gap:10px;color:var(--dim2);font:700 11.5px Manrope,system-ui,sans-serif;margin:10px 0 4px}.daysep::before,.daysep::after{content:"";flex:1;height:1px;background:var(--line)}
+.comp{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);align-items:flex-end}.comp .in{flex:1;resize:none;min-height:42px}
+.fprev{padding:8px 18px 0;color:var(--dim);font-size:13px;display:flex;align-items:center;gap:6px}.fprev svg{width:14px;height:14px}
+.ib{width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text)}.ib svg{width:18px;height:18px}.ib.red{background:var(--red);border-color:var(--red);color:#fff}
+.chk{display:flex;gap:9px;align-items:center;padding:7px 0;cursor:pointer}.chk input{accent-color:var(--red);width:16px;height:16px}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.tiles{background:#050404;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;grid-template-columns:1fr}
+.tiles.n2,.tiles.n3,.tiles.n4{grid-template-columns:1fr 1fr}.tiles.n5,.tiles.n6{grid-template-columns:1fr 1fr 1fr}
+.tile{position:relative;aspect-ratio:16/10;border-radius:10px;background:radial-gradient(circle at 50% 40%,#211d1a,#100e0d);display:grid;place-items:center;overflow:hidden}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.tile.hasv video{opacity:1}.tile.hasv .av{opacity:0}
+.tile .av{width:64px;height:64px;font-size:20px}
+.tile .nm,.tile .lt,.tile .cst{position:absolute;font:700 12px Manrope,system-ui,sans-serif;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px}
+.tile .nm{left:8px;bottom:8px}.tile .lt{right:8px;top:8px;color:var(--dim);font-weight:600}.tile .cst{left:50%;top:8px;transform:translateX(-50%);color:var(--warn)}.tile .cst:empty{display:none}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ctl>button:not(.btn){width:52px;height:52px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center;cursor:pointer;color:var(--text)}.ctl svg{width:20px;height:20px}
+.ctl button[aria-pressed="true"]{background:#fff;color:#000}
+.ctl .leave{width:auto!important;padding:0 20px;background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;display:flex!important;gap:8px;font-weight:800}
+@media(max-width:960px){.msgw{grid-template-columns:1fr}.mside{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;max-height:none;padding:8px}.mlbl{display:none}.ch small{display:none}.ch{flex:none;overflow:visible}.room{grid-template-columns:1fr}.mlist{max-height:55vh}}
+@media(max-width:600px){.tiles{padding:6px;gap:6px}.tiles.n5,.tiles.n6{grid-template-columns:1fr 1fr}.tile .av{width:44px;height:44px;font-size:15px}.tile .lt{display:none}}
 </style>
 </head>
 <body>
@@ -133,6 +171,11 @@ const I = {
   mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
   key: sv('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'),
   plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  chat: sv('<path d="M4 5h16v11H9l-5 4z"/>'), video: sv('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>'),
+  videooff: sv('<path d="M3 3l18 18M15 10l6-3v10l-4-2M3 7v9a2 2 0 002 2h9M8 6h5a2 2 0 012 2v3"/>'), mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+  micoff: sv('<path d="M3 3l18 18M9 9v2a3 3 0 005 2.2M15 10V6a3 3 0 00-5.8-1M5 11a7 7 0 0011.5 5.3M19 11a7 7 0 01-.6 2.8M12 18v3"/>'), screen: sv('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 10l3-3 3 3M12 7v6"/>'),
+  phone: sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'), send: sv('<path d="M4 12l16-8-6 16-2-7z"/>'),
+  clip: sv('<path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7"/>'), lock: sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
   l: sv('<path d="M15 6l-6 6 6 6"/>'), r: sv('<path d="M9 6l6 6-6 6"/>'),
 };
 
@@ -178,6 +221,7 @@ async function boot() {
     Object.assign(S, { me: b.me, team: b.team, open: b.open, here: b.here || {} });
   } catch (e) { $('#main').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   await load();
+  await chatBoot();
   window.addEventListener('hashchange', route);
   $('#menu').onclick = () => $('#side').classList.toggle('open');
   setInterval(tick, 1000);
@@ -196,7 +240,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'],
+  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -206,7 +250,7 @@ function side(cur) {
   const pend = S.me.admin ? S.data.timeoff.filter(t => t.status === 'pending').length : 0;
   const mine = S.data.tasks.filter(t => t.assignee_id === S.me.id && t.status !== 'done').length;
   $('#side').innerHTML = `<div class="brand"><img src="/email/logo.png" alt="TORQ"><span>TEAM HUB</span></div>
-    ${PAGES.filter(p => !p[3] || S.me.admin).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}</a>`).join('')}
+    ${PAGES.filter(p => !p[3] || S.me.admin).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
     <div class="grp">Team tools</div>
     ${TOOLS.map(([h, n, ic]) => `<a class="nav" href="${h}">${I[ic]}${n}</a>`).join('')}
     <div class="me"><b>${esc(S.me.name)}</b><span>${S.me.admin ? 'Admin' : 'Team member'}</span><br><button id="so">Sign out</button></div>`;
@@ -215,7 +259,9 @@ function side(cur) {
 }
 function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
-  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people }[id] || home;
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings }[id] || home;
+  if (id !== 'messages') clearInterval(C.pollT);
+  if (C.room && !(id === 'meetings' && sub() === C.room.id)) leaveRoom(true);
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
   side(id); pg(); window.scrollTo(0, 0);
 }
@@ -317,6 +363,7 @@ function dayItems() {
   const out = {}, add = (d, x) => (out[d] = out[d] || []).push(x);
   S.showEvents.forEach(e => e.event_date && add(e.event_date.slice(0, 10), { k: 'show', label: e.name, title: e.name, sub: 'TORQ show' + (e.location ? ' · ' + e.location : ''), color: 'var(--warn)' }));
   S.data.events.forEach(e => { const d = ymdET(new Date(e.starts_at)); add(d, { k: 'event', ev: e.id, label: (e.all_day ? '' : tShort(e.starts_at) + ' ') + e.title, title: e.title, sub: `${e.kind === 'interview' ? 'Interview' : e.kind === 'meeting' ? 'Meeting' : 'Event'} · ${e.all_day ? 'All day' : tShort(e.starts_at) + (e.ends_at ? '–' + tShort(e.ends_at) : '') + ' ET'}${e.location ? ' · ' + e.location : ''}`, color: 'var(--red)' }); });
+  C.meetings.forEach(m => { if (m.cancelled) return; add(ymdET(new Date(m.starts_at)), { k: 'event', label: tShort(m.starts_at) + ' ' + m.title, title: m.title, sub: `Meeting · ${tShort(m.starts_at)} ET · ${m.mins} min`, color: 'var(--red)' }); });
   S.data.tasks.forEach(t => { if (!t.due_at || t.status === 'done') return; add(ymdET(new Date(t.due_at)), { k: 'task', label: t.title, title: t.title, sub: `Task due ${tShort(t.due_at)} ET${t.assignee_name ? ' · ' + t.assignee_name : ''}`, color: 'var(--blue)' }); });
   S.data.shifts.forEach(s => { if (!s.published && !S.me.admin) return; add(ymdET(new Date(s.starts_at)), { k: 'shift', label: `${tShort(s.starts_at)} ${s.user_name.split(' ')[0]}`, title: `${s.user_name}: ${tShort(s.starts_at)}–${tShort(s.ends_at)} ET`, sub: (s.label || 'Shift') + (s.published ? '' : ' · draft'), color: 'var(--text)' }); });
   S.data.timeoff.filter(x => x.status === 'approved').forEach(x => { for (let d = x.starts_on; d <= x.ends_on; d = addDays(d, 1)) add(d, { k: 'away', label: `${x.user_name.split(' ')[0]} away`, title: `${x.user_name}: ${x.kind === 'travel' ? 'traveling' + (x.working ? ', working' : '') : 'time off'}`, sub: x.country ? cname(x.country) : 'Time off', color: 'var(--dim2)' }); });
@@ -543,6 +590,410 @@ function people() {
         <div style="text-align:right;min-width:150px">${away ? `<span class="tz away">${away.kind === 'travel' ? '✈ ' + esc(cname(away.country)) : 'Off until ' + away.ends_on}${away.timezone ? ` · <span data-tz="${esc(away.timezone)}"></span> local` : ''}</span>` : `<span class="tz">Atlanta · <span data-tz="${ET}"></span></span>`}
         <div class="small muted">${on ? `<span class="pill doing">On the clock since ${tShort(on.clock_in)}</span>` : next ? `Next shift ${dShort(next.starts_at)} ${tShort(next.starts_at)}` : ''}</div></div></div>`; }).join('')}</div>`;
   tick();
+}
+
+
+/* ================= MESSAGES & MEETINGS (encrypted, see src/chat.js) ================= */
+const C = { st: null, cur: null, msgs: {}, after: {}, can: {}, meetings: [], room: null, pollT: null, stateT: null };
+async function capi(path, body, method) {
+  const r = await fetch('/api/chat/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+  return j;
+}
+const visible = () => document.visibilityState === 'visible';
+async function chatBoot() {
+  try { C.st = await capi('boot'); } catch (e) { C.st = null; return; }
+  try { C.meetings = (await capi('meetings')).meetings; } catch (e) {}
+  // Light polling to keep it free: state every 30s, only while the tab is open and visible.
+  C.stateT = setInterval(async () => {
+    if (!visible() || C.room) return;
+    try { C.st = await capi('state'); const id = curPage(); if (id !== 'messages' && id !== 'meetings') side(id); else badgeOnly(); } catch (e) {}
+  }, 30000);
+}
+const curPage = () => (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
+const sub = () => location.hash.replace(/^#\/?/, '').split('/').slice(1).join('/');
+const unreadTotal = () => C.st ? C.st.channels.reduce((a, c) => a + (c.unread || 0), 0) : 0;
+function badgeOnly() { const a = $('.nav[href="#/messages"] .badge'), n = unreadTotal(); if (a) { a.textContent = n; a.style.display = n ? '' : 'none'; } }
+const cperson = id => (C.st && C.st.people.find(p => p.id === id)) || person(id);
+const dmKey = other => 'dm:' + [S.me.id, other].sort().join(':');
+const chName = c => c.kind === 'dm' ? (cperson(c.members.find(x => x !== S.me.id) || S.me.id).name || 'Direct message') : '# ' + c.name;
+const localTime = (tz, d = new Date()) => d.toLocaleTimeString('en-US', { timeZone: tz || ET, hour: 'numeric', minute: '2-digit' });
+const city = tz => tz && tz !== ET ? tz.split('/').pop().replace(/_/g, ' ') : '';
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return 'Just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; return ymdET(new Date(iso)) === todayET() ? tShort(iso) : fmt(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/@([A-Z][a-z]+)/g, '<b class="at">@$1</b>').replace(/\n/g, '<br>');
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+async function messages() {
+  if (!C.st) { await chatBoot(); if (!C.st) { $('#main').innerHTML = header('Team', 'Messages', 'Couldn’t load Messages right now. Refresh to try again.'); return; } }
+  const want = decodeURIComponent(sub() || '');
+  const chans = C.st.channels.filter(c => c.kind === 'channel').sort((a, b) => (a.id === 'announcements' ? -1 : 0) || a.name.localeCompare(b.name));
+  if (want) C.cur = want; if (!C.cur) C.cur = 'general';
+  const isDm = C.cur.startsWith('dm:');
+  const other = isDm ? (C.cur.split(':').length === 2 ? C.cur.slice(3) : C.cur.split(':').slice(1).find(x => x !== S.me.id)) : null;
+  const key = isDm ? dmKey(other) : C.cur;
+  const c = C.st.channels.find(x => x.id === key) || (isDm ? { id: key, kind: 'dm', members: [S.me.id, other], admin_post: false } : null);
+  if (!c) { C.cur = 'general'; return messages(); }
+  const op = isDm ? cperson(other) : null;
+  const people = C.st.people.filter(p => p.id !== S.me.id);
+  $('#main').innerHTML = header('Team', 'Messages', `Team channels and direct messages. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, S.me.admin ? `<button class="btn" id="newch">${I.plus} New channel</button>` : '') + `
+  <div class="msgw">
+    <div class="mside">
+      <div class="mlbl">Channels</div>${chans.map(x => `<a class="ch ${key === x.id ? 'on' : ''}" href="#/messages/${encodeURIComponent(x.id)}"># ${esc(x.name)}${x.unread ? `<span class="u">${x.unread}</span>` : ''}</a>`).join('')}
+      <div class="mlbl">Direct messages</div>${people.map(p => { const k = dmKey(p.id), ch = C.st.channels.find(x => x.id === k); return `<a class="ch ${key === k ? 'on' : ''}" href="#/messages/${encodeURIComponent('dm:' + p.id)}"><i class="odot ${p.online ? 'on' : ''}"></i>${esc(p.name)}${ch && ch.unread ? `<span class="u">${ch.unread}</span>` : (p.tz !== ET ? `<small>${esc(city(p.tz))}</small>` : '')}</a>`; }).join('')}
+    </div>
+    <div class="mmain">
+      <div class="mhead"><div style="min-width:0"><h2>${isDm ? esc(op.name) : '# ' + esc(c.name)}</h2><div class="muted small">${isDm ? `${op.online ? 'Online' : 'Away'} · ${op.on_clock ? 'On the clock' : 'Clocked out'} · ${localTime(op.tz)}${op.tz !== ET ? ' in ' + esc(city(op.tz)) : ' ET'}` : esc(c.about || (c.everyone ? 'Everyone at TORQ' : c.members.length + ' people'))}</div></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><span class="lock small">${I.lock} Encrypted</span>${S.me.admin && !isDm ? `<button class="btn sm ghost" id="edch">Edit</button>` : ''}<button class="btn sm" id="mcall">${I.video} ${isDm ? 'Call' : 'Start a meeting'}</button></span></div>
+      <div class="mlist" id="ml"><div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div></div>
+      <div id="compw"></div>
+    </div>
+  </div>`;
+  $('#mcall').onclick = () => isDm ? startNow(`Call with ${op.name.split(' ')[0]} and ${S.me.name.split(' ')[0]}`, [other], null) : scheduleModal({ channel: c });
+  const nc = $('#newch'); if (nc) nc.onclick = () => channelModal();
+  const ec = $('#edch'); if (ec) ec.onclick = () => channelModal(c);
+  await loadMsgs(key, true);
+  drawComposer(c, isDm, other);
+  clearInterval(C.pollT);
+  C.pollT = setInterval(() => { if (visible() && curPage() === 'messages') loadMsgs(key); }, 6000);
+}
+async function loadMsgs(key, fresh) {
+  try {
+    const after = !fresh && C.after[key];
+    const r = await capi(`msgs?c=${encodeURIComponent(key)}${after ? '&after=' + encodeURIComponent(after) : ''}`);
+    const list = fresh ? [] : (C.msgs[key] || []);
+    r.msgs.forEach(m => { const i = list.findIndex(x => x.id === m.id); i >= 0 ? (list[i] = m) : list.push(m); });
+    C.msgs[key] = list; C.after[key] = r.at; C.can[key] = r.can_post;
+    const ch = C.st.channels.find(x => x.id === key); if (ch && ch.unread) { ch.unread = 0; badgeOnly(); $$('.ch.on .u').forEach(x => x.remove()); }
+    if (fresh || r.msgs.length) drawMsgs(key);
+  } catch (e) {
+    if (fresh) { C.msgs[key] = []; C.can[key] = true; drawMsgs(key); }
+  }
+}
+function drawMsgs(key) {
+  const el = $('#ml'); if (!el) return;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  const list = C.msgs[key] || [];
+  let day = '';
+  el.innerHTML = list.length ? list.map(m => {
+    const d = ymdET(new Date(m.created_at)), sep = d !== day ? `<div class="daysep">${d === todayET() ? 'Today' : fmt(m.created_at, { weekday: 'long', month: 'short', day: 'numeric' })}</div>` : ''; day = d;
+    const mine = m.user_id === S.me.id;
+    const left = m.unsend_until ? Math.max(0, Math.ceil((new Date(m.unsend_until) - Date.now()) / 60000)) : null;
+    const act = m.can_unsend ? `<button class="mact" data-uns="${m.id}">${mine ? (left != null ? `Unsend · ${left}m left` : 'Unsend') : 'Remove'}</button>` : '';
+    const body = m.unsent ? `<p class="unsent">${m.unsent_by_admin ? 'Removed by an admin' : 'Message unsent'}</p>`
+      : `${m.text ? `<p>${linkify(m.text)}</p>` : ''}${m.file ? (m.file.expired ? '<p class="unsent">File expired (files are kept for 30 days)</p>' : `<div><button class="mfile" data-file="${m.id}">${I.clip}<span>${esc(m.file.name || 'File')}</span><small>${kb(m.file.size || 0)}</small></button></div>`) : ''}${m.meeting_id ? meetChip(m.meeting_id) : ''}`;
+    return `${sep}<div class="msg"><span class="av">${initials(m.user_name)}</span><div style="min-width:0;flex:1"><b>${esc(m.user_name)}</b><span class="tm">${tShort(m.created_at)}</span>${act}${body}</div></div>`;
+  }).join('') : `<p class="empty" style="text-align:center;padding:40px 0">No messages yet. Say hi 👋</p>`;
+  if (atBottom || !el.dataset.init) el.scrollTop = el.scrollHeight;
+  el.dataset.init = 1;
+  $$('[data-uns]', el).forEach(b => b.onclick = async () => {
+    const m = list.find(x => x.id === b.dataset.uns);
+    if (!confirmBox(m.user_id === S.me.id ? 'Unsend this message for everyone?' : 'Remove this message for everyone? This can’t be undone.')) return;
+    b.disabled = true;
+    try { await capi('unsend', { id: m.id }); m.unsent = true; m.unsent_by_admin = m.user_id !== S.me.id; m.can_unsend = false; drawMsgs(key); } catch (e) { toast(e.message, true); b.disabled = false; }
+  });
+  $$('[data-file]', el).forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const f = await capi('file?id=' + b.dataset.file);
+      const bin = Uint8Array.from(atob(f.data), ch => ch.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bin], { type: f.type }));
+      const a = document.createElement('a'); a.href = url; a.download = f.name || 'file'; if (/^image\/|pdf$/.test(f.type)) a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false;
+  });
+  $$('[data-joinm]', el).forEach(b => b.onclick = () => location.hash = '#/meetings/' + b.dataset.joinm);
+}
+const confirmBox = t => window.confirm(t);
+function meetChip(id) {
+  const m = C.meetings.find(x => x.id === id);
+  const t = m ? `${esc(m.title)}<span class="muted small" style="display:block">${m.ended_at ? 'Ended' : fmt(m.starts_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'}</span>` : 'Meeting';
+  return `<div class="mcard">${I.video}<div style="flex:1;min-width:0">${t}</div>${m && !m.ended_at ? `<button class="btn sm" data-joinm="${id}">Join</button>` : ''}</div>`;
+}
+function drawComposer(c, isDm, other) {
+  const w = $('#compw'); if (!w) return;
+  const key = c.id;
+  if (C.can[key] === false || (c.admin_post && !S.me.admin)) { w.innerHTML = `<div class="comp muted small" style="justify-content:center">Only admins can post here. You’ll get an email when there’s something new.</div>`; return; }
+  w.innerHTML = `<div class="fprev" id="fp" hidden></div><form class="comp" id="cf"><label class="ib" title="Attach a file (up to 1 MB)">${I.clip}<input type="file" id="fi" hidden></label><textarea class="in" id="mi" rows="1" placeholder="Message ${isDm ? esc(cperson(other).name.split(' ')[0]) : '#' + esc(c.name)}" aria-label="Message"></textarea><button class="ib red" aria-label="Send">${I.send}</button></form>`;
+  let file = null;
+  const mi = $('#mi'), fp = $('#fp');
+  mi.oninput = () => { mi.style.height = 'auto'; mi.style.height = Math.min(140, mi.scrollHeight) + 'px'; };
+  mi.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#cf').requestSubmit(); } };
+  $('#fi').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 1048576) { toast('Files can be up to 1 MB.', true); e.target.value = ''; return; }
+    const rd = new FileReader(); rd.onload = () => { file = { name: f.name, type: f.type || 'application/octet-stream', data: String(rd.result).split(',')[1] }; fp.hidden = false; fp.innerHTML = `${I.clip} ${esc(f.name)} · ${kb(f.size)} <button type="button" class="mact" id="fx">Remove</button>`; $('#fx').onclick = () => { file = null; fp.hidden = true; $('#fi').value = ''; }; }; rd.readAsDataURL(f);
+  };
+  $('#cf').onsubmit = async e => {
+    e.preventDefault();
+    const text = mi.value.trim(); if (!text && !file) return;
+    const btn = $('#cf button.red'); btn.disabled = true;
+    try {
+      const r = await capi('send', { c: isDm && !C.st.channels.find(x => x.id === key) ? 'dm:' + other : key, text, file });
+      mi.value = ''; mi.style.height = ''; file = null; fp.hidden = true; $('#fi').value = '';
+      if (!C.st.channels.find(x => x.id === r.c)) { C.st = await capi('state'); }
+      (C.msgs[r.c] = C.msgs[r.c] || []).push(r.msg); C.after[r.c] = C.after[r.c] || r.msg.created_at; drawMsgs(r.c);
+    } catch (er) { toast(er.message, true); }
+    btn.disabled = false; mi.focus();
+  };
+}
+function channelModal(c) {
+  const ppl = C.st.people;
+  modal(`<h2>${c ? 'Edit #' + esc(c.name) : 'New channel'}</h2>
+    <div class="fgrid"><div class="full"><label class="lbl">Name</label><input class="in" id="cn" value="${c ? esc(c.name) : ''}" placeholder="show-day"></div>
+    <div class="full"><label class="lbl">What it’s for</label><input class="in" id="ca" value="${c ? esc(c.about || '') : ''}" placeholder="Planning for the next show"></div></div>
+    <label class="chk"><input type="checkbox" id="ce" ${c && c.everyone ? 'checked' : ''}> Everyone on the team</label>
+    <label class="chk"><input type="checkbox" id="cp" ${c && c.admin_post ? 'checked' : ''}> Only admins can post</label>
+    <div id="cmw"><label class="lbl" style="margin-top:12px">Members</label>${ppl.map(p => `<label class="chk"><input type="checkbox" value="${p.id}" ${!c || c.members.includes(p.id) || p.id === S.me.id ? 'checked' : ''} ${p.id === S.me.id ? 'disabled' : ''}> ${esc(p.name)}</label>`).join('')}</div>
+    <div class="mfoot">${c && !['announcements', 'general'].includes(c.id) ? '<button class="btn ghost" id="car">Archive</button>' : ''}<span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="cs">${c ? 'Save' : 'Create channel'}</button></div>`, m => {
+    const sync = () => $('#cmw', m).style.display = $('#ce', m).checked ? 'none' : ''; $('#ce', m).onchange = sync; sync();
+    $('#cs', m).onclick = async () => {
+      try {
+        const r = await capi('channel', { id: c && c.id, name: $('#cn', m).value, about: $('#ca', m).value, everyone: $('#ce', m).checked, admin_post: $('#cp', m).checked, members: $$('#cmw input:checked', m).map(x => x.value) });
+        close(m); C.st = await capi('state'); location.hash = '#/messages/' + encodeURIComponent(r.id); messages(); toast(c ? 'Saved' : 'Channel created');
+      } catch (e) { toast(e.message, true); }
+    };
+    const ar = $('#car', m); if (ar) ar.onclick = async () => { if (!confirmBox('Archive #' + c.name + '? People won’t see it anymore.')) return; try { await capi('channel/archive', { id: c.id }); close(m); C.st = await capi('state'); C.cur = 'general'; location.hash = '#/messages/general'; } catch (e) { toast(e.message, true); } };
+  });
+}
+
+/* ---------- Meetings ---------- */
+async function meetings() {
+  if (C.room && sub() !== C.room.id) await leaveRoom(true);
+  const id = sub();
+  if (id) return roomView(id);
+  if (!C.st) await chatBoot();
+  try { C.meetings = (await capi('meetings')).meetings; } catch (e) { toast(e.message, true); }
+  const endOf = m => new Date(m.starts_at).getTime() + m.mins * 60000;
+  const up = C.meetings.filter(m => !m.ended_at && endOf(m) > Date.now() - 30 * 60000 || m.live.length);
+  const past = C.meetings.filter(m => !up.includes(m)).reverse().slice(0, 15);
+  const away = m => m.invitees.map(cperson).filter(p => p.tz && p.tz !== ET).map(p => `${esc(p.name.split(' ')[0])} is in ${esc(city(p.tz))}: ${fmt(m.starts_at, { hour: 'numeric', minute: '2-digit' }, p.tz)} their time`).join(' · ');
+  const names = m => m.invitees.map(i => esc(cperson(i).name.split(' ')[0])).join(', ');
+  $('#main').innerHTML = header('Team', 'Meetings', 'Video meetings inside the Team Hub. Calls go straight between your browsers, encrypted, and nothing is recorded. Invites go out by email with a calendar file.',
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mnow">${I.video} Start now</button><button class="btn red" id="msch">${I.plus} Schedule a meeting</button></div>`) + `
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h2>Coming up</h2></div>${up.length ? up.map(m => `<div class="row" style="align-items:flex-start"><span class="av" style="${m.live.length ? 'background:var(--red);color:#fff' : ''}">${I.video}</span><div class="t"><b>${esc(m.title)} ${m.live.length ? `<span class="pill doing">Live · ${m.live.length} in</span>` : ''}</b><span>${fmt(m.starts_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET · ${m.mins} min · ${names(m)}</span>${away(m) ? `<span style="display:block;color:var(--blue)">${away(m)}</span>` : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm ${m.live.length ? 'red' : ''}" href="#/meetings/${m.id}">Join</a>${m.can_manage && new Date(m.starts_at) > new Date() ? `<button class="btn sm ghost" data-cancel="${m.id}">Cancel</button>` : ''}</div></div>`).join('') : '<p class="empty">Nothing scheduled. Start one now or schedule it for later.</p>'}</div>
+    <div class="card"><div class="card-h"><h2>Past meetings</h2></div>${past.length ? past.map(m => `<div class="row" style="display:block"><b>${esc(m.title)}</b><div class="muted small">${fmt(m.starts_at, { month: 'short', day: 'numeric' })} · ${names(m)}</div>${m.notes ? `<p class="small" style="margin:8px 0 0;white-space:pre-wrap">${esc(m.notes.slice(0, 400))}${m.notes.length > 400 ? '…' : ''}</p>` : '<p class="muted small" style="margin:6px 0 0">No notes.</p>'}${m.items.map(i => `<div class="small" style="margin-top:5px"><span class="pill ${i.task_id ? 'done' : 'todo'}">${i.task_id ? 'Task' : 'Item'}</span> ${esc(i.title)}${i.assignee_name ? ' · ' + esc(i.assignee_name) : ''}</div>`).join('')}</div>`).join('') : '<p class="empty">Notes and action items from past meetings show up here.</p>'}</div>
+  </div>`;
+  $('#mnow').onclick = () => startNowModal();
+  $('#msch').onclick = () => scheduleModal({});
+  $$('[data-cancel]').forEach(b => b.onclick = async () => { if (!confirmBox('Cancel this meeting? Everyone invited gets an email.')) return; try { await capi('meeting/cancel', { id: b.dataset.cancel }); toast('Meeting cancelled'); meetings(); } catch (e) { toast(e.message, true); } });
+}
+function invitePicker(pre) {
+  return C.st.people.filter(p => p.id !== S.me.id).map(p => `<label class="chk"><input type="checkbox" value="${p.id}" ${pre.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}${p.tz && p.tz !== ET ? ` <span class="muted small">· in ${esc(city(p.tz))}, <span data-ltz="${esc(p.tz)}"></span> their time</span>` : ''}</label>`).join('');
+}
+function startNowModal() {
+  modal(`<h2>Start a meeting now</h2><label class="lbl">Title</label><input class="in" id="nt" value="Quick meeting"><label class="lbl" style="margin-top:12px">Who should join? They get an email with a link.</label><div id="ni">${invitePicker([])}</div>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="ng">${I.video} Start</button></div>`, m => {
+    $('#ng', m).onclick = () => { const inv = $$('#ni input:checked', m).map(x => x.value); close(m); startNow($('#nt', m).value || 'Quick meeting', inv, null); };
+  });
+}
+async function startNow(title, invitees, channel) {
+  try { const r = await capi('meeting', { now: true, title, invitees, channel_id: channel }); C.meetings.unshift(r.meeting); location.hash = '#/meetings/' + r.id; }
+  catch (e) { toast(e.message, true); }
+}
+function scheduleModal({ channel }) {
+  const pre = channel ? (channel.everyone ? C.st.people.map(p => p.id) : channel.members) : [];
+  const chans = C.st.channels.filter(c => c.kind === 'channel' && (!c.admin_post || S.me.admin));
+  const d = addDays(todayET(), 1);
+  modal(`<h2>Schedule a meeting</h2>
+    <div class="fgrid"><div class="full"><label class="lbl">Title</label><input class="in" id="st" placeholder="Show-day planning"></div>
+    <div><label class="lbl">Date</label><input class="in" type="date" id="sd" value="${d}"></div><div><label class="lbl">Time (ET)</label><input class="in" type="time" id="sh" value="14:00"></div>
+    <div><label class="lbl">Length</label><select class="in" id="sl"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
+    <div><label class="lbl">Post it in</label><select class="in" id="sc"><option value="">Don’t post</option>${chans.map(c => `<option value="${c.id}" ${channel && channel.id === c.id ? 'selected' : ''}># ${esc(c.name)}</option>`).join('')}</select></div></div>
+    <label class="lbl" style="margin-top:12px">Invite</label><div id="si">${invitePicker(pre)}</div>
+    <label class="lbl" style="margin-top:12px">Agenda (one item per line)</label><textarea class="in" id="sa" rows="3"></textarea>
+    <label class="chk"><input type="checkbox" id="se" checked> Email invites with a calendar file, plus a reminder 15 minutes before</label>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sg">Schedule</button></div>`, m => {
+    const lt = () => { const iso = etToISO($('#sd', m).value, $('#sh', m).value); $$('[data-ltz]', m).forEach(s => s.textContent = fmt(iso, { weekday: 'short', hour: 'numeric', minute: '2-digit' }, s.dataset.ltz)); };
+    $('#sd', m).oninput = lt; $('#sh', m).oninput = lt; lt();
+    $('#sg', m).onclick = async () => {
+      const b = $('#sg', m); b.disabled = true;
+      try {
+        await capi('meeting', { title: $('#st', m).value, starts_at: etToISO($('#sd', m).value, $('#sh', m).value), mins: +$('#sl', m).value, invitees: $$('#si input:checked', m).map(x => x.value), agenda: $('#sa', m).value, channel_id: $('#sc', m).value || null, email: $('#se', m).checked });
+        close(m); toast($('#se', m).checked ? 'Scheduled. Invites are on their way.' : 'Scheduled'); if (curPage() === 'meetings') meetings(); else { C.meetings = (await capi('meetings')).meetings; if (curPage() === 'messages') loadMsgs(C.st.channels.find(c => c.id === $('#sc', m).value) ? $('#sc', m).value : C.cur); }
+      } catch (e) { toast(e.message, true); b.disabled = false; }
+    };
+  });
+}
+
+/* ---------- The meeting room: peer-to-peer WebRTC, encrypted by the browser (DTLS-SRTP) ---------- */
+async function roomView(id) {
+  let mt;
+  try { mt = (await capi('meeting?id=' + encodeURIComponent(id))).meeting; } catch (e) { $('#main').innerHTML = header('Team', 'Meeting', esc(e.message)) + '<a class="btn" href="#/meetings">Back to Meetings</a>'; return; }
+  if (mt.ended_at) { $('#main').innerHTML = header('Team', esc(mt.title), 'This meeting has ended. Its notes are under Past meetings.') + '<a class="btn" href="#/meetings">Back to Meetings</a>'; return; }
+  if (!C.st) await chatBoot();
+  const R = C.room = { id, mt, peer: null, pcs: new Map(), local: new MediaStream(), mic: false, cam: false, share: null, since: 0, ice: [], tab: 'notes', chatN: 0, notesAt: mt.notes_at, saveT: null, polls: 0, stop: false };
+  try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); a.getTracks().forEach(t => R.local.addTrack(t)); R.mic = true; }
+  catch (e) { toast('Microphone blocked. You can still listen and use chat.', true); }
+  drawRoom();
+  try {
+    const j = await capi('rtc/join', { m: id });
+    R.peer = j.peer; R.since = j.since; R.ice = j.ice;
+    for (const p of j.peers) connect(p, true);
+  } catch (e) { toast(e.message, true); return; }
+  rtcLoop();
+  window.addEventListener('beforeunload', unloadLeave);
+}
+function unloadLeave() { const R = C.room; if (R && R.peer) fetch('/api/chat/rtc/leave', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: JSON.stringify({ p: R.peer }) }); }
+function sig(to, payload) { const R = C.room; if (!R || !R.peer) return; capi('rtc/signal', { p: R.peer, to, payload }).catch(() => {}); }
+function connect(p, offer) {
+  const R = C.room; if (!R || R.pcs.has(p.peer_id)) return R.pcs.get(p.peer_id);
+  const pc = new RTCPeerConnection({ iceServers: R.ice });
+  const e = { pc, user_id: p.user_id, name: p.user_name, stream: new MediaStream(), q: [], video: false };
+  R.pcs.set(p.peer_id, e);
+  // The person who joins makes the offer with one audio and one video slot; the other side reuses those slots.
+  if (offer) { e.at = pc.addTransceiver('audio', { direction: 'sendrecv' }); e.vt = pc.addTransceiver('video', { direction: 'sendrecv' }); bindLocal(e); }
+  pc.ontrack = ev => {
+    e.stream.addTrack(ev.track);
+    if (ev.track.kind === 'video') { const up = () => { e.video = !ev.track.muted; tileState(p.peer_id); }; ev.track.onmute = up; ev.track.onunmute = up; up(); }
+    attach(p.peer_id);
+  };
+  pc.onicecandidate = ev => ev.candidate && sig(p.peer_id, { ice: ev.candidate });
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (er) {} } tileState(p.peer_id); };
+  if (offer) (async () => { const o = await pc.createOffer(); await pc.setLocalDescription(o); sig(p.peer_id, { sdp: pc.localDescription }); })();
+  drawTiles();
+  return e;
+}
+function bindLocal(e) {
+  const R = C.room;
+  const a = R.local.getAudioTracks()[0]; if (a && e.at) e.at.sender.replaceTrack(a).catch(() => {});
+  const v = R.share || R.local.getVideoTracks()[0]; if (v && e.vt) e.vt.sender.replaceTrack(v).catch(() => {});
+}
+async function onSignal(from, payload, peers) {
+  const R = C.room; if (!R) return;
+  let e = R.pcs.get(from);
+  if (!e) { const info = peers.find(x => x.peer_id === from); if (!info) return; e = connect(info, false); }
+  const pc = e.pc;
+  try {
+    if (payload.sdp) {
+      await pc.setRemoteDescription(payload.sdp);
+      if (payload.sdp.type === 'offer' && !e.at) {
+        for (const t of pc.getTransceivers()) { const k = t.receiver.track && t.receiver.track.kind; if (k === 'audio' && !e.at) e.at = t; if (k === 'video' && !e.vt) e.vt = t; t.direction = 'sendrecv'; }
+        bindLocal(e);
+      }
+      if (payload.sdp.type === 'offer') { const a = await pc.createAnswer(); await pc.setLocalDescription(a); sig(from, { sdp: pc.localDescription }); }
+      for (const c of e.q.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+    } else if (payload.ice) {
+      if (pc.remoteDescription) await pc.addIceCandidate(payload.ice).catch(() => {}); else e.q.push(payload.ice);
+    }
+  } catch (er) { console.warn(er); }
+}
+async function rtcLoop() {
+  const R = C.room; if (!R || R.stop) return;
+  try {
+    const j = await capi(`rtc/poll?p=${R.peer}&since=${R.since}`);
+    if (j.ended) { await leaveRoom(true); toast('The organizer ended the meeting.'); location.hash = '#/meetings'; return; }
+    const ids = new Set(j.peers.map(p => p.peer_id));
+    for (const [pid, e] of R.pcs) if (!ids.has(pid)) { e.pc.close(); R.pcs.delete(pid); drawTiles(); }
+    for (const s of j.signals) { R.since = Math.max(R.since, s.id); await onSignal(s.from, s.payload, j.peers); }
+    if (j.notes_at && j.notes_at !== R.notesAt) { R.notesAt = j.notes_at; refreshNotes(); }
+    if (R.tab === 'chat' || R.polls % 3 === 0) pollRoomChat();
+  } catch (e) { if (/Rejoin/.test(e.message)) { toast('Reconnecting…'); const j = await capi('rtc/join', { m: R.id }).catch(() => null); if (j) { R.peer = j.peer; R.since = j.since; for (const [, x] of R.pcs) x.pc.close(); R.pcs.clear(); j.peers.forEach(p => connect(p, true)); } } }
+  R.polls++;
+  // Fast while people are connecting, then slow down to keep requests (and cost) low.
+  const connecting = [...R.pcs.values()].some(e => e.pc.connectionState !== 'connected');
+  setTimeout(rtcLoop, connecting || R.polls < 15 ? 1200 : 3000);
+}
+async function leaveRoom(silent) {
+  const R = C.room; if (!R) return; R.stop = true; C.room = null;
+  window.removeEventListener('beforeunload', unloadLeave);
+  clearTimeout(R.saveT);
+  for (const [, e] of R.pcs) e.pc.close();
+  R.local.getTracks().forEach(t => t.stop()); if (R.share) R.share.stop();
+  if (R.peer) await capi('rtc/leave', { p: R.peer }).catch(() => {});
+}
+function attach(pid) { const v = $(`[data-vid="${pid}"]`); const R = C.room; const e = R && R.pcs.get(pid); if (v && e && v.srcObject !== e.stream) { v.srcObject = e.stream; v.play().catch(() => {}); } }
+function tileState(pid) {
+  const R = C.room; const e = R && R.pcs.get(pid); const t = $(`[data-tile="${pid}"]`); if (!t || !e) return;
+  t.classList.toggle('hasv', e.video);
+  const st = t.querySelector('.cst'); if (st) st.textContent = { connected: '', connecting: 'Connecting…', new: 'Connecting…', failed: 'Can’t connect', disconnected: 'Reconnecting…' }[e.pc.connectionState] || '';
+}
+function drawTiles() {
+  const R = C.room, w = $('#tiles'); if (!R || !w) return;
+  const meV = R.share || R.local.getVideoTracks()[0];
+  w.innerHTML = `<div class="tile ${meV ? 'hasv' : ''}" data-tile="me"><video muted playsinline autoplay data-vid="me"></video><span class="av">${initials(S.me.name)}</span><span class="nm">You${R.mic ? '' : ' · muted'}</span></div>` +
+    [...R.pcs.entries()].map(([pid, e]) => `<div class="tile ${e.video ? 'hasv' : ''}" data-tile="${pid}"><video playsinline autoplay data-vid="${pid}"></video><span class="av">${initials(e.name)}</span><span class="nm">${esc(e.name)}</span><span class="cst"></span>${(() => { const p = cperson(e.user_id); return p.tz && p.tz !== ET ? `<span class="lt">${esc(city(p.tz))} · ${localTime(p.tz)}</span>` : ''; })()}</div>`).join('');
+  w.className = 'tiles n' + Math.min(6, R.pcs.size + 1);
+  const mv = $('[data-vid="me"]'); if (meV) { mv.srcObject = new MediaStream([meV]); mv.play().catch(() => {}); }
+  for (const pid of R.pcs.keys()) { attach(pid); tileState(pid); }
+  const c = $('#pcount'); if (c) c.textContent = `${R.pcs.size + 1} in the meeting`;
+}
+function setVideoTrack(track) { const R = C.room; for (const [, e] of R.pcs) if (e.vt) e.vt.sender.replaceTrack(track || null).catch(() => {}); }
+function drawRoom() {
+  const R = C.room, mt = R.mt;
+  $('#main').innerHTML = `<div class="ph" style="margin-bottom:14px"><div><div class="eyebrow">Meeting</div><h1>${esc(mt.title)}</h1><p class="lede"><span id="pcount">1 in the meeting</span> · ${I.lock} Encrypted, nothing recorded</p></div></div>
+  <div class="room"><div>
+    <div class="tiles n1" id="tiles"></div>
+    <div class="ctl">
+      <button id="bm" aria-pressed="${!R.mic}" title="${R.mic ? 'Mute' : 'Unmute'}">${R.mic ? I.mic : I.micoff}</button>
+      <button id="bc" aria-pressed="${R.cam}" title="Camera">${R.cam ? I.video : I.videooff}</button>
+      <button id="bs" aria-pressed="${!!R.share}" title="Share screen">${I.screen}</button>
+      <button class="leave" id="bl">${I.phone} Leave</button>
+      ${mt.can_manage ? '<button class="btn ghost" id="be" style="height:52px">End for everyone</button>' : ''}
+    </div></div>
+    <div class="card" style="margin:0"><div class="seg"><button class="${R.tab === 'notes' ? 'on' : ''}" data-tab="notes">Agenda & notes</button><button class="${R.tab === 'chat' ? 'on' : ''}" data-tab="chat">Chat <span id="chn"></span></button></div><div id="pane"></div></div>
+  </div>`;
+  drawTiles(); drawPane();
+  $('#bm').onclick = () => { const a = R.local.getAudioTracks()[0]; if (!a) return toast('Allow microphone access in your browser to talk.', true); R.mic = !R.mic; a.enabled = R.mic; $('#bm').innerHTML = R.mic ? I.mic : I.micoff; $('#bm').setAttribute('aria-pressed', !R.mic); drawTiles(); };
+  $('#bc').onclick = async () => {
+    if (!R.cam) {
+      try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }); const t = s.getVideoTracks()[0]; R.local.addTrack(t); R.cam = true; if (!R.share) setVideoTrack(t); }
+      catch (e) { return toast('Camera blocked. Allow it in your browser settings.', true); }
+    } else { R.local.getVideoTracks().forEach(t => { t.stop(); R.local.removeTrack(t); }); R.cam = false; if (!R.share) setVideoTrack(null); }
+    $('#bc').innerHTML = R.cam ? I.video : I.videooff; $('#bc').setAttribute('aria-pressed', R.cam); drawTiles();
+  };
+  $('#bs').onclick = async () => {
+    if (R.share) { R.share.stop(); return; }
+    try {
+      const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 10 } }, audio: false }); R.share = s.getVideoTracks()[0];
+      setVideoTrack(R.share); R.share.onended = () => { R.share = null; setVideoTrack(R.local.getVideoTracks()[0] || null); $('#bs').setAttribute('aria-pressed', false); drawTiles(); };
+      $('#bs').setAttribute('aria-pressed', true); drawTiles();
+    } catch (e) { if (!/denied|NotAllowed/i.test(e.name + e.message)) toast('Screen sharing isn’t available on this device.', true); }
+  };
+  $('#bl').onclick = async () => { await saveNotes(); await leaveRoom(); location.hash = '#/meetings'; };
+  const be = $('#be'); if (be) be.onclick = async () => {
+    if (!confirmBox('End the meeting for everyone? Action items become tasks and the notes are saved.')) return;
+    await saveNotes();
+    try { const r = await capi('meeting/end', { id: R.id }); await leaveRoom(); toast(r.tasks ? `Meeting ended. ${r.tasks} task${r.tasks === 1 ? '' : 's'} created.` : 'Meeting ended. Notes saved.'); location.hash = '#/meetings'; } catch (e) { toast(e.message, true); }
+  };
+  $$('[data-tab]').forEach(b => b.onclick = () => { R.tab = b.dataset.tab; $$('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); drawPane(); });
+}
+function drawPane() {
+  const R = C.room, mt = R.mt, p = $('#pane'); if (!p) return;
+  if (R.tab === 'notes') {
+    const ppl = [...new Set(mt.invitees.concat(S.me.id))].map(cperson);
+    p.innerHTML = `${mt.agenda.length ? `<label class="lbl">Agenda</label>${mt.agenda.map(a => `<label class="chk"><input type="checkbox"> ${esc(a)}</label>`).join('')}` : ''}
+      <label class="lbl" style="margin-top:12px">Notes <span class="muted" style="text-transform:none;letter-spacing:0" id="nsv"></span></label><textarea class="in" id="nn" rows="6" placeholder="Everyone in the meeting can add notes. They save on their own.">${esc(mt.notes || '')}</textarea>
+      <label class="lbl" style="margin-top:12px">Action items</label><div id="itl">${mt.items.map((i, k) => `<div class="row" style="padding:6px 0"><div class="t"><b style="font-weight:600">${esc(i.title)}</b><span>${esc(i.assignee_name || 'No one yet')}</span></div><button class="mact" data-rmi="${k}">Remove</button></div>`).join('') || '<p class="muted small" style="margin:0">They become Team Hub tasks when the meeting ends.</p>'}</div>
+      <div style="display:flex;gap:6px;margin-top:8px"><input class="in" id="ai" placeholder="Add an action item"><select class="in" id="aw" style="max-width:130px">${ppl.map(x => `<option value="${x.id}">${esc((x.name || '').split(' ')[0])}</option>`).join('')}</select></div>`;
+    $('#nn').oninput = () => { mt.notes = $('#nn').value; $('#nsv').textContent = 'Saving…'; clearTimeout(R.saveT); R.saveT = setTimeout(saveNotes, 1500); };
+    $('#ai').onkeydown = async e => { if (e.key !== 'Enter' || !e.target.value.trim()) return; const w = cperson($('#aw').value); mt.items.push({ title: e.target.value.trim(), assignee_id: w.id, assignee_name: w.name }); await saveItems(); drawPane(); $('#ai').focus(); };
+    $$('[data-rmi]').forEach(b => b.onclick = async () => { mt.items.splice(+b.dataset.rmi, 1); await saveItems(); drawPane(); });
+  } else {
+    p.innerHTML = `<div class="mlist" id="rml" style="max-height:340px;padding:0"></div><form class="comp" id="rcf" style="padding:10px 0 0;border:0"><input class="in" id="rci" placeholder="Message everyone" autocomplete="off"><button class="ib red" aria-label="Send">${I.send}</button></form>`;
+    drawRoomChat();
+    $('#rcf').onsubmit = async e => { e.preventDefault(); const v = $('#rci').value.trim(); if (!v) return; $('#rci').value = ''; try { const r = await capi('send', { c: 'meet:' + R.id, text: v }); (C.msgs['meet:' + R.id] = C.msgs['meet:' + R.id] || []).push(r.msg); drawRoomChat(); } catch (er) { toast(er.message, true); } };
+  }
+}
+async function saveNotes() { const R = C.room; if (!R) return; clearTimeout(R.saveT); try { const r = await capi('meeting/notes', { id: R.id, notes: R.mt.notes || '' }); R.notesAt = r.notes_at; const s = $('#nsv'); if (s) s.textContent = 'Saved'; } catch (e) { const s = $('#nsv'); if (s) s.textContent = 'Not saved, retrying…'; } }
+async function saveItems() { const R = C.room; try { const r = await capi('meeting/notes', { id: R.id, items: R.mt.items }); R.notesAt = r.notes_at; } catch (e) { toast(e.message, true); } }
+async function refreshNotes() {
+  const R = C.room; if (!R) return;
+  try { const m = (await capi('meeting?id=' + R.id)).meeting; const nn = $('#nn'); R.mt.items = m.items; if (!(nn && document.activeElement === nn)) R.mt.notes = m.notes; if (R.tab === 'notes' && !(nn && document.activeElement === nn) && document.activeElement !== $('#ai')) drawPane(); } catch (e) {}
+}
+async function pollRoomChat() {
+  const R = C.room; if (!R) return; const key = 'meet:' + R.id;
+  try {
+    const r = await capi(`msgs?c=${encodeURIComponent(key)}${C.after[key] ? '&after=' + encodeURIComponent(C.after[key]) : ''}`);
+    const list = C.msgs[key] || []; r.msgs.forEach(m => { if (!list.find(x => x.id === m.id)) list.push(m); }); C.msgs[key] = list; C.after[key] = r.at;
+    if (R.tab === 'chat') drawRoomChat(); else if (list.length > R.chatN) { const n = $('#chn'); if (n) n.textContent = '· ' + (list.length - R.chatN); }
+  } catch (e) {}
+}
+function drawRoomChat() {
+  const R = C.room, el = $('#rml'); if (!el) return; const list = C.msgs['meet:' + R.id] || []; R.chatN = list.length; const n = $('#chn'); if (n) n.textContent = '';
+  el.innerHTML = list.map(m => `<div class="msg"><span class="av">${initials(m.user_name)}</span><div><b>${esc(m.user_name.split(' ')[0])}</b><span class="tm">${tShort(m.created_at)}</span>${m.unsent ? '<p class="unsent">Message unsent</p>' : `<p>${linkify(m.text || '')}</p>`}</div></div>`).join('') || '<p class="muted small">Chat stays with the meeting and is encrypted like every message.</p>';
+  el.scrollTop = el.scrollHeight;
 }
 
 /* ---------- modal ---------- */
