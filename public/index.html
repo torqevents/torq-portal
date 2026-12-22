@@ -739,7 +739,10 @@ async function loadData(quiet) {
   }
 
   // events with submission breakdown
-  const evs = events?.data || [], all = subs?.data || [];
+  // Hide shows that are archived in the Events manager (test shows, past shows).
+  let hidden = new Set();
+  try { const tk = (await sb.auth.getSession()).data.session?.access_token; const r = await fetch('/api/shows/all', { headers: { authorization: 'Bearer ' + tk } }); if (r.ok) (await r.json()).shows.forEach(x => { if (x.archived && x.supa_id) hidden.add(String(x.supa_id)); }); } catch {}
+  const evs = (events?.data || []).filter(ev => !hidden.has(String(ev.id))), all = subs?.data || [];
   if ($('#events')) $('#events').innerHTML = evs.length ? evs.map(ev => {
     const mine = all.filter(s => String(s.event_id) === String(ev.id));
     const a = mine.filter(s => s.status === 'approved').length, p = mine.filter(s => s.status === 'pending').length, d = mine.filter(s => s.status === 'denied').length, tot = mine.length || 1;
