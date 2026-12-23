@@ -337,6 +337,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tmfa-spin{width:28px;height:28px;border:3px solid #33333a;border-top-color:#e50914;border-radius:50%;animation:tmfaSp .8s linear infinite;margin:10px auto}
 @keyframes tmfaSp{to{transform:rotate(360deg)}}
 </style>
+<script>window.__torqRecovery = /type=recovery/.test(location.hash) || /[?&]welcome=1/.test(location.search);</script>
 <script id="tmfa-js">
 /* Every TORQ team sign-in must pass two-step verification (aal2).
    No authenticator yet -> must scan a QR code and confirm a code before anything opens.
@@ -381,6 +382,24 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
       var c = el.querySelector('.tmfa-code'); if (c) setTimeout(function () { c.focus(); }, 50);
     }
     function close() { if (el) el.remove(); mode = ''; document.documentElement.style.overflow = ''; }
+    function showSetPassword(email) {
+      mount('<span class="tmfa-badge">Welcome to TorqEvents</span><h2>Set your password</h2><p>Pick a password for your TORQ team account. It works on every TORQ team page. Next you’ll turn on two-step sign-in.</p>' +
+        '<form><input class="tmfa-pw" type="password" id="tpw1" minlength="8" autocomplete="new-password" placeholder="New password (8+ characters)" style="width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0b0d;color:#fff;margin-bottom:8px">' +
+        '<input class="tmfa-pw" type="password" id="tpw2" minlength="8" autocomplete="new-password" placeholder="Type it again" style="width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0b0d;color:#fff">' +
+        '<button class="tmfa-btn" type="submit">Save password</button><div class="tmfa-err" role="alert"></div></form>' + foot(email));
+      var f = el.querySelector('form'), err = el.querySelector('.tmfa-err'), btn = el.querySelector('.tmfa-btn');
+      setTimeout(function () { var i = el.querySelector('#tpw1'); if (i) i.focus(); }, 50);
+      f.onsubmit = async function (e) {
+        e.preventDefault();
+        var a = el.querySelector('#tpw1').value, b = el.querySelector('#tpw2').value;
+        if (a.length < 8) { err.textContent = 'Use at least 8 characters.'; err.classList.add('on'); return; }
+        if (a !== b) { err.textContent = "The two passwords don't match."; err.classList.add('on'); return; }
+        btn.disabled = true; btn.textContent = 'Saving…';
+        var r = await sb.auth.updateUser({ password: a });
+        if (r.error) { err.textContent = r.error.message; err.classList.add('on'); btn.disabled = false; btn.textContent = 'Save password'; return; }
+        window.__torqRecovery = false; mode = ''; history.replaceState(null, '', location.pathname); check();
+      };
+    }
     function foot(email) { return '<div class="tmfa-foot">' + (email ? 'Signed in as ' + esc(email) + ' · ' : '') + '<button class="tmfa-link" data-out>Sign out</button></div>'; }
     function wire(factorId, onDone) {
       var f = el.querySelector('form'), inp = el.querySelector('.tmfa-code'), btn = el.querySelector('.tmfa-btn'), err = el.querySelector('.tmfa-err');
@@ -445,6 +464,8 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
         if (!a.error && a.data && a.data.currentLevel === 'aal2') { close(); return; }
         if (mode) return; // already showing a step; don't reset it (and don't create a new QR)
         var email = session.user && session.user.email;
+        // New team member opened their "set your password" link: password first, then two-step.
+        if (window.__torqRecovery) { mode = 'pw'; showSetPassword(email); return; }
         var list = await sb.auth.mfa.listFactors();
         var verified = ((list.data && list.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
         if (verified.length) showChallenge(verified[0], email); else await showEnroll(email);

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Your onboarding · TorqEvents</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--red:#e2222c;--red2:#ff4d55;--ok:#4ade80}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font:15px/1.5 Manrope,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,9,8,.94);backdrop-filter:blur(8px);z-index:5}
+.top img{height:20px}.top span{font:800 10px/1 ui-monospace,monospace;letter-spacing:.22em;background:var(--red);color:#fff;border-radius:5px;padding:5px 7px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 70px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}.sub{color:var(--dim);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:6px 0 18px}.bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .4s}
+.doc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer}
+.doc .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:var(--panel2);border:1px solid var(--line2)}
+.doc.done{cursor:default;opacity:.75}.doc.done .ic{background:rgba(74,222,128,.15);border-color:transparent;color:var(--ok)}
+.doc b{display:block}.doc span{color:var(--dim);font-size:13px}.doc .go{margin-left:auto;color:var(--red2);font-weight:800;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);padding:13px 14px;font-weight:800;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5}.btn.link{background:none;border:0;color:var(--dim);width:auto;padding:8px 0}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.2)}
+label.l{display:block;font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+.code{letter-spacing:.4em;text-align:center;font-size:22px;font-weight:800}
+.paper{background:#fff;border-radius:12px;overflow:hidden;max-height:60vh;overflow-y:auto;margin-bottom:14px}
+canvas{width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:13.5px;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--red);width:18px;height:18px;flex:none}
+.err{color:var(--red2);font-weight:700;font-size:13.5px;margin-top:8px;min-height:1px}
+.lock{display:flex;gap:8px;align-items:center;color:var(--ok);font-size:13px;font-weight:700;margin-bottom:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line2)}
+.msg{text-align:center;padding:10vh 10px}.spin{width:22px;height:22px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;margin:20vh auto}@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top"><img src="/email/logo.png" alt="TORQ"><span>ONBOARDING</span></header>
+<main class="wrap" id="root"><div class="spin"></div></main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const T = (location.hash.match(/t=([a-f0-9]+)/) || [])[1] || '';
+let P = null;
+async function api(path, body) {
+  const r = await fetch('/api/onboard/public/' + path + (body ? '' : (path.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(T)), { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify({ t: T, ...body }) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'Something went wrong. Try again.'); e.code = j.need_code; throw e; }
+  return j;
+}
+const due = () => P.due ? ` by ${new Date(P.due + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : '';
+async function start() {
+  try { P = await api('view'); } catch (e) { $('#root').innerHTML = `<div class="msg"><h1>Can’t open your onboarding</h1><p class="sub">${esc(e.message)}</p></div>`; return; }
+  P.verified ? list() : codeStep();
+}
+function codeStep() {
+  $('#root').innerHTML = `<h1>Welcome to TorqEvents, ${esc(P.name.split(' ')[0])}</h1><p class="sub">Let’s get you set up as ${esc(P.role)}. First, confirm it’s you. We’ll email a 6-digit code to ${esc(P.email_hint)}.</p>
+  <div class="card" id="cw"><button class="btn red" id="send">Email me a code</button><div class="err" id="e"></div></div>`;
+  $('#send').onclick = async () => {
+    $('#send').disabled = true;
+    try {
+      await api('code', {});
+      $('#cw').innerHTML = `<label class="l" for="cd">Code from your email</label><input class="in code" id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"><button class="btn red" id="vf" style="margin-top:12px">Continue</button><button class="btn link" id="rs">Send a new code</button><div class="err" id="e"></div>`;
+      $('#cd').focus(); $('#cd').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('#vf').click(); };
+      $('#vf').onclick = async () => { $('#vf').disabled = true; try { await api('verify', { code: $('#cd').value }); P.verified = true; list(); } catch (e) { $('#e').textContent = e.message; $('#vf').disabled = false; } };
+      $('#rs').onclick = codeStep;
+    } catch (e) { $('#e').textContent = e.message; $('#send').disabled = false; }
+  };
+}
+function list() {
+  const done = P.docs.filter(d => d.status === 'done').length, n = P.docs.length;
+  if (done === n) { $('#root').innerHTML = `<div class="msg"><div style="font-size:48px">✓</div><h1>You’re all set</h1><p class="sub">Thanks, ${esc(P.name.split(' ')[0])}. TorqEvents has everything it needs. Your team account comes next by email.</p></div>`; return; }
+  $('#root').innerHTML = `<h1>Your onboarding</h1><p class="sub">${done} of ${n} done${due()}. Tap each one to finish it. Your progress saves as you go.</p><div class="bar"><i style="width:${done / n * 100}%"></i></div>
+  ${P.docs.map((d, i) => `<button class="doc ${d.status === 'done' ? 'done' : ''}" data-i="${i}" ${d.status === 'done' ? 'disabled' : ''}><span class="ic">${d.status === 'done' ? '✓' : i + 1}</span><span style="min-width:0"><b>${esc(d.title)}</b><span>${d.status === 'done' ? 'Done' : d.mode === 'sign' ? 'Read and sign' : d.kind === 'id' ? 'Take a photo, encrypted' : d.mode === 'secure' ? 'Fill in, encrypted' : 'Upload a photo'}</span></span>${d.status === 'done' ? '' : '<span class="go">Start</span>'}</button>`).join('')}
+  <p class="sub" style="font-size:13px;margin-top:16px">🔒 Tax forms and ID are encrypted. Only TorqEvents’ CEO can view them.</p>`;
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => openDoc(P.docs[+b.dataset.i]));
+}
+function pad(cv) {
+  const cx = cv.getContext('2d'); let down = false; cv.inked = false;
+  cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111';
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
+  cv.onpointermove = e => { if (!down) return; cx.lineTo(...pt(e)); cx.stroke(); cv.inked = true; };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; };
+  return () => { cx.clearRect(0, 0, cv.width, cv.height); cv.inked = false; };
+}
+const sigUI = (label = 'Draw your signature') => `<label class="l">${label}</label><canvas id="pad" width="900" height="300" aria-label="Signature pad"></canvas><div style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px"><span>Use your finger or mouse</span><button class="btn link" id="clr" type="button">Clear</button></div>`;
+const back = '<button class="btn link" id="bk">← All documents</button>';
+async function finish(r) { P.docs = r.docs; window.scrollTo(0, 0); list(); }
+async function openDoc(d) {
+  window.scrollTo(0, 0);
+  if (d.mode === 'sign') {
+    $('#root').innerHTML = back + `<h1>${esc(d.title)}</h1><div class="paper" id="pp"><div class="spin" style="margin:40px auto"></div></div><div class="card">
+      ${d.kind === 'consent' ? `<label class="l" for="nm">Parent or guardian’s full name</label><input class="in" id="nm" autocomplete="off"><label class="l" for="ph">Their phone number</label><input class="in" id="ph" inputmode="tel">` : `<label class="l" for="nm">Your full legal name</label><input class="in" id="nm" value="${esc(P.name)}" autocomplete="name">`}
+      ${sigUI(d.kind === 'consent' ? 'Parent or guardian signs here' : 'Draw your signature')}
+      <label class="chk"><input type="checkbox" id="ok"><span>I’ve read this document and agree to sign it electronically. My electronic signature is as valid as a handwritten one.</span></label>
+      <button class="btn red" id="sg">Sign</button><div class="err" id="e"></div></div>`;
+    $('#bk').onclick = list;
+    try { const r = await api('doc?doc=' + encodeURIComponent(d.id)); $('#pp').innerHTML = r.html; } catch (e) { $('#pp').innerHTML = `<p style="color:#111;padding:20px">${esc(e.message)}</p>`; }
+    const clr = pad($('#pad')); $('#clr').onclick = clr;
+    $('#sg').onclick = async () => {
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw a signature in the white box.');
+      if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to agree to sign electronically.');
+      $('#sg').disabled = true;
+      try { finish(await api('sign', { doc: d.id, name: $('#nm').value, phone: $('#ph') ? $('#ph').value : '', signature: $('#pad').toDataURL('image/png'), consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sg').disabled = false; }
+    };
+    return;
+  }
+  if (d.mode === 'secure' && d.fields) {
+    $('#root').innerHTML = back + `<h1>${esc(d.title)}</h1><div class="lock">🔒 Encrypted. Only TorqEvents’ CEO can view this.</div><div class="card">
+      ${d.fields.map(f => `<label class="l" for="f-${f.key}">${esc(f.label)}</label>${f.type === 'select' ? `<select class="in" id="f-${f.key}"><option value="">Choose…</option>${f.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : `<input class="in" id="f-${f.key}" ${f.type === 'date' ? 'type="date"' : f.type === 'ssn' ? 'inputmode="numeric" autocomplete="off" placeholder="123-45-6789"' : ''}>`}`).join('')}
+      ${sigUI()}<label class="chk"><input type="checkbox" id="ok"><span>${esc(d.cert || 'I certify this information is true and correct.')}</span></label>
+      <button class="btn red" id="sb">Submit securely</button><div class="err" id="e"></div></div>`;
+    $('#bk').onclick = list;
+    const clr = pad($('#pad')); $('#clr').onclick = clr;
+    d.fields.filter(f => f.type === 'ssn').forEach(f => $('#f-' + f.key).oninput = e => { let v = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = v.length > 5 ? `${v.slice(0, 3)}-${v.slice(3, 5)}-${v.slice(5)}` : v.length > 3 ? `${v.slice(0, 3)}-${v.slice(3)}` : v; });
+    $('#sb').onclick = async () => {
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw your signature in the white box.');
+      if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to certify.');
+      $('#sb').disabled = true;
+      const fields = Object.fromEntries(d.fields.map(f => [f.key, $('#f-' + f.key).value]));
+      try { finish(await api('form', { doc: d.id, fields, signature: $('#pad').toDataURL('image/png'), consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sb').disabled = false; }
+    };
+    return;
+  }
+  // Photo uploads: ID (front and back) or headshot. Photos are resized on the phone before upload.
+  const isId = d.kind === 'id';
+  $('#root').innerHTML = back + `<h1>${esc(d.title)}</h1>${isId ? '<div class="lock">🔒 Encrypted. Only TorqEvents’ CEO can view this.</div>' : ''}<div class="card">
+    <p class="sub" style="margin:0 0 12px">${isId ? 'Take a clear photo of the front and the back of your driver’s license or state ID.' : 'A clear, well-lit photo of your face, like a passport photo. It goes on your staff badge.'}</p>
+    <label class="btn">${isId ? 'Add front and back photos' : 'Choose a photo'}<input type="file" id="fi" accept="image/*,application/pdf" ${isId ? 'multiple' : ''} capture="environment" hidden></label>
+    <div class="thumbs" id="th"></div><button class="btn red" id="up" style="margin-top:14px" disabled>Upload${isId ? ' securely' : ''}</button><div class="err" id="e"></div></div>`;
+  $('#bk').onclick = list;
+  let files = [];
+  const shrink = f => new Promise((res, rej) => {
+    if (f.type === 'application/pdf') { if (f.size > 1000000) return rej(new Error('That PDF is over 1 MB. Take a photo instead.')); const r = new FileReader(); r.onload = () => res({ name: f.name, type: f.type, data: String(r.result).split(',')[1], preview: null }); r.readAsDataURL(f); return; }
+    const img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(img.src); res({ name: f.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data: u.split(',')[1], preview: u }); };
+    img.onerror = () => rej(new Error('That photo couldn’t be read. Try a JPG or PNG.')); img.src = URL.createObjectURL(f);
+  });
+  $('#fi').onchange = async e => {
+    $('#e').textContent = '';
+    try { const add = await Promise.all([...e.target.files].slice(0, isId ? 2 : 1).map(shrink)); files = (isId ? files.concat(add) : add).slice(0, isId ? 2 : 1); }
+    catch (er) { $('#e').textContent = er.message; }
+    $('#th').innerHTML = files.map(f => f.preview ? `<img src="${f.preview}" alt="">` : `<span class="sub">📄 ${esc(f.name)}</span>`).join('');
+    $('#up').disabled = !files.length;
+  };
+  $('#up').onclick = async () => { $('#up').disabled = true; try { finish(await api('upload', { doc: d.id, files: files.map(({ name, type, data }) => ({ name, type, data })) })); } catch (e) { $('#e').textContent = e.message; $('#up').disabled = false; } };
+}
+start();
+</script>
+</body>
+</html>

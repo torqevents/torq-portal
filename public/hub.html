@@ -157,6 +157,21 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 @media(max-width:1100px){.slstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:960px){.slgrid{grid-template-columns:1fr}.sllist{max-height:none}}
 @media(max-width:600px){.slstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* hiring */
+.agov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.agbar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}.agbar .sp,.bar .sp{flex:1}
+.agbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,540px) 1fr}
+.agform{overflow:auto;padding:20px;border-right:1px solid var(--line)}.agform h3{margin:22px 0 10px}.agform h3:first-child{margin-top:0}
+.agprev{display:flex;flex-direction:column;padding:16px;background:#1a1816;min-height:0}.agprev iframe{flex:1;width:100%;border:0;border-radius:10px;background:#fff;min-height:0}
+.agform .form,.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.agform .form .full{grid-column:1/-1}.agform .l{display:block;font:700 10.5px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.agform .note,.note{color:var(--dim);font-size:12.5px}.agform .bar{display:flex;align-items:center}
+.pkrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pkb{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left;cursor:pointer;color:var(--text)}.pkb b{display:block}.pkb span{font-size:12px;color:var(--dim)}.pkb.on{border-color:var(--red);background:var(--redbg)}
+.payrow{display:flex;align-items:center;gap:10px;padding:4px 0}.payrow .amt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}.payrow .amt{width:150px;justify-content:flex-end}.payrow .amt .in{width:72px;padding:7px 9px}.payrow .amt .in:disabled{opacity:.4}
+.permg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.kv2{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.kv2 span{color:var(--dim);font-size:13px}.kv2 b{user-select:none;-webkit-user-select:none}
+.rvbody{position:relative;user-select:none;-webkit-user-select:none}.rvbody .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(255,77,85,.16);font-weight:800;font-size:20px;transform:rotate(-18deg);text-align:center}
+@media(max-width:900px){.agbody{grid-template-columns:1fr;overflow:auto}.agform{border-right:0;overflow:visible}.agprev{height:80vh}.permg{grid-template-columns:1fr}}
+@media(max-width:560px){.agform .form,.fgrid{grid-template-columns:1fr}.pkrow{grid-template-columns:1fr}.kv2{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -246,7 +261,7 @@ async function boot() {
     Object.assign(S, { me: b.me, team: b.team, open: b.open, here: b.here || {} });
   } catch (e) { $('#main').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   await load();
-  await Promise.all([chatBoot(), salesBoot()]);
+  await Promise.all([chatBoot(), salesBoot(), hiringBoot()]);
   window.addEventListener('hashchange', route);
   $('#menu').onclick = () => $('#side').classList.toggle('open');
   setInterval(tick, 1000);
@@ -265,7 +280,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'], ['sales', 'Sponsor sales', 'hand', 'sales'],
+  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -275,7 +290,7 @@ function side(cur) {
   const pend = S.me.admin ? S.data.timeoff.filter(t => t.status === 'pending').length : 0;
   const mine = S.data.tasks.filter(t => t.assignee_id === S.me.id && t.status !== 'done').length;
   $('#side').innerHTML = `<div class="brand"><img src="/email/logo.png" alt="TORQ"><span>TEAM HUB</span></div>
-    ${PAGES.filter(p => p[3] === 'sales' ? SL.access : (!p[3] || S.me.admin)).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
+    ${PAGES.filter(p => p[3] === 'sales' ? SL.access : p[3] === 'hiring' ? HR.access : (!p[3] || S.me.admin)).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
     <div class="grp">Team tools</div>
     ${TOOLS.map(([h, n, ic]) => `<a class="nav" href="${h}">${I[ic]}${n}</a>`).join('')}
     <div class="me"><b>${esc(S.me.name)}</b><span>${S.me.admin ? 'Admin' : 'Team member'}</span><br><button id="so">Sign out</button></div>`;
@@ -284,7 +299,7 @@ function side(cur) {
 }
 function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
-  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales }[id] || home;
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, hiring }[id] || home;
   if (id !== 'messages') clearInterval(C.pollT);
   if (C.room && !(id === 'meetings' && sub() === C.room.id)) leaveRoom(true);
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
@@ -1199,6 +1214,235 @@ function playbook() {
       ${[['What if a show gets rained out or moved?', 'No refunds, but their package is automatically credited to the next TorqEvents show.'], ['Can we be the only detailer there?', 'There’s no category exclusivity, but TORQ limits how many shops are in each category and places competitors at opposite ends.'], ['Do we need our own booth?', 'Every package includes a booth spot. They bring their own setup, or rent one from TORQ for $50.'], ['Can we pay in parts?', 'Not right now. Pass special requests to Wali.'], ['Who else sponsors?', 'You can mention Red Bull and Michelin. The full list stays private until sponsors are announced.']].map(([q, a]) => `<details class="slfaq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
     <div class="card" style="margin:0"><h2>When they say yes</h2><p class="small" style="margin:0">Log it as <b>Said yes</b>. That marks them Onboarded and lets Wali know to send their agreement and create their TORQ Business Manager login.</p></div>
   </div></div>`;
+}
+
+
+/* ================= HIRING: applicants → onboarding documents → team account (see src/onboard.js) ================= */
+const HR = { boot: null, access: false, apps: [], sel: null, tab: 'applicants', st: 'accepted', q: '' };
+const HR_STAGE = { new: 'New', review: 'Reviewing', interview: 'Interview', accepted: 'Accepted', declined: 'Declined' };
+const HR_PAY = [['unpaid', 'Not paid (volunteer)', '', ''], ['hourly', 'Hourly', '$', 'per hour'], ['show', 'Flat rate per show', '$', 'per show'], ['stipend', 'Flat stipend', '$', 'per month'], ['commission', 'Commission on each lead they convert to a sponsor', '', '%'], ['lead', 'Per qualified lead they bring in', '$', 'per lead'], ['bonus', 'Bonus per sponsor signed', '$', 'per sponsor']];
+const HR_SCHED = ['every two weeks', 'weekly', 'monthly', 'after each show', 'after each sponsor pays'];
+const HR_PERMS = [['Email Center', [['email.send', 'Send emails from the Email Center']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]], ['Team', [['team.view', 'See the team directory']]]];
+async function oapi(path, body) { const r = await fetch('/api/onboard/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+async function hiringBoot() { try { HR.boot = await oapi('boot'); HR.access = true; } catch (e) { HR.access = false; } }
+const hrPacket = id => HR.boot.packets.find(p => p.app_id === id);
+const hrPos = title => HR.boot.positions.find(p => p.title.toLowerCase() === String(title || '').toLowerCase()) || HR.boot.positions.find(p => String(title || '').toLowerCase().includes(p.title.toLowerCase().split(' ')[0]));
+async function hiring() {
+  if (!HR.boot) await hiringBoot();
+  if (!HR.access) { $('#main').innerHTML = header('Team', 'Hiring', 'You don’t have access to hiring. Ask Wali to switch on “Move & decide on applications” for you in Team & permissions.'); return; }
+  const want = sub(); if (want) { HR.sel = decodeURIComponent(want); HR.st = 'all'; }
+  const r = await sb.from('careers_applications').select('id,full_name,email,phone,job_title,status,submitted_at').order('submitted_at', { ascending: false }).limit(500);
+  HR.apps = r.data || [];
+  drawHiring();
+}
+function drawHiring() {
+  const tabs = `<div class="seg" style="margin-bottom:14px"><button class="${HR.tab === 'applicants' ? 'on' : ''}" data-ht="applicants">Applicants</button><button class="${HR.tab === 'positions' ? 'on' : ''}" data-ht="positions">Positions & contracts</button></div>`;
+  const head = header('Team', 'Hiring', 'Send new hires their documents to sign, then create their team account with the right permissions. Sensitive documents are encrypted, and only Wali can view them, 8 seconds at a time.');
+  if (HR.tab === 'positions') { $('#main').innerHTML = head + tabs + positionsView(); bindHiringTabs(); bindPositions(); return; }
+  const cnt = k => HR.apps.filter(a => k === 'all' || a.status === k).length;
+  const list = HR.apps.filter(a => (HR.st === 'all' || a.status === HR.st) && (!HR.q || [a.full_name, a.email, a.job_title].join(' ').toLowerCase().includes(HR.q.toLowerCase())));
+  if (!list.find(a => a.id === HR.sel)) HR.sel = list[0] ? list[0].id : null;
+  $('#main').innerHTML = head + tabs + `<div class="slbar"><div class="seg sm">${['accepted', 'interview', 'review', 'new', 'all'].map(k => `<button class="${HR.st === k ? 'on' : ''}" data-hs="${k}">${k === 'all' ? 'All' : HR_STAGE[k]} <span style="opacity:.6">${cnt(k)}</span></button>`).join('')}</div><input class="in" id="hrq" placeholder="Search applicants" value="${esc(HR.q)}" style="flex:1;min-width:160px"></div>
+  <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(a => { const p = hrPacket(a.id), done = p ? p.docs.filter(d => d.status === 'done').length : 0; return `<button class="slrow ${a.id === HR.sel ? 'on' : ''}" data-ha="${a.id}"><div style="min-width:0;flex:1"><b>${esc(a.full_name)}</b><span>${esc(a.job_title)}</span></div><div style="text-align:right;flex:none"><span class="pill ${a.status === 'accepted' ? 'done' : a.status === 'declined' ? 'muted' : 'doing'}">${HR_STAGE[a.status] || a.status}</span><span class="sld">${p ? (p.account_id ? 'Team account made' : p.status === 'complete' ? 'Documents done' : `Documents ${done}/${p.docs.length}`) : ''}</span></div></button>`; }).join('') : '<p class="empty" style="padding:30px 20px">No applicants here.</p>'}</div></div><div id="hrdet"></div></div>`;
+  bindHiringTabs();
+  $$('[data-hs]').forEach(b => b.onclick = () => { HR.st = b.dataset.hs; drawHiring(); });
+  const q = $('#hrq'); q.oninput = () => { HR.q = q.value; clearTimeout(HR.qt); HR.qt = setTimeout(() => { drawHiring(); const n = $('#hrq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  $$('[data-ha]').forEach(b => b.onclick = () => { HR.sel = b.dataset.ha; $$('[data-ha]').forEach(x => x.classList.toggle('on', x === b)); applicantDetail(); if (innerWidth < 960) $('#hrdet').scrollIntoView({ behavior: 'smooth' }); });
+  applicantDetail();
+}
+function bindHiringTabs() { $$('[data-ht]').forEach(b => b.onclick = () => { HR.tab = b.dataset.ht; drawHiring(); }); }
+function applicantDetail() {
+  const box = $('#hrdet'); if (!box) return;
+  const a = HR.apps.find(x => x.id === HR.sel);
+  if (!a) { box.innerHTML = '<div class="card" style="margin:0"><p class="empty">Pick an applicant.</p></div>'; return; }
+  const p = hrPacket(a.id), D = HR.boot.docs;
+  const docRow = d => { const isSens = d.mode === 'secure', done = d.status === 'done'; return `<div class="row" style="padding:10px 0"><span class="num ${done ? 'done' : ''}" style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:${done ? 'rgba(74,222,128,.15)' : 'var(--panel2)'};color:${done ? 'var(--ok)' : 'var(--dim)'};font-weight:800">${done ? '✓' : '·'}</span><div class="t"><b>${esc(d.title)}</b><span>${done ? (d.mode === 'sign' ? 'Signed ' : 'Submitted ') + fmt(d.done_at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (d.signer_name ? ' · ' + esc(d.signer_name) : '') : 'Waiting'}${isSens ? ' · 🔒 encrypted' : ''}</span></div>${done ? (d.mode === 'sign' ? `<button class="btn sm" data-dv="${d.id}">View</button>` : isSens ? (HR.boot.me.super ? `<button class="btn sm red" data-rv="${d.id}">View for 8 seconds</button>` : '<span class="small muted">Only Wali can view</span>') : `<button class="btn sm" data-rv="${d.id}">View</button>`) : ''}</div>`; };
+  box.innerHTML = `<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc(a.full_name)}</h2><div class="muted small">${esc(a.job_title)} · applied ${fmt(a.submitted_at, { month: 'short', day: 'numeric' })} · ${HR_STAGE[a.status] || a.status}</div></div><a class="btn sm ghost" href="/careers#admin">Open in Careers</a></div>
+    <div class="slcon"><span class="btn sm ghost" style="cursor:text;user-select:all">${esc(a.email)}</span>${a.phone ? `<a class="btn sm" href="tel:${esc(String(a.phone).replace(/[^\d+]/g, ''))}">Call ${esc(a.phone)}</a>` : ''}</div>
+    <h3 style="margin:20px 0 6px">1. Onboarding documents</h3>
+    ${p ? `<p class="muted small" style="margin:0 0 4px">${p.status === 'complete' ? '✓ All finished ' + fmt(p.completed_at, { month: 'short', day: 'numeric' }) : `Sent ${fmt(p.created_at, { month: 'short', day: 'numeric' })} by ${esc(p.created_by_name || '')} · ${p.docs.filter(d => d.status === 'done').length} of ${p.docs.length} done${p.due ? ' · due ' + fmt(p.due + 'T12:00:00', { month: 'short', day: 'numeric' }) : ''}`}</p>${p.docs.map(docRow).join('')}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${p.status !== 'complete' ? '<button class="btn sm" id="hrrem">Send a reminder</button>' : ''}<button class="btn sm ghost" id="hrnew">${p.status === 'complete' ? 'Send more documents' : 'Cancel and send new documents'}</button>${HR.boot.me.super ? '<button class="btn sm ghost" id="hrlog">Who viewed sensitive documents</button>' : ''}</div>`
+      : `<p class="muted small" style="margin:0 0 10px">${a.status === 'accepted' ? 'Ready to onboard.' : 'Usually you send these after you accept them.'} Their position’s contract setup fills in the job offer for you.</p><button class="btn red" id="hrsend">Send documents</button>`}
+    <h3 style="margin:22px 0 6px">2. Team account</h3>
+    ${p && p.account_id ? '<p class="small" style="margin:0">✓ Their team account is made. They got an email to set their password and turn on two-step sign-in. Change their permissions anytime in Team & permissions.</p>'
+      : `<p class="muted small" style="margin:0 0 10px">${!p ? 'Send their documents first.' : p.status === 'complete' ? 'Their documents are done. Create their Team Hub login and pick what they can see.' : 'You can create it now, or wait until their documents are done.'}</p>${p && HR.boot.me.manage_team ? '<button class="btn" id="hracc">Create team account</button>' : p ? '<p class="small muted">Only admins can create team accounts.</p>' : ''}`}
+  </div>`;
+  const sd = $('#hrsend'); if (sd) sd.onclick = () => sendDocs(a);
+  const nw = $('#hrnew'); if (nw) nw.onclick = () => sendDocs(a, p);
+  const rm = $('#hrrem'); if (rm) rm.onclick = async () => { try { await oapi('remind', { id: p.id }); toast('Reminder sent'); } catch (e) { toast(e.message, true); } };
+  const ac = $('#hracc'); if (ac) ac.onclick = () => accountModal(a, p);
+  const lg = $('#hrlog'); if (lg) lg.onclick = async () => { try { const r = await oapi('views?packet=' + p.id); modal(`<h2>Sensitive document views</h2>${r.views.length ? r.views.map(v => `<div class="row" style="padding:8px 0"><div class="t"><b>${esc(v.title)}</b><span>${fmt(v.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} · ${esc(v.actor || '')} · ${esc([v.ip, v.geo].filter(Boolean).join(' · '))}</span></div></div>`).join('') : '<p class="muted">No one has viewed them yet.</p>'}<div class="mfoot"><span class="sp"></span><button class="btn" data-close>Close</button></div>`); } catch (e) { toast(e.message, true); } };
+  $$('[data-dv]', box).forEach(b => b.onclick = async () => { try { const r = await oapi('doc?id=' + b.dataset.dv); modal(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Signed document</h2><span style="display:flex;gap:8px"><button class="btn sm" id="pr">Print or save as PDF</button><button class="btn sm ghost" data-close>Close</button></span></div><iframe id="df" style="width:100%;height:70vh;border:0;border-radius:8px;background:#fff"></iframe>`, m => { m.querySelector('.modal').style.maxWidth = '900px'; $('#df', m).srcdoc = `<!DOCTYPE html><html><body style="margin:0">${r.html}</body></html>`; $('#pr', m).onclick = () => $('#df', m).contentWindow.print(); }); } catch (e) { toast(e.message, true); } });
+  $$('[data-rv]', box).forEach(b => b.onclick = () => reveal(b.dataset.rv));
+}
+// The 8-second viewer: shows the decrypted details with a countdown and watermark, then wipes them from the page.
+async function reveal(id) {
+  let r; try { r = await oapi('reveal', { id }); } catch (e) { return toast(e.message, true); }
+  const secs = r.seconds;
+  modal(`<div class="rvw"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${esc(r.title)}</h2>${secs ? `<b id="rvc" style="color:var(--red2);font-size:20px">${secs}s</b>` : '<button class="btn sm ghost" data-close>Close</button>'}</div>
+    ${secs ? '<div class="bar" style="height:6px;background:var(--panel2);border-radius:9px;margin:10px 0 14px;overflow:hidden"><i id="rvb" style="display:block;height:100%;width:100%;background:var(--red);transition:width 8s linear"></i></div>' : ''}
+    <div class="rvbody">${Object.entries(r.fields || {}).filter(([, v]) => v).map(([k, v]) => `<div class="kv2"><span>${esc(r.labels[k] || k)}</span><b>${esc(v)}</b></div>`).join('')}${(r.files || []).map(f => /^image\//.test(f.type) ? `<img src="data:${f.type};base64,${f.data}" alt="${esc(f.name)}" style="max-width:100%;border-radius:8px;margin-top:10px">` : `<p class="small">📄 ${esc(f.name)} (PDF)</p>`).join('')}
+    ${secs ? `<div class="wm">Viewed by ${esc(S.me.name)} · ${new Date().toLocaleString()}</div>` : ''}</div>
+    <p class="muted small" style="margin:12px 0 0">${secs ? 'This view is logged. It closes on its own.' : ''}</p></div>`, m => {
+    m.querySelector('.modal').style.maxWidth = '560px';
+    const onCopy = e => e.preventDefault(); m.addEventListener('copy', onCopy); m.addEventListener('contextmenu', onCopy);
+    if (!secs) return;
+    requestAnimationFrame(() => { const b = $('#rvb', m); if (b) b.style.width = '0%'; });
+    let left = secs; const t = setInterval(() => { left--; const c = $('#rvc', m); if (c) c.textContent = left + 's'; if (left <= 0) { clearInterval(t); const body = $('.rvbody', m); if (body) body.innerHTML = ''; m.remove(); toast('Closed. That view was logged.'); } }, 1000);
+    m.addEventListener('click', e => { if (e.target === m) { clearInterval(t); m.remove(); } });
+  });
+}
+// The send-documents builder: position presets fill the job offer; the other documents are fixed templates.
+function sendDocs(a, prev) {
+  const pos = hrPos(a.job_title);
+  const base = prev ? { hire: prev.hire_type, terms: prev.terms, docs: prev.docs.map(d => d.kind) } : pos ? { hire: pos.hire_type, terms: JSON.parse(JSON.stringify(pos.terms)), docs: pos.docs.slice() } : { hire: 'contractor', terms: { pay: {}, probation: { on: true, weeks: '2' }, sched: 'every two weeks' }, docs: ['offer', 'contractor', 'nda', 'handbook', 'w9', 'id', 'headshot'] };
+  const F = { hire: base.hire, u18: !!(prev && prev.under18), terms: { ...base.terms, role: (base.terms && base.terms.role) || a.job_title, start: (base.terms && base.terms.start) || addDays(todayET(), 7) }, docs: base.docs, due: addDays(todayET(), 5), view: 'offer' };
+  F.terms.pay = F.terms.pay || {}; F.terms.probation = F.terms.probation || { on: false };
+  const D = HR.boot.docs;
+  const need = h => ({ employee: ['offer', 'nda', 'noncompete', 'handbook', 'w4', 'i9', 'id', 'headshot'], contractor: ['offer', 'contractor', 'nda', 'noncompete', 'handbook', 'w9', 'id', 'headshot'], volunteer: ['offer', 'nda', 'handbook', 'media', 'headshot'] })[h];
+  const ov = document.createElement('div'); ov.className = 'agov';
+  ov.innerHTML = `<div class="agbar"><div><div class="eyebrow">${esc(a.full_name)}</div><b>Send documents</b></div><span class="sp"></span><button class="btn sm ghost" data-x>Close</button></div>
+  <div class="agbody"><div class="agform">
+    <h3>Position</h3><select class="in" id="sp"><option value="">Custom for this person</option>${HR.boot.positions.map(p => `<option value="${p.id}" ${pos && pos.id === p.id && !prev ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">Picking a position fills in its saved contract. Changes here apply to this person only.</p>
+    <h3>How they’re joining</h3><div class="pkrow" style="grid-template-columns:repeat(3,1fr)">${Object.entries(HR.boot.hire_types).map(([k, n]) => `<button type="button" class="pkb" data-hire="${k}"><b>${n.replace(/ \(.*/, '')}</b><span>${n.match(/\((.*)\)/) ? n.match(/\((.*)\)/)[1] : 'Unpaid'}</span></button>`).join('')}</div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="u18"> They’re under 18 (adds parent or guardian consent)</label>
+    <h3>Job offer</h3><div class="form"><div><label class="l">Role</label><input class="in" data-t="role"></div><div><label class="l">Start date</label><input class="in" type="date" data-t="start"></div></div>
+    <label class="l" style="margin-top:12px">Pay (tick everything that applies)</label><div id="payl">${HR_PAY.map(([k, n, pre, post]) => `<div class="payrow"><label class="chk" style="margin:0;flex:1"><input type="checkbox" value="${k}"> ${n}</label>${pre || post ? `<span class="amt">${pre}<input class="in" data-amt="${k}" inputmode="decimal">${post}</span>` : ''}</div>`).join('')}</div>
+    <div class="form" style="margin-top:8px"><div><label class="l">When they get paid</label><select class="in" data-t="sched">${HR_SCHED.map(x => `<option>${x}</option>`).join('')}</select></div><div><label class="l">Schedule</label><input class="in" data-t="hours" placeholder="Flexible, show days in person"></div></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="pron"> Probation period</label>
+    <div class="form" id="prow"><div><label class="l">Length (weeks)</label><input class="in" id="prw" inputmode="numeric"></div><div><label class="l">After probation, can rise to</label><input class="in" id="prr" placeholder="for example 7% commission"></div><div class="full"><label class="l">Note</label><input class="in" id="pra" placeholder="Commission may be raised after probation, based on performance."></div></div>
+    <label class="l" style="margin-top:12px">What they’ll do</label><textarea class="in" data-t="duties" rows="3"></textarea>
+    <label class="l" style="margin-top:12px">Other details (optional)</label><textarea class="in" data-t="notes" rows="2" placeholder="Anything else you agreed on"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px"><h3 style="margin:0">Documents</h3><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" id="dall">Select all</button><button type="button" class="btn sm ghost" id="drec">Just what they need</button><button type="button" class="btn sm ghost" id="dnone">Clear</button></span></div>
+    <div id="dl"></div>
+    <div class="form" style="margin-top:12px"><div><label class="l">Due by</label><input class="in" type="date" id="due"></div></div>
+    <p class="note" style="margin:12px 0 0">Only the job offer changes with your choices. The other documents are fixed templates with just their name, role and dates. Have a lawyer read the templates once.</p>
+    <div class="bar" style="margin:16px 0 0;gap:8px;flex-wrap:wrap"><span class="note" id="dc"></span><span class="sp"></span><button class="btn red" id="go">Sign and send</button></div>
+  </div><div class="agprev"><div class="seg sm" id="pvt" style="margin-bottom:8px;flex-wrap:wrap"></div><iframe id="agf" title="Document preview"></iframe></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target.dataset.x !== undefined) ov.remove(); });
+  const fill = () => {
+    $$('[data-hire]', ov).forEach(b => b.classList.toggle('on', b.dataset.hire === F.hire));
+    $('#u18', ov).checked = F.u18;
+    $$('[data-t]', ov).forEach(el => el.value = F.terms[el.dataset.t] || (el.dataset.t === 'sched' ? HR_SCHED[0] : ''));
+    $$('#payl input[type=checkbox]', ov).forEach(x => { const on = F.terms.pay[x.value] != null; x.checked = on; const amt = $(`[data-amt="${x.value}"]`, ov); if (amt) { amt.value = on ? F.terms.pay[x.value] : ''; amt.disabled = !on; } });
+    $('#pron', ov).checked = !!F.terms.probation.on; $('#prw', ov).value = F.terms.probation.weeks || ''; $('#prr', ov).value = F.terms.probation.rate || ''; $('#pra', ov).value = F.terms.probation.after || '';
+    $('#prow', ov).style.display = F.terms.probation.on ? '' : 'none';
+    $('#due', ov).value = F.due;
+    drawDocs();
+  };
+  const drawDocs = () => {
+    const sect = (mode, label) => `<p class="note" style="margin:12px 0 4px;font-weight:700">${label}</p>` + Object.entries(D).filter(([, d]) => d[1] === mode).map(([k, d]) => `<label class="chk" style="margin:6px 0"><input type="checkbox" value="${k}" ${F.docs.includes(k) ? 'checked' : ''}><span><b>${esc(d[0])}</b><br><span class="note">${esc(d[2])}</span></span></label>`).join('');
+    $('#dl', ov).innerHTML = sect('sign', 'To read and sign') + sect('secure', 'Sensitive (encrypted)') + sect('upload', 'To upload');
+    $$('#dl input', ov).forEach(x => x.onchange = () => { F.docs = $$('#dl input:checked', ov).map(y => y.value); upd(); });
+    upd();
+  };
+  const read = () => {
+    $$('[data-t]', ov).forEach(el => F.terms[el.dataset.t] = el.value);
+    F.terms.pay = {}; $$('#payl input[type=checkbox]:checked', ov).forEach(x => { const amt = $(`[data-amt="${x.value}"]`, ov); F.terms.pay[x.value] = amt ? amt.value : ''; });
+    F.terms.probation = { on: $('#pron', ov).checked, weeks: $('#prw', ov).value, rate: $('#prr', ov).value, after: $('#pra', ov).value };
+    $('#prow', ov).style.display = F.terms.probation.on ? '' : 'none';
+    F.u18 = $('#u18', ov).checked; F.due = $('#due', ov).value;
+  };
+  let pt;
+  const upd = () => {
+    read();
+    $('#dc', ov).textContent = `${F.docs.length} document${F.docs.length === 1 ? '' : 's'} selected`;
+    const signs = F.docs.filter(k => D[k][1] === 'sign'); if (!signs.includes(F.view)) F.view = signs[0] || '';
+    $('#pvt', ov).innerHTML = signs.map(k => `<button class="${F.view === k ? 'on' : ''}" data-pv="${k}">${esc(D[k][0].replace(/ \(.*\)/, '').replace(' & non-solicitation', ''))}</button>`).join('') || '<span class="note">Pick a document to preview it.</span>';
+    $$('[data-pv]', ov).forEach(b => b.onclick = () => { F.view = b.dataset.pv; upd(); });
+    clearTimeout(pt); pt = setTimeout(async () => { if (!F.view) { $('#agf', ov).srcdoc = ''; return; } try { const r = await oapi('preview', { kind: F.view, name: a.full_name, hire_type: F.hire, terms: F.terms }); $('#agf', ov).srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#fff">${r.html}</body></html>`; } catch (e) {} }, 250);
+  };
+  $('#sp', ov).onchange = () => { const p = HR.boot.positions.find(x => x.id === $('#sp', ov).value); if (!p) return; F.hire = p.hire_type; F.terms = { ...JSON.parse(JSON.stringify(p.terms)), role: p.title, start: F.terms.start }; F.terms.pay = F.terms.pay || {}; F.terms.probation = F.terms.probation || { on: false }; F.docs = p.docs.slice(); fill(); };
+  $$('[data-hire]', ov).forEach(b => b.onclick = () => { read(); F.hire = b.dataset.hire; F.docs = need(F.hire).concat(F.u18 ? ['consent'] : []); if (F.hire === 'volunteer') F.terms.pay = { unpaid: '' }; else delete F.terms.pay.unpaid; fill(); });
+  $('#u18', ov).onchange = () => { read(); F.docs = F.u18 ? [...new Set(F.docs.concat('consent'))] : F.docs.filter(k => k !== 'consent'); drawDocs(); };
+  $$('#payl input[type=checkbox]', ov).forEach(x => x.onchange = () => {
+    if (x.value === 'unpaid' && x.checked) $$('#payl input[type=checkbox]', ov).forEach(y => { if (y !== x) y.checked = false; });
+    if (x.value !== 'unpaid' && x.checked) $('#payl input[value="unpaid"]', ov).checked = false;
+    $$('#payl input[type=checkbox]', ov).forEach(y => { const amt = $(`[data-amt="${y.value}"]`, ov); if (amt) { amt.disabled = !y.checked; if (y === x && y.checked) amt.focus(); } });
+    upd();
+  });
+  $$('#payl [data-amt], [data-t], #prw, #prr, #pra, #due', ov).forEach(el => el.addEventListener('input', upd));
+  $('#pron', ov).onchange = upd;
+  $('#dall', ov).onclick = () => { F.docs = Object.keys(D); drawDocs(); };
+  $('#drec', ov).onclick = () => { F.docs = need(F.hire).concat(F.u18 ? ['consent'] : []); drawDocs(); };
+  $('#dnone', ov).onclick = () => { F.docs = []; drawDocs(); };
+  $('#go', ov).onclick = () => {
+    read(); if (!F.docs.length) return toast('Pick at least one document.', true);
+    if (F.docs.includes('offer') && F.hire !== 'volunteer' && !Object.keys(F.terms.pay).length) return toast('Pick how they’re paid for the job offer.', true);
+    signPad(`You sign once for TorqEvents. It goes on every document. Then ${esc(a.full_name.split(' ')[0])} gets one email at <b>${esc(a.email)}</b> to sign and upload everything. Once sent, documents can’t be changed, only cancelled and sent again.`, async (sig, nm, tt) => {
+      const r = await oapi('send', { app: { id: a.id, name: a.full_name, email: a.email, job_title: a.job_title }, hire_type: F.hire, under18: F.u18, terms: F.terms, docs: F.docs, due: F.due, signature: sig, torq_name: nm, torq_title: tt });
+      ov.remove(); toast(r.emailed ? `Documents sent to ${a.full_name.split(' ')[0]}` : 'Saved, but the email didn’t send. Use “Send a reminder”.'); await hiringBoot(); drawHiring();
+    });
+  };
+  fill();
+}
+// Shared signature pad for TorqEvents' signature.
+function signPad(intro, onSign) {
+  modal(`<h2>Sign for TorqEvents</h2><p class="muted small" style="margin:-4px 0 12px">${intro}</p><div class="fgrid"><div><label class="lbl">Your full name</label><input class="in" id="tn" value="${esc(S.me.name)}"></div><div><label class="lbl">Your title</label><input class="in" id="tt" value="Founder & CEO"></div></div>
+    <label class="lbl" style="margin-top:12px">Draw your signature</label><canvas id="pad" width="900" height="260" style="width:100%;height:140px;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair"></canvas>
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><span class="muted small">Use your finger or mouse</span><button class="btn sm ghost" id="clr">Clear</button></div>
+    <div class="mfoot"><span class="err" id="er"></span><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="go2">Sign and send</button></div>`, m => {
+    m.style.zIndex = 80;
+    const cv = $('#pad', m), cx = cv.getContext('2d'); let down = false, inked = false;
+    cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111';
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
+    cv.onpointermove = e => { if (!down) return; cx.lineTo(...pt(e)); cx.stroke(); inked = true; };
+    cv.onpointerup = cv.onpointercancel = () => { down = false; };
+    $('#clr', m).onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); inked = false; };
+    $('#go2', m).onclick = async () => { if (!inked) return ($('#er', m).textContent = 'Draw your signature.'); const b = $('#go2', m); b.disabled = true; b.textContent = 'Sending…'; try { await onSign(cv.toDataURL('image/png'), $('#tn', m).value, $('#tt', m).value); m.remove(); } catch (e) { $('#er', m).textContent = e.message; b.disabled = false; b.textContent = 'Sign and send'; } };
+  });
+}
+async function accountModal(a, p) {
+  const g = await sb.from('team_groups').select('id,name').order('name'); const groups = g.data || [];
+  const pos = hrPos(a.job_title), isSales = /sponsor/i.test(a.job_title);
+  const pre = new Set(['team.view', ...(isSales ? ['sales.leads', 'sponsors.view'] : [])]);
+  modal(`<h2>Create ${esc(a.full_name.split(' ')[0])}’s team account</h2><p class="muted small" style="margin:-4px 0 12px">They get a branded email to set their password, then turn on two-step sign-in. You can change any of this later in Team & permissions.</p>
+    <div class="fgrid"><div><label class="lbl">Name</label><input class="in" id="an" value="${esc(a.full_name)}"></div><div><label class="lbl">Email</label><input class="in" value="${esc(a.email)}" disabled></div>
+    <div><label class="lbl">Role</label><select class="in" id="ar"><option value="member">Team member</option>${HR.boot.me.super ? '<option value="admin">Admin</option>' : ''}</select></div><div><label class="lbl">Group (optional)</label><select class="in" id="ag"><option value="">No group</option>${groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div></div>
+    <label class="lbl" style="margin-top:14px">What they can see and do</label><div class="permg">${HR_PERMS.map(([grp, items]) => `<div><p class="note" style="margin:8px 0 2px;font-weight:700">${grp}</p>${items.map(([k, n]) => `<label class="chk" style="margin:3px 0"><input type="checkbox" value="${k}" ${pre.has(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>`).join('')}</div>
+    <p class="note" style="margin:10px 0 0">Everyone gets the Team Hub basics: schedule, tasks, trainings, messages, meetings and time off.${isSales ? ' Sponsor sales is ticked because of their role.' : ''}</p>
+    <div class="mfoot"><span class="err" id="er"></span><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="ac">Create account and email them</button></div>`, m => {
+    m.querySelector('.modal').style.maxWidth = '640px';
+    $('#ac', m).onclick = async () => {
+      const b = $('#ac', m); b.disabled = true; b.textContent = 'Creating…';
+      const perms = {}; $$('.permg input', m).forEach(x => perms[x.value] = x.checked);
+      try { await oapi('account', { packet: p.id, name: $('#an', m).value, role: $('#ar', m).value, group_id: $('#ag', m).value, perms }); m.remove(); toast('Account made. They got an email to set their password.'); await hiringBoot(); drawHiring(); }
+      catch (e) { $('#er', m).textContent = e.message; b.disabled = false; b.textContent = 'Create account and email them'; }
+    };
+  });
+}
+// Saved contract setups per position
+function positionsView() {
+  return `<div class="card"><div class="card-h"><h2>Positions & contracts</h2><button class="btn red sm" id="pnew">${I.plus} New position</button></div><p class="muted small" style="margin:0 0 6px">Each position remembers its pay, commission, probation, duties and documents. When you send documents to someone for that position, it all fills in.</p>
+  ${HR.boot.positions.map(p => `<div class="row" style="padding:12px 0"><div class="t"><b>${esc(p.title)}</b><span>${esc(HR.boot.hire_types[p.hire_type] || '')} · ${esc(posPay(p.terms))}${p.terms.probation && p.terms.probation.on ? ` · ${esc(p.terms.probation.weeks)}-week probation` : ''} · ${p.docs.length} documents</span></div><button class="btn sm" data-pe="${p.id}">Edit</button></div>`).join('') || '<p class="empty">No positions yet.</p>'}</div>`;
+}
+const posPay = t => { const P = t.pay || {}; const b = []; if (P.unpaid != null) return 'Unpaid'; if (P.commission != null) b.push(`${P.commission || '?'}% per sponsor converted`); if (P.hourly != null) b.push(`$${P.hourly || '?'}/hour`); if (P.show != null) b.push(`$${P.show || '?'} per show`); if (P.stipend != null) b.push(`$${P.stipend || '?'} stipend`); if (P.lead != null) b.push(`$${P.lead || '?'} per lead`); if (P.bonus != null) b.push(`$${P.bonus || '?'} bonus per sponsor`); return b.join(' + ') || 'Pay not set'; };
+function bindPositions() {
+  $('#pnew').onclick = () => positionEditor(null);
+  $$('[data-pe]').forEach(b => b.onclick = () => positionEditor(HR.boot.positions.find(p => p.id === b.dataset.pe)));
+}
+function positionEditor(p) {
+  const v = p ? JSON.parse(JSON.stringify(p)) : { title: '', hire_type: 'contractor', terms: { pay: {}, probation: { on: true, weeks: '2' }, sched: 'every two weeks' }, docs: ['offer', 'contractor', 'nda', 'noncompete', 'handbook', 'w9', 'id', 'headshot'] };
+  v.terms.pay = v.terms.pay || {}; v.terms.probation = v.terms.probation || {};
+  modal(`<h2>${p ? 'Edit ' + esc(p.title) : 'New position'}</h2><div class="fgrid"><div class="full"><label class="lbl">Position</label><input class="in" id="pt" value="${esc(v.title)}" placeholder="Sponsorship Account Manager"></div>
+    <div class="full"><label class="lbl">How they join</label><select class="in" id="ph">${Object.entries(HR.boot.hire_types).map(([k, n]) => `<option value="${k}" ${v.hire_type === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <label class="lbl" style="margin-top:12px">Pay</label><div id="ppl">${HR_PAY.map(([k, n, pre, post]) => `<div class="payrow"><label class="chk" style="margin:0;flex:1"><input type="checkbox" value="${k}" ${v.terms.pay[k] != null ? 'checked' : ''}> ${n}</label>${pre || post ? `<span class="amt">${pre}<input class="in" data-amt="${k}" value="${esc(v.terms.pay[k] || '')}" inputmode="decimal">${post}</span>` : ''}</div>`).join('')}</div>
+    <div class="fgrid" style="margin-top:8px"><div><label class="lbl">When they get paid</label><select class="in" id="psc">${HR_SCHED.map(x => `<option ${v.terms.sched === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div><label class="lbl">Schedule</label><input class="in" id="pho" value="${esc(v.terms.hours || '')}"></div></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="ppr" ${v.terms.probation.on ? 'checked' : ''}> Probation period</label>
+    <div class="fgrid"><div><label class="lbl">Length (weeks)</label><input class="in" id="ppw" value="${esc(v.terms.probation.weeks || '')}"></div><div><label class="lbl">After probation, can rise to</label><input class="in" id="ppr2" value="${esc(v.terms.probation.rate || '')}" placeholder="for example 7% commission"></div><div class="full"><label class="lbl">Note</label><input class="in" id="ppa" value="${esc(v.terms.probation.after || '')}"></div></div>
+    <label class="lbl" style="margin-top:12px">What they’ll do</label><textarea class="in" id="pdu" rows="3">${esc(v.terms.duties || '')}</textarea>
+    <label class="lbl" style="margin-top:12px">Documents to send</label><div class="permg">${Object.entries(HR.boot.docs).map(([k, d]) => `<label class="chk" style="margin:3px 0"><input type="checkbox" value="${k}" ${v.docs.includes(k) ? 'checked' : ''}> ${esc(d[0])}</label>`).join('')}</div>
+    <div class="mfoot">${p ? '<button class="btn ghost danger" id="pdel">Delete</button>' : ''}<span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="psv">Save position</button></div>`, m => {
+    m.querySelector('.modal').style.maxWidth = '640px';
+    $('#psv', m).onclick = async () => {
+      const pay = {}; $$('#ppl input[type=checkbox]:checked', m).forEach(x => { const a = $(`[data-amt="${x.value}"]`, m); pay[x.value] = a ? a.value : ''; });
+      try { await oapi('position', { id: p && p.id, title: $('#pt', m).value, hire_type: $('#ph', m).value, terms: { pay, sched: $('#psc', m).value, hours: $('#pho', m).value, duties: $('#pdu', m).value, probation: { on: $('#ppr', m).checked, weeks: $('#ppw', m).value, rate: $('#ppr2', m).value, after: $('#ppa', m).value } }, docs: $$('.permg input:checked', m).map(x => x.value) }); close(m); toast('Position saved'); await hiringBoot(); drawHiring(); }
+      catch (e) { toast(e.message, true); }
+    };
+    const dl = $('#pdel', m); if (dl) dl.onclick = async () => { if (!confirmBox('Delete this position? People already onboarded aren’t affected.')) return; await oapi('position/delete', { id: p.id }); close(m); await hiringBoot(); drawHiring(); };
+  });
 }
 
 /* ---------- modal ---------- */
