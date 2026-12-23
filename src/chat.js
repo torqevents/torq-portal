@@ -1,4 +1,4 @@
-// TORQ Team Hub: Messages (channels + direct messages) and Meetings (scheduled video calls inside the portal).
+// TORQ Team Hub: Messages (direct messages and group chats) and Meetings (scheduled video calls inside the portal).
 //
 // Security
 // - Every request needs the Team Hub sign-in with two-step (requireTeam rejects anything below aal2).
@@ -9,7 +9,7 @@
 //   The Worker only passes the short connection handshakes between them and deletes them after the call.
 // - Messages can be unsent by their sender for 5 minutes. After that, only admins can remove them.
 //   Unsending wipes the text and file from the database, not just hides them.
-// - Admins can see every channel and meeting, but never other people's direct messages.
+// - Direct messages and group chats are private to the people in them, admins included. Admins can see every meeting.
 import { json, requireTeam, buildMessage, sendBatch, logResults } from './lib/server.js';
 
 const now = () => new Date().toISOString();
@@ -76,11 +76,11 @@ const dmId = (a, b) => 'dm:' + [a, b].sort().join(':');
 function canSee(c, me) {
   if (!c || c.archived) return false;
   const m = J(c.members, []);
-  if (c.kind === 'dm') return m.includes(me.id);
+  if (c.kind === 'dm' || c.kind === 'group') return m.includes(me.id);
   if (c.kind === 'meet') return m.includes(me.id) || me.admin;
   return !!c.everyone || m.includes(me.id) || me.admin;
 }
-function canPost(c, me) { return canSee(c, me) && !(c.admin_post && !me.admin); }
+function canPost(c, me) { return canSee(c, me) && !(c.admin_post && !me.admin) && c.kind !== 'channel'; }
 async function membersOf(env, c) {
   if (c.everyone) return (await all(env, 'SELECT id FROM hub_people')).map(r => r.id);
   return J(c.members, []);
@@ -260,26 +260,32 @@ export async function route(ctx, path) {
       return json({ name: await open(env, m.file_name), type: m.file_type, data: await open(env, m.file_data) });
     }
 
-    // ── Admins: create, edit or archive channels ──
-    if (path === 'channel' && method === 'POST') {
-      if (!me.admin) return json({ error: 'Only admins can make channels.' }, 403);
-      const name = String(body.name || '').toLowerCase().replace(/^#/, '').replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-      if (!name) return json({ error: 'Give the channel a name.' }, 400);
-      const members = Array.isArray(body.members) ? [...new Set(body.members.map(String).concat(me.id))] : [me.id];
-      if (body.id) {
-        const c = await first(env, "SELECT * FROM hub_channels WHERE id = ? AND kind = 'channel'", body.id);
-        if (!c) return json({ error: 'Channel not found.' }, 404);
-        await run(env, 'UPDATE hub_channels SET name = ?, about = ?, everyone = ?, admin_post = ?, members = ? WHERE id = ?', name, String(body.about || '').slice(0, 140), body.everyone ? 1 : 0, body.admin_post ? 1 : 0, JSON.stringify(members), c.id);
-        return json({ id: c.id });
-      }
-      const id = 'c-' + uid().slice(0, 8);
-      await run(env, "INSERT INTO hub_channels (id, kind, name, about, everyone, admin_post, members, created_by) VALUES (?, 'channel', ?, ?, ?, ?, ?, ?)", id, name, String(body.about || '').slice(0, 140), body.everyone ? 1 : 0, body.admin_post ? 1 : 0, JSON.stringify(members), me.id);
+    // ── Group chats: anyone picks two or more people. Private to the people in it (admins included). ──
+    if (path === 'group' && method === 'POST') {
+      const known = new Set((await all(env, 'SELECT id FROM hub_people')).map(r => r.id));
+      const members = [...new Set((Array.isArray(body.members) ? body.members : []).map(String).filter(x => known.has(x) && x !== me.id))];
+      if (members.length < 2) return json({ error: 'Pick at least two people for a group. For one person, send a direct message.' }, 400);
+      const id = 'g-' + uid().slice(0, 12), all2 = members.concat(me.id);
+      await run(env, "INSERT INTO hub_channels (id, kind, name, members, created_by) VALUES (?, 'group', ?, ?, ?)", id, String(body.name || '').trim().slice(0, 60) || null, JSON.stringify(all2), me.id);
+      await run(env, 'INSERT INTO hub_msgs (id, channel_id, user_id, user_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)', uid(), id, me.id, me.name, await seal(env, `${me.name} started the group.`), T);
       return json({ id });
     }
-    if (path === 'channel/archive' && method === 'POST') {
-      if (!me.admin) return json({ error: 'Only admins can archive channels.' }, 403);
-      if (['announcements', 'general'].includes(body.id)) return json({ error: 'That channel can’t be archived.' }, 400);
-      await run(env, "UPDATE hub_channels SET archived = 1 WHERE id = ? AND kind = 'channel'", String(body.id || ''));
+    if (path === 'group/update' && method === 'POST') {
+      const c = await first(env, "SELECT * FROM hub_channels WHERE id = ? AND kind = 'group'", String(body.id || ''));
+      if (!canSee(c, me)) return json({ error: 'Group not found.' }, 404);
+      const mem = J(c.members, []);
+      if (body.name != null) await run(env, 'UPDATE hub_channels SET name = ? WHERE id = ?', String(body.name).trim().slice(0, 60) || null, c.id);
+      if (Array.isArray(body.add) && body.add.length) {
+        const known = new Set((await all(env, 'SELECT id FROM hub_people')).map(r => r.id));
+        const next = [...new Set(mem.concat(body.add.map(String).filter(x => known.has(x))))];
+        await run(env, 'UPDATE hub_channels SET members = ? WHERE id = ?', JSON.stringify(next), c.id);
+        const names = (await all(env, `SELECT name FROM hub_people WHERE id IN (${body.add.map(() => '?').join(',')})`, ...body.add.map(String))).map(r => r.name).join(', ');
+        if (names) await run(env, 'INSERT INTO hub_msgs (id, channel_id, user_id, user_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)', uid(), c.id, me.id, me.name, await seal(env, `${me.name} added ${names}.`), T);
+      }
+      if (body.leave) {
+        await run(env, 'UPDATE hub_channels SET members = ? WHERE id = ?', JSON.stringify(mem.filter(x => x !== me.id)), c.id);
+        await run(env, 'INSERT INTO hub_msgs (id, channel_id, user_id, user_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)', uid(), c.id, me.id, me.name, await seal(env, `${me.name} left the group.`), T);
+      }
       return json({ ok: true });
     }
 
@@ -303,7 +309,7 @@ export async function route(ctx, path) {
       const invitees = [...new Set((Array.isArray(body.invitees) ? body.invitees : []).map(String).filter(x => known.has(x)).concat(me.id))];
       if (invitees.length < 2 && !body.now) return json({ error: 'Invite at least one person.' }, 400);
       let channel = body.channel_id ? await first(env, 'SELECT * FROM hub_channels WHERE id = ?', String(body.channel_id)) : null;
-      if (channel && !canPost(channel, me)) channel = null;
+      if (channel && (!canPost(channel, me) || channel.kind === 'channel')) channel = null;
       const id = uid(), mins = Math.min(240, Math.max(5, +body.mins || 30));
       const agenda = (Array.isArray(body.agenda) ? body.agenda : String(body.agenda || '').split('\n')).map(s => String(s).trim()).filter(Boolean).slice(0, 20);
       await run(env, 'INSERT INTO hub_meetings (id, title, starts_at, mins, agenda, invitees, channel_id, created_by, created_by_name, reminded) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -407,7 +413,7 @@ export async function route(ctx, path) {
 
 // Channels, unread counts and people, for the sidebar and badges.
 async function state(env, me, roster) {
-  const chans = (await all(env, 'SELECT * FROM hub_channels WHERE archived = 0 AND kind != ?', 'meet')).filter(c => canSee(c, me));
+  const chans = (await all(env, "SELECT * FROM hub_channels WHERE archived = 0 AND kind IN ('dm','group')")).filter(c => canSee(c, me));
   const reads = {}; (await all(env, 'SELECT channel_id, read_at FROM hub_reads WHERE user_id = ?', me.id)).forEach(r => reads[r.channel_id] = r.read_at);
   const out = [];
   for (const c of chans) {
@@ -459,14 +465,14 @@ export async function runChatJobs(env, when = new Date()) {
   if (!people.length) return;
   const z = await zones(env);
   const onClock = new Set((await all(env, 'SELECT user_id FROM hub_punches WHERE clock_out IS NULL')).map(r => r.user_id));
-  const chans = await all(env, "SELECT * FROM hub_channels WHERE archived = 0 AND kind IN ('channel','dm')");
+  const chans = await all(env, "SELECT * FROM hub_channels WHERE archived = 0 AND kind IN ('dm','group')");
   const cutoff = new Date(when.getTime() - NUDGE_AFTER_MS).toISOString();
   for (const p of people) {
     const tz = tzOf(z, p.id), today = localYmd(tz, when);
     if (p.last_nudge === today) continue;
     const me = { id: p.id, admin: !!p.admin };
     // Only channels they're actually in (admins aren't nudged about channels they merely can see).
-    const mine = chans.filter(c => c.kind === 'dm' ? J(c.members, []).includes(p.id) : (c.everyone || J(c.members, []).includes(p.id)));
+    const mine = chans.filter(c => J(c.members, []).includes(p.id));
     if (!mine.length) continue;
     const reads = {}; (await all(env, 'SELECT channel_id, read_at FROM hub_reads WHERE user_id = ?', p.id)).forEach(r => reads[r.channel_id] = r.read_at);
     let oldest = null; const from = new Set(); let count = 0;

@@ -118,7 +118,7 @@ async function startSession(env, userId) {
 }
 
 // The signed-in sponsor user plus their account, or null.
-async function bizUser(request, env) {
+export async function bizUser(request, env) {
   const t = readCookie(request); if (!t) return null;
   const row = await env.DB.prepare(`SELECT u.*, s.expires FROM biz_sessions s JOIN biz_users u ON u.id = s.user_id WHERE s.token_hash = ?`).bind(await sha(t)).first();
   if (!row || row.expires < now() || row.disabled || !row.totp_secret) return null; // no 2-step sign-in, no access

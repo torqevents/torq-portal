@@ -166,6 +166,7 @@ footer.f img{height:24px;vertical-align:middle;margin-left:8px}
 .wv-bot{color:#a49c99;font-size:13px;border-top:1px solid #1e1a19}
 .wv [hidden]{display:none!important}
 @media(max-width:640px){.wv{padding:0;align-items:center}.wv-box{border-radius:0;border-left:0;border-right:0}.wv-bot span{display:none}.wv-end{padding:10px}.wv-end h3{font-size:18px;margin-bottom:10px}.wv-end p{display:none}.wv-end .row{gap:8px}.wv-end .btn{padding:9px 14px;font-size:13px;min-height:0}.wv-end .link{margin-top:8px!important;font-size:12px}}
+.doc-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.doc-row:first-child{border-top:0}.doc-row b{display:block}.doc-row span{color:var(--dim);font-size:13px}.doc-row .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}.doc-row .ic.y{background:rgba(74,222,128,.14);color:#4ade80}.doc-row .ic.w{background:rgba(226,34,44,.14);color:#ff4d55}.doc-row .ic.n{background:var(--panel2);color:var(--dim)}
 </style>
 </head>
 <body>
@@ -303,7 +304,7 @@ async function start() {
   if (h.startsWith('#set=')) return viewSet(h.slice(5));
   try { ME = await api('me'); } catch (e) { root.innerHTML = `<div class="auth"><div class="auth-card">${brand}<p class="msg err">${esc(e.message)}</p></div></div>`; return; }
   if (!ME.signedIn) return viewLogin();
-  LEADS = null; shell();
+  LEADS = null; if (h === '#documents') TAB = 'documents'; shell(); docBadge();
   if (!ME.user.onboarded) setTimeout(() => walkVideo(true), 350);
 }
 const has = f => ME.account.features.includes(f);
@@ -318,6 +319,7 @@ function shell() {
     <button data-t="overview" data-tour="tab-overview">Overview</button>
     ${HOUSE() && !has('leads') ? '' : `<button data-t="leads" data-tour="tab-leads">Leads ${has('leads') ? (newLeads ? `<span class="cnt">${newLeads}</span>` : '') : '<span class="lock">🔒</span>'}</button>`}
     <button data-t="results" data-tour="tab-results">Your offer ${has('offer') || has('results') ? '' : '<span class="lock">🔒</span>'}</button>
+    <button data-t="documents">Documents <span class="cnt" id="dcnt" style="display:none"></span></button>
     <button data-t="help" data-tour="tab-help">Help</button>
   </nav>
   <main id="main"></main>
@@ -340,7 +342,7 @@ function menu() {
 }
 function go(t) {
   TAB = t; $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ({ overview, leads: viewLeads, results: viewResults, help: viewHelp })[t]();
+  ({ overview, leads: viewLeads, results: viewResults, documents: viewDocs, help: viewHelp })[t]();
 }
 function renewBanner() { const d = ME.account.days_left; return ME.account.status === 'active' && d != null && d <= 30 ? `<div class="banner paused">⏳ Your sponsorship ${d === 0 ? 'ends today' : `ends in ${d} day${d === 1 ? '' : 's'}`}. <a href="mailto:support@torqevents.com?subject=${encodeURIComponent('Renew my TORQ sponsorship: ' + ME.account.name)}" style="color:inherit;text-decoration:underline">Talk to us about renewing</a> to keep your leads and offer running.</div>` : ''; }
 function pausedBanner() { return ME.account.status === 'paused' ? `<div class="banner paused">⏸ Your sponsorship is paused, so leads and results are locked for now. Contact the TORQ team to pick it back up.</div>` : ''; }
@@ -538,6 +540,39 @@ function tour(first) {
   w.onclick = e => { const a = e.target.dataset.a; if (a === 'go') { w.remove(); begin(); } if (a === 'skip') finish(); };
 }
 start();
+
+/* ---------- Documents: agreements to sign, signed copies, and the logo upload ---------- */
+async function dapi(path, body) { const r = await fetch('/api/agree/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+async function docBadge() { try { const r = await dapi('mine'); const n = r.agreements.filter(a => a.status === 'sent').length; const b = $('#dcnt'); if (b && n) { b.textContent = n; b.style.display = ''; } } catch (e) {} }
+const dfmt = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+async function viewDocs() {
+  $('#main').innerHTML = `<div class="fade"><div class="eyebrow">Documents</div><h1>Agreements and logo</h1><p class="sub">Sign your sponsorship agreement and send us your logo for the website and event flyers.</p>
+    <div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Your agreements</h3><div id="agl"><p class="sub">Loading…</p></div></div>
+    <div class="card"><h3>Your logo</h3><p class="sub" style="margin:6px 0 14px">We put it on the TorqEvents website and our event flyers. Upload your logo on a <b>transparent background</b> (PNG or SVG works best), and a <b>white version</b> if you have one.</p><div id="lgl"><p class="sub">Loading…</p></div></div></div></div>`;
+  try {
+    const r = await dapi('mine');
+    $('#agl').innerHTML = r.agreements.length ? r.agreements.map(a => a.external
+      ? `<div class="doc-row"><div class="ic y">✓</div><div style="flex:1"><b>Your agreement for this term is signed</b><span>You’re all set. There’s nothing else to sign for this term.</span></div></div>`
+      : `<div class="doc-row"><div class="ic ${a.status === 'signed' ? 'y' : 'w'}">${a.status === 'signed' ? '✓' : '✎'}</div><div style="flex:1"><b>${esc(a.title || 'Sponsorship agreement')} · ${esc(a.number || '')}</b><span>${a.status === 'signed' ? 'Signed ' + dfmt(a.signed_at) : 'Waiting for your signature · sent ' + dfmt(a.sent_at)}</span></div><button class="btn ${a.status === 'signed' ? '' : 'red'} sm" data-open="${a.id}">${a.status === 'signed' ? 'View signed copy' : 'Review and sign'}</button></div>`).join('')
+      : `<p class="sub">No agreements yet. When TorqEvents sends you one, it shows up here and in your email.</p>`;
+    $$('[data-open]').forEach(b => b.onclick = async () => { b.disabled = true; try { const x = await dapi('mine/open', { id: b.dataset.open }); location.href = x.url; } catch (e) { toast(e.message); b.disabled = false; } });
+  } catch (e) { $('#agl').innerHTML = `<p class="sub">${esc(e.message)}</p>`; }
+  drawLogos();
+}
+async function drawLogos() {
+  let r; try { r = await dapi('mine/logos'); } catch (e) { $('#lgl').innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  const slot = (k, label, hint) => { const l = r.logos.find(x => x.kind === k); return `<div class="doc-row"><div class="ic ${l ? 'y' : 'n'}">${l ? '✓' : '–'}</div><div style="flex:1"><b>${label}</b><span>${l ? esc(l.name) + ' · uploaded ' + dfmt(l.uploaded_at) : hint}</span></div><label class="btn sm ${l ? '' : 'red'}">${l ? 'Replace' : 'Upload'}<input type="file" accept=".png,.svg,.pdf,.webp,.jpg,.jpeg,image/png,image/svg+xml,application/pdf,image/webp,image/jpeg" data-up="${k}" hidden></label></div>`; };
+  $('#lgl').innerHTML = slot('main', 'Logo on a transparent background', 'PNG or SVG, up to 1.2 MB') + slot('white', 'White version (optional)', 'For dark backgrounds, if you have one') +
+    `<p class="sub" style="margin:12px 0 0;font-size:13px">Files too big? Email them to <a href="mailto:support@torqevents.com?subject=Our logo">support@torqevents.com</a>.</p>`;
+  $$('[data-up]').forEach(inp => inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 1200 * 1024) { toast('That file is over 1.2 MB. Email it to support@torqevents.com instead.'); inp.value = ''; return; }
+    if (/jpe?g$/i.test(f.name)) toast('JPG files can’t have a transparent background. A PNG or SVG is better if you have one.');
+    const rd = new FileReader();
+    rd.onload = async () => { try { await dapi('mine/logo', { kind: inp.dataset.up, name: f.name, type: f.type || (f.name.endsWith('.svg') ? 'image/svg+xml' : ''), data: String(rd.result).split(',')[1] }); toast('Thanks! Your logo is uploaded.'); drawLogos(); } catch (e) { toast(e.message); } };
+    rd.readAsDataURL(f);
+  });
+}
 </script>
 </body>
 </html>

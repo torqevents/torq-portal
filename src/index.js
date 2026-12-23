@@ -11,6 +11,8 @@ import * as interview from './email/interview.js';
 import * as unsubscribe from './unsubscribe.js';
 import { onRequest as hub } from './hub.js';
 import * as chat from './chat.js';
+import * as agree from './agreements.js';
+import * as sales from './sales.js';
 import * as qr from './qr.js';
 import * as media from './media.js';
 import * as audience from './audience.js';
@@ -79,6 +81,10 @@ export default {
     // Team Hub Messages and Meetings (encrypted)
     if (p.startsWith('/api/chat/')) return chat.route(c, p.slice(10).replace(/\/$/, ''));
     if (p === '/api/meet-ics') return chat.ics(c);
+    // Sponsorship agreements (made in Business Manager, signed online by both sides)
+    if (p.startsWith('/api/agree/')) return agree.route(c, p.slice(11).replace(/\/$/, ''));
+    // Team Hub Sponsor sales tracker (access by the "sales.leads" permission)
+    if (p.startsWith('/api/sales/')) return sales.route(c, p.slice(11).replace(/\/$/, ''));
     if (p === '/api/qr.png') return qr.onRequestGet(c);
     // Careers interview invites: the applicant picks one of the two times the team offered.
     if (p === '/api/interview') return request.method === 'POST' ? interview.publicPick(c) : interview.publicInfo(c);

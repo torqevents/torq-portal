@@ -70,6 +70,19 @@ tr.off td{opacity:.5}
 .note{color:var(--dim);font-size:13px}.err{color:var(--red2)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#1b1816;border:1px solid var(--line2);border-radius:10px;padding:11px 15px;font-weight:700}
 @media (max-width:640px){.form{grid-template-columns:1fr}td:nth-child(4),th:nth-child(4){display:none}}
+
+/* agreements */
+.agov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.agbar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}.agbar .sp{flex:1}
+.agbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,520px) 1fr}.agbody.one{grid-template-columns:1fr}
+.agform{overflow:auto;padding:20px;border-right:1px solid var(--line)}.agform h3{margin:22px 0 10px}.agform h3:first-child{margin-top:0}
+.agprev{display:flex;flex-direction:column;padding:16px;background:#1a1816;min-height:0}.agbody iframe{flex:1;width:100%;border:0;border-radius:10px;background:#fff;min-height:0;height:100%}
+.agbody.one{padding:16px;background:#1a1816}
+.pkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pkb{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left;cursor:pointer;color:var(--text)}.pkb b{display:block}.pkb span{font-size:12px;color:var(--dim)}.pkb.on{border-color:var(--red);background:var(--redbg)}
+.shr{display:grid;grid-template-columns:52px 1.3fr 1fr 1.3fr auto;gap:6px;align-items:center;margin-bottom:6px}
+@media(max-width:900px){.agbody{grid-template-columns:1fr;overflow:auto}.agform{border-right:0;overflow:visible}.agprev{height:80vh}.pkrow{grid-template-columns:1fr 1fr}.shr{grid-template-columns:1fr 1fr}.shr .note{grid-column:1/-1}}
+.lgthumb{width:64px;height:40px;border-radius:6px;border:1px solid var(--line);background:#fff center/contain no-repeat;display:inline-grid;place-items:center;font:800 11px var(--mono);color:#111}.lgthumb.white{background-color:#111}
+#agw .who .pill{display:inline-block;width:auto}
 </style>
 </head>
 <body>
@@ -175,6 +188,8 @@ function edit(a, renew) {
         <button class="btn sm" data-a="resend">${u.activated_at ? 'Send reset link' : 'Resend invite'}</button>${u.mfa_on ? '<button class="btn sm" data-a="reset_mfa" title="For a lost or new phone. They scan a new QR code next time they sign in.">Reset 2-step</button>' : ''}<button class="btn sm" data-a="${u.disabled ? 'enable' : 'disable'}">${u.disabled ? 'Turn on' : 'Turn off'}</button><button class="btn sm danger" data-a="remove">Remove</button></div>`).join('') || '<p class="note">No logins yet.</p>'}
       <div class="form" style="margin-top:14px"><div><input class="in" id="un" placeholder="Their name"></div><div><input class="in" id="ue" type="email" placeholder="Their email"></div></div>
       <div class="bar" style="margin:10px 0 0"><button class="btn" id="ua">Add login and email invite</button><span class="err" id="uer"></span></div></div>
+      <div class="card users" style="margin-top:14px"><h3>Agreements</h3><p class="note" style="margin:4px 0 10px">Build the sponsorship agreement, sign it, and email it to them to sign. Signed copies stay here and in their Business Manager.</p><div id="agw"><p class="note">Loading…</p></div></div>
+      <div class="card users" style="margin-top:14px"><h3>Logo</h3><p class="note" style="margin:4px 0 10px">For the website and event flyers: their logo on a transparent background, plus a white version if they have one.</p><div id="lgw"><p class="note">Loading…</p></div></div>
       <div class="card" style="margin-top:14px"><h3>Remove this business</h3><p class="note" style="margin:6px 0 12px">To stop a sponsor’s access, set Status to <b>Ended</b>: everyone is signed out straight away and their history stays. Deleting removes the business, its logins and leads for good.</p><button class="btn danger" id="del">Delete business</button></div>`}
   </div>`;
   document.body.appendChild(bg);
@@ -214,6 +229,7 @@ function edit(a, renew) {
   $$('[data-u]', bg).forEach(row => row.onclick = async e => { const act = e.target.dataset.a; if (!act) return;
     if (act === 'remove' && !confirm('Remove this login? They will be signed out and the login deleted.')) return;
     try { const r = await api('user', { action: act, user_id: row.dataset.u }); refresh({ resend: r.sent ? 'Email sent.' : 'The email did not send. Try again.', disable: 'Login turned off and signed out.', enable: 'Login turned on.', remove: 'Login removed.', reset_mfa: '2-step reset. They’ll scan a new QR code at their next sign-in.' }[act]); } catch (er) { toast(er.message); } });
+  agreementsCard(a, bg); logoCard(a, bg);
   $('#del', bg).onclick = async () => { if (!confirm(`Delete ${a.name}? This removes the business, every login and every lead sent to them. This can’t be undone.`)) return; try { await api('account/delete', { id: a.id }); await load(); close(); render(); toast('Business deleted.'); } catch (e) { toast(e.message); } };
 }
 
@@ -258,6 +274,135 @@ async function tabOffers() {
   $$('[data-o]').forEach(s => s.onchange = async () => { try { await api('offers', { offer_id: s.dataset.o, account_id: s.value || null }); await load(); toast('Saved'); } catch (e) { toast(e.message); } });
 }
 boot();
+
+/* ================= Agreements: build the contract, sign it, email it, track it ================= */
+async function aapi(path, body) { const r = await fetch('/api/agree/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+const AG_ST = { draft: ['Draft', 'paused'], sent: ['Waiting for their signature', 'paused'], signed: ['Signed', 'active'], signed_external: ['Already signed for this term', 'active'], void: ['Cancelled', 'ended'] };
+let AOPT = null;
+async function agreementsCard(a, bg) {
+  const box = $('#agw', bg); if (!box) return;
+  let L = [];
+  try { L = (await aapi('list?account=' + encodeURIComponent(a.id))).agreements; } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  box.innerHTML = (L.length ? L.map(g => `<div class="u" data-g="${g.id}"><div class="who"><b>${esc(g.number || (g.status === 'signed_external' ? g.title : 'Draft'))}${g.fields ? ' · ' + esc(g.title) : ''}</b><span><span class="pill ${AG_ST[g.status][1]}" style="margin-right:6px">${AG_ST[g.status][0]}</span>${g.status === 'signed' ? 'Signed ' + fmt(g.sponsor_signed_at) + ' by ' + esc(g.signer_name) : g.status === 'sent' ? 'Sent ' + fmt(g.sent_at) + ' to ' + esc(g.signer_email) : g.status === 'signed_external' ? 'The sponsor sees this term as signed, with no document listed' : g.status === 'void' ? 'Cancelled ' + fmt(g.voided_at) : 'Not sent yet'}</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${g.status === 'draft' ? '<button class="btn sm" data-ga="edit">Edit</button>' : ''}${['sent', 'signed', 'void'].includes(g.status) ? '<button class="btn sm" data-ga="view">View</button>' : ''}${g.status === 'sent' ? '<button class="btn sm" data-ga="remind">Resend</button>' : ''}${g.status !== 'void' && g.status !== 'signed' ? `<button class="btn sm ghost danger" data-ga="void">${g.status === 'draft' ? 'Delete' : 'Cancel'}</button>` : ''}</div></div>`).join('')
+    : '<p class="note" style="margin:0 0 6px">No agreements yet.</p>') + `<div class="bar" style="margin:12px 0 0;gap:8px;flex-wrap:wrap"><button class="btn red" id="agn">+ New agreement</button>${L.some(g => g.status === 'signed_external') ? '' : '<button class="btn" id="agx">Already signed for this term</button>'}</div>`;
+  $('#agn', bg).onclick = () => agreementEditor(a, null, () => agreementsCard(a, bg));
+  const x = $('#agx', bg); if (x) x.onclick = async () => {
+    if (!confirm(`Mark ${a.name}'s agreement for this term as already signed? In their Business Manager they’ll see that it’s signed and that there’s nothing to do. No document is listed.`)) return;
+    try { await aapi('external', { account_id: a.id }); toast('Marked as signed for this term'); agreementsCard(a, bg); } catch (e) { toast(e.message); }
+  };
+  $$('[data-g]', box).forEach(row => row.onclick = async e => {
+    const act = e.target.dataset.ga; if (!act) return; const g = L.find(y => y.id === row.dataset.g);
+    if (act === 'edit') return agreementEditor(a, g, () => agreementsCard(a, bg));
+    if (act === 'view') return agreementViewer(g.id);
+    if (act === 'remind') { try { await aapi('remind', { id: g.id }); toast('Sent them a fresh link'); } catch (er) { toast(er.message); } return; }
+    if (act === 'void') { const reason = g.status === 'draft' ? '' : prompt('Cancel this agreement? Their signing link stops working. Reason (optional):'); if (g.status !== 'draft' && reason === null) return; if (g.status === 'draft' && !confirm('Delete this draft?')) return; try { await aapi('void', { id: g.id, reason }); agreementsCard(a, bg); } catch (er) { toast(er.message); } }
+  });
+}
+async function agreementViewer(id) {
+  const ov = document.createElement('div'); ov.className = 'agov';
+  ov.innerHTML = `<div class="agbar"><b>Agreement</b><span class="sp"></span><button class="btn sm" id="agp">Print or save as PDF</button><button class="btn sm ghost" data-x>Close</button></div><div class="agbody one"><iframe id="agf" title="Agreement"></iframe></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target.dataset.x !== undefined) ov.remove(); });
+  try { const r = await aapi('view?id=' + encodeURIComponent(id)); $('#agf', ov).srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#fff">${r.html}</body></html>`; }
+  catch (e) { toast(e.message); ov.remove(); }
+  $('#agp', ov).onclick = () => $('#agf', ov).contentWindow.print();
+}
+async function agreementEditor(a, g, done) {
+  if (!AOPT) AOPT = await aapi('options');
+  const P = AOPT.packages, IT = AOPT.items;
+  const u0 = (a.users || [])[0] || {};
+  const pk0 = { ignition: 'ignition', turbo: 'turbo', redline: 'redline' }[a.package] || 'turbo';
+  let F = g && g.fields ? JSON.parse(JSON.stringify(g.fields)) : { business: a.name, signer_name: u0.name || '', signer_title: 'Owner', signer_email: u0.email || '', package: pk0, items: P[pk0].items.slice(), shows: [], total: '', pay_mode: 'full', paid: '', balance_due: '', term_end: '', extra: '' };
+  let id = g ? g.id : null, totalTouched = !!(g && g.fields && g.fields.total !== g.fields.suggested);
+  const ov = document.createElement('div'); ov.className = 'agov';
+  ov.innerHTML = `<div class="agbar"><div><div class="eyebrow">${esc(a.name)}</div><b>${g ? 'Edit agreement' : 'New agreement'}</b></div><span class="sp"></span><span class="note" id="ags"></span><button class="btn sm ghost" data-x>Close</button></div>
+  <div class="agbody"><div class="agform">
+    <h3>Sponsor</h3><div class="form">
+      <div class="full"><label class="l">Business name</label><input class="in" data-f="business"></div>
+      <div><label class="l">Who signs</label><input class="in" data-f="signer_name" placeholder="Full name"></div><div><label class="l">Their title</label><input class="in" data-f="signer_title" placeholder="Owner"></div>
+      <div class="full"><label class="l">Their email (the agreement goes here)</label><input class="in" type="email" data-f="signer_email"></div></div>
+    <h3>Package</h3><div class="pkrow">${Object.entries(P).map(([k, p]) => `<button type="button" class="pkb" data-pk="${k}"><b>${p.name}</b><span>${p.price ? '$' + p.price.toLocaleString() : 'Your price'} · ${p.shows} show${p.shows === 1 ? '' : 's'}</span></button>`).join('')}</div>
+    <h3>Shows</h3><div id="shl"></div><div class="bar" style="margin:8px 0 0;gap:8px;flex-wrap:wrap">${AOPT.shows.length ? `<select class="in" id="shp" style="flex:1;min-width:200px"><option value="">Add a show from Events…</option>${AOPT.shows.map((s, i) => `<option value="${i}">${esc(s.name)}${s.date ? ' · ' + esc(s.date) : ''}</option>`).join('')}</select>` : ''}<button type="button" class="btn sm" id="sha">+ Add a show</button></div>
+    <h3>What’s included</h3><div class="checks" id="itl"></div>
+    <h3>Payment</h3><div class="form">
+      <div><label class="l">Total</label><input class="in" data-f="total" inputmode="decimal"><p class="note" id="sug" style="margin:6px 0 0"></p></div>
+      <div><label class="l">How they’re paying</label><select class="in" data-f="pay_mode"><option value="full">Paid in full</option><option value="deposit">Part now, the rest later</option><option value="due">Paying later</option></select></div>
+      <div data-pm="deposit"><label class="l">Paid now ($)</label><input class="in" data-f="paid" inputmode="decimal" placeholder="635"></div>
+      <div data-pm="deposit due"><label class="l">Balance due</label><input class="in" data-f="balance_due" placeholder="next week, or by January 15, 2027"></div></div>
+    <h3>Term and extra terms</h3><div class="form">
+      <div class="full"><label class="l">Agreement ends (optional)</label><input class="in" data-f="term_end" placeholder="after the Spring 2027 show"><p class="note" style="margin:6px 0 0">Leave it empty and it ends after the last show listed.</p></div>
+      <div class="full"><label class="l">Additional terms (optional)</label><textarea class="in" data-f="extra" rows="3" placeholder="Anything special you agreed on"></textarea></div></div>
+    <div class="bar" style="margin:18px 0 0;gap:8px;flex-wrap:wrap"><button class="btn" id="agsv">Save draft</button><button class="btn red" id="agsend">Sign and send</button><span class="err" id="age"></span></div>
+  </div><div class="agprev"><div class="note" style="margin:0 0 8px">Live preview: this is exactly what they’ll sign.</div><iframe id="agf" title="Agreement preview"></iframe></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target.dataset.x !== undefined) ov.remove(); });
+  const read = () => {
+    $$('[data-f]', ov).forEach(el => { F[el.dataset.f] = el.value; });
+    F.items = $$('#itl input:checked', ov).map(x => x.value);
+    F.shows = $$('#shl .shr', ov).map(r => ({ name: $('[data-s="name"]', r).value, date: $('[data-s="date"]', r).value, venue: $('[data-s="venue"]', r).value }));
+    $$('[data-pm]', ov).forEach(el => el.style.display = el.dataset.pm.split(' ').includes(F.pay_mode) ? '' : 'none');
+  };
+  const fill = () => { $$('[data-f]', ov).forEach(el => { el.value = F[el.dataset.f] ?? ''; }); $$('.pkb', ov).forEach(b => b.classList.toggle('on', b.dataset.pk === F.package)); drawItems(); drawShows(); };
+  const drawItems = () => { const inc = P[F.package].items; $('#itl', ov).innerHTML = Object.entries(IT).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${F.items.includes(k) ? 'checked' : ''}> ${esc(v[0])}${!inc.includes(k) && v[2] ? ` <span class="note">(+$${v[2]})</span>` : inc.includes(k) ? ' <span class="note">(in package)</span>' : ''}</label>`).join(''); $$('#itl input', ov).forEach(x => x.onchange = upd); };
+  const drawShows = () => { $('#shl', ov).innerHTML = F.shows.map((s, i) => `<div class="shr"><span class="note" style="width:52px">Show ${i + 1}</span><input class="in" data-s="name" placeholder="Spring 2027 show" value="${esc(s.name)}"><input class="in" data-s="date" placeholder="Date or TBA" value="${esc(s.date)}"><input class="in" data-s="venue" placeholder="Venue" value="${esc(s.venue)}"><button type="button" class="btn sm ghost" data-rm="${i}" aria-label="Remove show">✕</button></div>`).join('') || '<p class="note" style="margin:0">No shows yet. Add the show or shows this package is for.</p>'; $$('#shl input', ov).forEach(x => x.oninput = upd); $$('[data-rm]', ov).forEach(b => b.onclick = () => { read(); F.shows.splice(+b.dataset.rm, 1); drawShows(); upd(); }); };
+  let pt = null;
+  const upd = () => { read(); clearTimeout(pt); pt = setTimeout(async () => { try { const body = { ...F, total: totalTouched ? F.total : '' }; const r = await aapi('preview', { fields: body }); $('#sug', ov).innerHTML = `Package + add-ons: <b>$${r.suggested.toLocaleString()}</b>${totalTouched && +F.total !== r.suggested ? ' · <a href="#" id="usesug">use this</a>' : ''}`; if (!totalTouched) $('[data-f="total"]', ov).value = r.suggested; const us = $('#usesug', ov); if (us) us.onclick = ev => { ev.preventDefault(); totalTouched = false; upd(); }; const fr = $('#agf', ov), y = fr.contentWindow ? fr.contentWindow.scrollY : 0; fr.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#fff">${r.html}</body></html>`; fr.onload = () => fr.contentWindow.scrollTo(0, y); } catch (e) {} }, 250); };
+  $$('[data-f]', ov).forEach(el => el.addEventListener('input', () => { if (el.dataset.f === 'total') totalTouched = el.value !== ''; upd(); }));
+  $$('.pkb', ov).forEach(b => b.onclick = () => { read(); F.package = b.dataset.pk; F.items = P[F.package].items.slice(); totalTouched = false; while (F.shows.length < P[F.package].shows && F.shows.length < 2) F.shows.push({ name: '', date: 'TBA', venue: '' }); fill(); upd(); });
+  $('#sha', ov).onclick = () => { read(); F.shows.push({ name: '', date: '', venue: '' }); drawShows(); upd(); const r = $$('#shl .shr', ov).pop(); r && $('input', r).focus(); };
+  const shp = $('#shp', ov); if (shp) shp.onchange = () => { if (shp.value === '') return; read(); F.shows.push({ ...AOPT.shows[+shp.value] }); shp.value = ''; drawShows(); upd(); };
+  const save = async () => { read(); const r = await aapi('save', { id, account_id: a.id, fields: { ...F, total: totalTouched ? F.total : '' } }); id = r.id; $('#ags', ov).textContent = 'Draft saved'; return id; };
+  $('#agsv', ov).onclick = async () => { try { await save(); toast('Draft saved'); done && done(); } catch (e) { $('#age', ov).textContent = e.message; } };
+  $('#agsend', ov).onclick = async () => {
+    $('#age', ov).textContent = '';
+    try { await save(); done && done(); } catch (e) { $('#age', ov).textContent = e.message; return; }
+    signAndSend(id, F, () => { ov.remove(); done && done(); });
+  };
+  fill(); upd();
+}
+function signAndSend(id, F, after) {
+  const m = document.createElement('div'); m.className = 'drawer-bg'; m.style.justifyContent = 'center'; m.style.alignItems = 'center'; m.style.zIndex = 70;
+  m.innerHTML = `<div class="card" style="width:min(520px,94vw);max-height:92vh;overflow:auto"><h2>Sign and send</h2><p class="note" style="margin:6px 0 14px">You sign for TorqEvents first. Then ${esc(F.signer_name || 'the sponsor')} gets an email at <b>${esc(F.signer_email || '')}</b> to confirm it’s them and sign. Once sent, the agreement can’t be changed, only cancelled and redone.</p>
+    <div class="form"><div><label class="l">Your full name</label><input class="in" id="tn" autocomplete="name"></div><div><label class="l">Your title</label><input class="in" id="tt" value="Founder & CEO"></div></div>
+    <label class="l" style="margin-top:12px">Draw your signature</label><canvas id="pad" width="900" height="260" style="width:100%;height:140px;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair"></canvas>
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><span class="note">Use your finger or mouse</span><button class="btn sm ghost" id="clr">Clear</button></div>
+    <div class="bar" style="margin:16px 0 0;gap:8px"><button class="btn ghost" data-x>Cancel</button><button class="btn red" id="go">Sign and email it</button><span class="err" id="er"></span></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m || e.target.dataset.x !== undefined) m.remove(); });
+  const cv = $('#pad', m), cx = cv.getContext('2d'); let down = false, inked = false;
+  cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111';
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
+  cv.onpointermove = e => { if (!down) return; cx.lineTo(...pt(e)); cx.stroke(); inked = true; };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; };
+  $('#clr', m).onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); inked = false; };
+  $('#tn', m).focus();
+  $('#go', m).onclick = async () => {
+    if (!inked) return ($('#er', m).textContent = 'Draw your signature.');
+    $('#go', m).disabled = true; $('#go', m).textContent = 'Sending…';
+    try { const r = await aapi('send', { id, torq_name: $('#tn', m).value, torq_title: $('#tt', m).value, signature: cv.toDataURL('image/png') }); m.remove(); toast(r.emailed ? `Agreement ${r.number} sent. You’ll get an email when they sign.` : `Agreement ${r.number} is ready, but the email didn’t send. Use Resend.`); after && after(); }
+    catch (e) { $('#er', m).textContent = e.message; $('#go', m).disabled = false; $('#go', m).textContent = 'Sign and email it'; }
+  };
+}
+
+
+async function logoCard(a, bg) {
+  const box = $('#lgw', bg); if (!box) return;
+  let r; try { r = await aapi('logos?account=' + encodeURIComponent(a.id)); } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const slot = (k, label) => { const l = r.logos.find(x => x.kind === k); return `<div class="u"><div class="who"><b>${label}</b><span>${l ? `${esc(l.name || 'file')} · uploaded ${fmt(l.uploaded_at)}` : 'Not uploaded yet'}</span></div>${l ? `<div style="display:flex;gap:8px;align-items:center"><span class="lgthumb ${k}" data-lk="${k}"></span><button class="btn sm" data-dl="${k}">Download</button></div>` : ''}</div>`; };
+  box.innerHTML = slot('main', 'Logo (transparent background)') + slot('white', 'White version') +
+    `<div class="bar" style="margin:12px 0 0;gap:8px;flex-wrap:wrap"><button class="btn" id="lgr">${r.requested ? 'Ask again by email' : 'Request their logo by email'}</button>${r.requested ? `<span class="note">Asked ${fmt(r.requested.requested_at)} · ${esc(r.requested.sent_to || '')}</span>` : ''}</div>`;
+  const get = async k => { const f = await aapi(`logo?account=${encodeURIComponent(a.id)}&kind=${k}`); const bin = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)); return { f, url: URL.createObjectURL(new Blob([bin], { type: f.type })) }; };
+  $$('[data-lk]', box).forEach(async el => { try { const { f, url } = await get(el.dataset.lk); if (/^image\//.test(f.type)) el.style.backgroundImage = `url(${url})`; else el.textContent = 'PDF'; } catch (e) {} });
+  $$('[data-dl]', box).forEach(b => b.onclick = async () => { try { const { f, url } = await get(b.dataset.dl); const x = document.createElement('a'); x.href = url; x.download = f.name || (a.name + ' logo'); document.body.appendChild(x); x.click(); x.remove(); } catch (e) { toast(e.message); } });
+  $('#lgr', box).onclick = async () => {
+    const hasLogin = (a.users || []).some(u => !u.disabled);
+    const extra = hasLogin ? '' : prompt('They don’t have a login yet. Which email should we send the logo request to?');
+    if (!hasLogin && !extra) return;
+    try { const x = await aapi('logo-request', { account_id: a.id, email: extra || '' }); toast('Logo request sent to ' + x.sent_to.join(', ')); logoCard(a, bg); } catch (e) { toast(e.message); }
+  };
+}
 </script>
 </body>
 </html>

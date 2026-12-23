@@ -101,6 +101,7 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 .ch{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--dim);font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden}
 .ch:hover{background:var(--panel)}.ch.on{background:var(--panel2);color:#fff}
 .ch .u{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font:800 11px Manrope,system-ui,sans-serif;padding:1px 7px}.ch small{margin-left:auto;color:var(--dim2);font-size:11px}
+.gav{width:18px;height:18px;flex:none;color:var(--dim)}.gav svg{width:18px;height:18px}
 .odot{width:8px;height:8px;border-radius:50%;background:var(--dim2);flex:none}.odot.on{background:var(--ok)}
 .mmain{display:flex;flex-direction:column;min-width:0}
 .mhead{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -132,6 +133,30 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 .ctl .leave{width:auto!important;padding:0 20px;background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;display:flex!important;gap:8px;font-weight:800}
 @media(max-width:960px){.msgw{grid-template-columns:1fr}.mside{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;max-height:none;padding:8px}.mlbl{display:none}.ch small{display:none}.ch{flex:none;overflow:visible}.room{grid-template-columns:1fr}.mlist{max-height:55vh}}
 @media(max-width:600px){.tiles{padding:6px;gap:6px}.tiles.n5,.tiles.n6{grid-template-columns:1fr 1fr}.tile .av{width:44px;height:44px;font-size:15px}.tile .lt{display:none}}
+/* sponsor sales */
+.slstats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.slst{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--text)}.slst b{display:block;font-size:22px;line-height:1.1}.slst span{font-size:12px;color:var(--dim)}
+.slst.on{border-color:var(--red);background:var(--redbg)}.slst.hot b{color:var(--red2)}
+.slbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.slgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.sllist{max-height:70vh;overflow:auto}
+.slrow{display:flex;gap:10px;align-items:center;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;cursor:pointer}
+.slrow:hover{background:var(--wash)}.slrow.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--red)}
+.slrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slrow span{font-size:12.5px;color:var(--dim)}.slrow .pill{display:inline-block}
+.sld{display:block;margin-top:4px;font-size:11.5px}.sld.due{color:var(--red2);font-weight:700}
+.slgrid>*,.slbar>*{min-width:0}#slk{flex-wrap:wrap;height:auto}#sldet .card,.sllist{max-width:100%}
+.slcon{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.slouts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip2{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}.chip2.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg.sm button{padding:6px 10px;font-size:12.5px}
+.sltl>div{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.sltl .t{width:110px;flex:none;color:var(--dim);font-size:12px}.sltl p{margin:3px 0 0;font-size:13.5px}
+.slpk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}.slpk.hl{border-color:var(--red);background:var(--redbg)}
+.slpk b{font-size:16px}.slpk span{display:block;font-size:12px;color:var(--dim)}.slpk .pr{font-size:22px;font-weight:800}.slpk ul{grid-column:1/-1;margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.slscript{margin:8px 0 0;padding-left:20px}.slscript li{margin:6px 0;font-size:14px}
+.slfaq{border-top:1px solid var(--line);padding:9px 0}.slfaq summary{cursor:pointer;font-weight:700}.slfaq p{margin:6px 0 0;color:var(--dim);font-size:13.5px}
+@media(max-width:1100px){.slstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:960px){.slgrid{grid-template-columns:1fr}.sllist{max-height:none}}
+@media(max-width:600px){.slstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -221,7 +246,7 @@ async function boot() {
     Object.assign(S, { me: b.me, team: b.team, open: b.open, here: b.here || {} });
   } catch (e) { $('#main').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   await load();
-  await chatBoot();
+  await Promise.all([chatBoot(), salesBoot()]);
   window.addEventListener('hashchange', route);
   $('#menu').onclick = () => $('#side').classList.toggle('open');
   setInterval(tick, 1000);
@@ -240,7 +265,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'],
+  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'], ['sales', 'Sponsor sales', 'hand', 'sales'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -250,7 +275,7 @@ function side(cur) {
   const pend = S.me.admin ? S.data.timeoff.filter(t => t.status === 'pending').length : 0;
   const mine = S.data.tasks.filter(t => t.assignee_id === S.me.id && t.status !== 'done').length;
   $('#side').innerHTML = `<div class="brand"><img src="/email/logo.png" alt="TORQ"><span>TEAM HUB</span></div>
-    ${PAGES.filter(p => !p[3] || S.me.admin).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
+    ${PAGES.filter(p => p[3] === 'sales' ? SL.access : (!p[3] || S.me.admin)).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
     <div class="grp">Team tools</div>
     ${TOOLS.map(([h, n, ic]) => `<a class="nav" href="${h}">${I[ic]}${n}</a>`).join('')}
     <div class="me"><b>${esc(S.me.name)}</b><span>${S.me.admin ? 'Admin' : 'Team member'}</span><br><button id="so">Sign out</button></div>`;
@@ -259,7 +284,7 @@ function side(cur) {
 }
 function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
-  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings }[id] || home;
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales }[id] || home;
   if (id !== 'messages') clearInterval(C.pollT);
   if (C.room && !(id === 'meetings' && sub() === C.room.id)) leaveRoom(true);
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
@@ -617,7 +642,7 @@ const unreadTotal = () => C.st ? C.st.channels.reduce((a, c) => a + (c.unread ||
 function badgeOnly() { const a = $('.nav[href="#/messages"] .badge'), n = unreadTotal(); if (a) { a.textContent = n; a.style.display = n ? '' : 'none'; } }
 const cperson = id => (C.st && C.st.people.find(p => p.id === id)) || person(id);
 const dmKey = other => 'dm:' + [S.me.id, other].sort().join(':');
-const chName = c => c.kind === 'dm' ? (cperson(c.members.find(x => x !== S.me.id) || S.me.id).name || 'Direct message') : '# ' + c.name;
+const gName = c => c.name || c.members.filter(x => x !== S.me.id).map(x => (cperson(x).name || '').split(' ')[0]).join(', ') || 'Group';
 const localTime = (tz, d = new Date()) => d.toLocaleTimeString('en-US', { timeZone: tz || ET, hour: 'numeric', minute: '2-digit' });
 const city = tz => tz && tz !== ET ? tz.split('/').pop().replace(/_/g, ' ') : '';
 const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return 'Just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; return ymdET(new Date(iso)) === todayET() ? tShort(iso) : fmt(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
@@ -627,31 +652,42 @@ const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Mat
 async function messages() {
   if (!C.st) { await chatBoot(); if (!C.st) { $('#main').innerHTML = header('Team', 'Messages', 'Couldn’t load Messages right now. Refresh to try again.'); return; } }
   const want = decodeURIComponent(sub() || '');
-  const chans = C.st.channels.filter(c => c.kind === 'channel').sort((a, b) => (a.id === 'announcements' ? -1 : 0) || a.name.localeCompare(b.name));
-  if (want) C.cur = want; if (!C.cur) C.cur = 'general';
+  const people = C.st.people.filter(p => p.id !== S.me.id);
+  const groups = C.st.channels.filter(c => c.kind === 'group').sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+  if (want) C.cur = want;
+  if (!C.cur || (!C.cur.startsWith('dm:') && !C.cur.startsWith('g-'))) {
+    // Open the most recent conversation, or the first teammate.
+    const recent = C.st.channels.filter(c => c.last).sort((a, b) => b.last.localeCompare(a.last))[0];
+    C.cur = recent ? (recent.kind === 'dm' ? 'dm:' + recent.members.find(x => x !== S.me.id) : recent.id) : (people[0] ? 'dm:' + people[0].id : null);
+  }
+  const head = header('Team', 'Messages', `Direct messages and group chats. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, `<button class="btn" id="newg">${I.plus} New group</button>`);
+  if (!C.cur) { $('#main').innerHTML = head + '<div class="card"><p class="empty">No teammates yet.</p></div>'; $('#newg').onclick = () => groupModal(); return; }
   const isDm = C.cur.startsWith('dm:');
   const other = isDm ? (C.cur.split(':').length === 2 ? C.cur.slice(3) : C.cur.split(':').slice(1).find(x => x !== S.me.id)) : null;
   const key = isDm ? dmKey(other) : C.cur;
-  const c = C.st.channels.find(x => x.id === key) || (isDm ? { id: key, kind: 'dm', members: [S.me.id, other], admin_post: false } : null);
-  if (!c) { C.cur = 'general'; return messages(); }
+  const c = C.st.channels.find(x => x.id === key) || (isDm ? { id: key, kind: 'dm', members: [S.me.id, other] } : null);
+  if (!c) { C.cur = null; return messages(); }
   const op = isDm ? cperson(other) : null;
-  const people = C.st.people.filter(p => p.id !== S.me.id);
-  $('#main').innerHTML = header('Team', 'Messages', `Team channels and direct messages. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, S.me.admin ? `<button class="btn" id="newch">${I.plus} New channel</button>` : '') + `
+  const dmRow = p => { const k = dmKey(p.id), ch = C.st.channels.find(x => x.id === k); return `<a class="ch ${key === k ? 'on' : ''}" href="#/messages/${encodeURIComponent('dm:' + p.id)}"><i class="odot ${p.online ? 'on' : ''}"></i>${esc(p.name)}${ch && ch.unread ? `<span class="u">${ch.unread}</span>` : (p.tz !== ET ? `<small>${esc(city(p.tz))}</small>` : '')}</a>`; };
+  // People you've talked to most recently first.
+  const lastOf = p => (C.st.channels.find(x => x.id === dmKey(p.id)) || {}).last || '';
+  const sortedPeople = people.slice().sort((a, b) => lastOf(b).localeCompare(lastOf(a)) || a.name.localeCompare(b.name));
+  $('#main').innerHTML = head + `
   <div class="msgw">
     <div class="mside">
-      <div class="mlbl">Channels</div>${chans.map(x => `<a class="ch ${key === x.id ? 'on' : ''}" href="#/messages/${encodeURIComponent(x.id)}"># ${esc(x.name)}${x.unread ? `<span class="u">${x.unread}</span>` : ''}</a>`).join('')}
-      <div class="mlbl">Direct messages</div>${people.map(p => { const k = dmKey(p.id), ch = C.st.channels.find(x => x.id === k); return `<a class="ch ${key === k ? 'on' : ''}" href="#/messages/${encodeURIComponent('dm:' + p.id)}"><i class="odot ${p.online ? 'on' : ''}"></i>${esc(p.name)}${ch && ch.unread ? `<span class="u">${ch.unread}</span>` : (p.tz !== ET ? `<small>${esc(city(p.tz))}</small>` : '')}</a>`; }).join('')}
+      ${groups.length ? `<div class="mlbl">Group chats</div>${groups.map(g => `<a class="ch ${key === g.id ? 'on' : ''}" href="#/messages/${encodeURIComponent(g.id)}"><span class="gav">${I.people}</span>${esc(gName(g))}${g.unread ? `<span class="u">${g.unread}</span>` : ''}</a>`).join('')}` : ''}
+      <div class="mlbl">Direct messages</div>${sortedPeople.map(dmRow).join('')}
     </div>
     <div class="mmain">
-      <div class="mhead"><div style="min-width:0"><h2>${isDm ? esc(op.name) : '# ' + esc(c.name)}</h2><div class="muted small">${isDm ? `${op.online ? 'Online' : 'Away'} · ${op.on_clock ? 'On the clock' : 'Clocked out'} · ${localTime(op.tz)}${op.tz !== ET ? ' in ' + esc(city(op.tz)) : ' ET'}` : esc(c.about || (c.everyone ? 'Everyone at TORQ' : c.members.length + ' people'))}</div></div>
-        <span style="display:flex;gap:8px;flex-wrap:wrap"><span class="lock small">${I.lock} Encrypted</span>${S.me.admin && !isDm ? `<button class="btn sm ghost" id="edch">Edit</button>` : ''}<button class="btn sm" id="mcall">${I.video} ${isDm ? 'Call' : 'Start a meeting'}</button></span></div>
+      <div class="mhead"><div style="min-width:0"><h2>${isDm ? esc(op.name) : esc(gName(c))}</h2><div class="muted small">${isDm ? `${op.online ? 'Online' : 'Away'} · ${op.on_clock ? 'On the clock' : 'Clocked out'} · ${localTime(op.tz)}${op.tz !== ET ? ' in ' + esc(city(op.tz)) : ' ET'}` : c.members.map(x => esc((cperson(x).name || '').split(' ')[0])).join(', ')}</div></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="lock small">${I.lock} Encrypted</span>${!isDm ? `<button class="btn sm ghost" id="edg">Group settings</button>` : ''}<button class="btn sm" id="mcall">${I.video} ${isDm ? 'Call' : 'Group call'}</button></span></div>
       <div class="mlist" id="ml"><div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div></div>
       <div id="compw"></div>
     </div>
   </div>`;
-  $('#mcall').onclick = () => isDm ? startNow(`Call with ${op.name.split(' ')[0]} and ${S.me.name.split(' ')[0]}`, [other], null) : scheduleModal({ channel: c });
-  const nc = $('#newch'); if (nc) nc.onclick = () => channelModal();
-  const ec = $('#edch'); if (ec) ec.onclick = () => channelModal(c);
+  $('#newg').onclick = () => groupModal();
+  $('#mcall').onclick = () => isDm ? startNow(`Call with ${op.name.split(' ')[0]} and ${S.me.name.split(' ')[0]}`, [other], null) : startNow(gName(c) + ' call', c.members.filter(x => x !== S.me.id), c.id);
+  const eg = $('#edg'); if (eg) eg.onclick = () => groupSettings(c);
   await loadMsgs(key, true);
   drawComposer(c, isDm, other);
   clearInterval(C.pollT);
@@ -713,8 +749,8 @@ function meetChip(id) {
 function drawComposer(c, isDm, other) {
   const w = $('#compw'); if (!w) return;
   const key = c.id;
-  if (C.can[key] === false || (c.admin_post && !S.me.admin)) { w.innerHTML = `<div class="comp muted small" style="justify-content:center">Only admins can post here. You’ll get an email when there’s something new.</div>`; return; }
-  w.innerHTML = `<div class="fprev" id="fp" hidden></div><form class="comp" id="cf"><label class="ib" title="Attach a file (up to 1 MB)">${I.clip}<input type="file" id="fi" hidden></label><textarea class="in" id="mi" rows="1" placeholder="Message ${isDm ? esc(cperson(other).name.split(' ')[0]) : '#' + esc(c.name)}" aria-label="Message"></textarea><button class="ib red" aria-label="Send">${I.send}</button></form>`;
+  if (C.can[key] === false) { w.innerHTML = `<div class="comp muted small" style="justify-content:center">You’re no longer in this group.</div>`; return; }
+  w.innerHTML = `<div class="fprev" id="fp" hidden></div><form class="comp" id="cf"><label class="ib" title="Attach a file (up to 1 MB)">${I.clip}<input type="file" id="fi" hidden></label><textarea class="in" id="mi" rows="1" placeholder="Message ${isDm ? esc(cperson(other).name.split(' ')[0]) : esc(gName(c))}" aria-label="Message"></textarea><button class="ib red" aria-label="Send">${I.send}</button></form>`;
   let file = null;
   const mi = $('#mi'), fp = $('#fp');
   mi.oninput = () => { mi.style.height = 'auto'; mi.style.height = Math.min(140, mi.scrollHeight) + 'px'; };
@@ -737,23 +773,29 @@ function drawComposer(c, isDm, other) {
     btn.disabled = false; mi.focus();
   };
 }
-function channelModal(c) {
-  const ppl = C.st.people;
-  modal(`<h2>${c ? 'Edit #' + esc(c.name) : 'New channel'}</h2>
-    <div class="fgrid"><div class="full"><label class="lbl">Name</label><input class="in" id="cn" value="${c ? esc(c.name) : ''}" placeholder="show-day"></div>
-    <div class="full"><label class="lbl">What it’s for</label><input class="in" id="ca" value="${c ? esc(c.about || '') : ''}" placeholder="Planning for the next show"></div></div>
-    <label class="chk"><input type="checkbox" id="ce" ${c && c.everyone ? 'checked' : ''}> Everyone on the team</label>
-    <label class="chk"><input type="checkbox" id="cp" ${c && c.admin_post ? 'checked' : ''}> Only admins can post</label>
-    <div id="cmw"><label class="lbl" style="margin-top:12px">Members</label>${ppl.map(p => `<label class="chk"><input type="checkbox" value="${p.id}" ${!c || c.members.includes(p.id) || p.id === S.me.id ? 'checked' : ''} ${p.id === S.me.id ? 'disabled' : ''}> ${esc(p.name)}</label>`).join('')}</div>
-    <div class="mfoot">${c && !['announcements', 'general'].includes(c.id) ? '<button class="btn ghost" id="car">Archive</button>' : ''}<span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="cs">${c ? 'Save' : 'Create channel'}</button></div>`, m => {
-    const sync = () => $('#cmw', m).style.display = $('#ce', m).checked ? 'none' : ''; $('#ce', m).onchange = sync; sync();
-    $('#cs', m).onclick = async () => {
-      try {
-        const r = await capi('channel', { id: c && c.id, name: $('#cn', m).value, about: $('#ca', m).value, everyone: $('#ce', m).checked, admin_post: $('#cp', m).checked, members: $$('#cmw input:checked', m).map(x => x.value) });
-        close(m); C.st = await capi('state'); location.hash = '#/messages/' + encodeURIComponent(r.id); messages(); toast(c ? 'Saved' : 'Channel created');
-      } catch (e) { toast(e.message, true); }
+function groupModal() {
+  const ppl = C.st.people.filter(p => p.id !== S.me.id);
+  modal(`<h2>New group chat</h2><p class="muted small" style="margin:-6px 0 12px">Pick two or more people. Only the people in the group can read it.</p>
+    <label class="lbl">Name (optional)</label><input class="in" id="gn" placeholder="Show-day crew">
+    <label class="lbl" style="margin-top:12px">People</label><div id="gm">${ppl.map(p => `<label class="chk"><input type="checkbox" value="${p.id}"> ${esc(p.name)}</label>`).join('')}</div>
+    <div class="mfoot"><span class="muted small" id="gc">0 selected</span><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="gs">Start group</button></div>`, m => {
+    $$('#gm input', m).forEach(x => x.onchange = () => { $('#gc', m).textContent = $$('#gm input:checked', m).length + ' selected'; });
+    $('#gs', m).onclick = async () => {
+      const members = $$('#gm input:checked', m).map(x => x.value);
+      if (members.length === 1) { close(m); location.hash = '#/messages/' + encodeURIComponent('dm:' + members[0]); return; }
+      try { const r = await capi('group', { name: $('#gn', m).value, members }); close(m); C.st = await capi('state'); location.hash = '#/messages/' + encodeURIComponent(r.id); }
+      catch (e) { toast(e.message, true); }
     };
-    const ar = $('#car', m); if (ar) ar.onclick = async () => { if (!confirmBox('Archive #' + c.name + '? People won’t see it anymore.')) return; try { await capi('channel/archive', { id: c.id }); close(m); C.st = await capi('state'); C.cur = 'general'; location.hash = '#/messages/general'; } catch (e) { toast(e.message, true); } };
+  });
+}
+function groupSettings(c) {
+  const out = C.st.people.filter(p => !c.members.includes(p.id));
+  modal(`<h2>Group settings</h2><label class="lbl">Name</label><input class="in" id="gn" value="${esc(c.name || '')}" placeholder="${esc(gName({ ...c, name: '' }))}">
+    <label class="lbl" style="margin-top:12px">In this group</label><p class="small" style="margin:0">${c.members.map(x => esc(cperson(x).name || '')).join(', ')}</p>
+    ${out.length ? `<label class="lbl" style="margin-top:12px">Add people</label><div id="ga">${out.map(p => `<label class="chk"><input type="checkbox" value="${p.id}"> ${esc(p.name)}</label>`).join('')}</div>` : ''}
+    <div class="mfoot"><button class="btn ghost" id="gl">Leave group</button><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="gs">Save</button></div>`, m => {
+    $('#gs', m).onclick = async () => { try { await capi('group/update', { id: c.id, name: $('#gn', m).value, add: $$('#ga input:checked', m).map(x => x.value) }); close(m); C.st = await capi('state'); messages(); toast('Saved'); } catch (e) { toast(e.message, true); } };
+    $('#gl', m).onclick = async () => { if (!confirmBox('Leave this group? You won’t see new messages.')) return; try { await capi('group/update', { id: c.id, leave: true }); close(m); C.st = await capi('state'); C.cur = null; location.hash = '#/messages'; messages(); } catch (e) { toast(e.message, true); } };
   });
 }
 
@@ -794,13 +836,13 @@ async function startNow(title, invitees, channel) {
 }
 function scheduleModal({ channel }) {
   const pre = channel ? (channel.everyone ? C.st.people.map(p => p.id) : channel.members) : [];
-  const chans = C.st.channels.filter(c => c.kind === 'channel' && (!c.admin_post || S.me.admin));
+  const chans = C.st.channels.filter(c => c.kind === 'group');
   const d = addDays(todayET(), 1);
   modal(`<h2>Schedule a meeting</h2>
     <div class="fgrid"><div class="full"><label class="lbl">Title</label><input class="in" id="st" placeholder="Show-day planning"></div>
     <div><label class="lbl">Date</label><input class="in" type="date" id="sd" value="${d}"></div><div><label class="lbl">Time (ET)</label><input class="in" type="time" id="sh" value="14:00"></div>
     <div><label class="lbl">Length</label><select class="in" id="sl"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
-    <div><label class="lbl">Post it in</label><select class="in" id="sc"><option value="">Don’t post</option>${chans.map(c => `<option value="${c.id}" ${channel && channel.id === c.id ? 'selected' : ''}># ${esc(c.name)}</option>`).join('')}</select></div></div>
+    <div><label class="lbl">Post it in</label><select class="in" id="sc"><option value="">Don’t post</option>${chans.map(c => `<option value="${c.id}" ${channel && channel.id === c.id ? 'selected' : ''}>${esc(gName(c))}</option>`).join('')}</select></div></div>
     <label class="lbl" style="margin-top:12px">Invite</label><div id="si">${invitePicker(pre)}</div>
     <label class="lbl" style="margin-top:12px">Agenda (one item per line)</label><textarea class="in" id="sa" rows="3"></textarea>
     <label class="chk"><input type="checkbox" id="se" checked> Email invites with a calendar file, plus a reminder 15 minutes before</label>
@@ -994,6 +1036,169 @@ function drawRoomChat() {
   const R = C.room, el = $('#rml'); if (!el) return; const list = C.msgs['meet:' + R.id] || []; R.chatN = list.length; const n = $('#chn'); if (n) n.textContent = '';
   el.innerHTML = list.map(m => `<div class="msg"><span class="av">${initials(m.user_name)}</span><div><b>${esc(m.user_name.split(' ')[0])}</b><span class="tm">${tShort(m.created_at)}</span>${m.unsent ? '<p class="unsent">Message unsent</p>' : `<p>${linkify(m.text || '')}</p>`}</div></div>`).join('') || '<p class="muted small">Chat stays with the meeting and is encrypted like every message.</p>';
   el.scrollTop = el.scrollHeight;
+}
+
+
+/* ================= SPONSOR SALES: tools for the Sponsorship Account Manager (see src/sales.js) ================= */
+const SL = { access: false, boot: null, leads: [], sel: null, tab: 'leads', scope: 'mine', st: '', q: '', detail: null };
+const SL_ST = { new: ['Not contacted', 'todo'], contacted: ['Contacted', 'doing'], follow_up: ['Follow up', 'doing'], interested: ['Interested', 'warn'], onboarded: ['Onboarded', 'done'], not_interested: ['Not interested', 'muted'] };
+const SL_KIND = { call: 'Call', voicemail: 'Voicemail', text: 'Text', instagram: 'Instagram DM', in_person: 'In person', note: 'Note', change: 'Update' };
+const SL_OUT = [['No answer', 'contacted'], ['Left a voicemail', 'contacted'], ['Talked, call back', 'follow_up'], ['Wants the pricing', 'interested'], ['Interested', 'interested'], ['Said yes', 'onboarded'], ['Not interested', 'not_interested']];
+const SL_PKG = { ignition: 'Ignition · $635 · 1 show', turbo: 'Turbo · $1,200 · 2 shows', redline: 'Redline · $5,200 · all 8 shows', custom: 'Custom' };
+async function sapi(path, body) { const r = await fetch('/api/sales/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Something went wrong.'); e.dup = j.duplicate; throw e; } return j; }
+async function salesBoot() { try { SL.boot = await sapi('boot'); SL.access = true; } catch (e) { SL.access = false; } }
+const slOwner = id => (SL.boot.sellers.find(s => s.id === id) || {}).name || 'Unassigned';
+const slDue = l => l.next_date && l.next_date <= todayET() && !['onboarded', 'not_interested'].includes(l.status);
+async function sales() {
+  if (!SL.boot) await salesBoot();
+  if (!SL.access) { $('#main').innerHTML = header('Team', 'Sponsor sales', 'You don’t have access to Sponsor sales. Ask Wali to switch it on for you in Team & permissions.'); return; }
+  try { SL.leads = (await sapi('leads')).leads; } catch (e) { toast(e.message, true); }
+  drawSales();
+}
+function drawSales() {
+  const me = SL.boot.me, scoped = SL.leads.filter(l => SL.scope === 'all' || l.owner_id === me.id || (SL.scope === 'mine' && !l.owner_id && false));
+  const count = k => scoped.filter(l => l.status === k).length, due = scoped.filter(slDue).length;
+  const list = scoped.filter(l => (!SL.st || (SL.st === 'due' ? slDue(l) : l.status === SL.st)) && (!SL.q || [l.business, l.city, l.category, l.contact_name, l.phone].join(' ').toLowerCase().includes(SL.q.toLowerCase())));
+  if (!list.find(l => l.id === SL.sel)) SL.sel = list[0] ? list[0].id : null;
+  const tabs = `<div class="seg" style="margin-bottom:14px"><button class="${SL.tab === 'leads' ? 'on' : ''}" data-stab="leads">Leads</button><button class="${SL.tab === 'playbook' ? 'on' : ''}" data-stab="playbook">Playbook & pricing</button></div>`;
+  const head = header('Team', 'Sponsor sales', 'Track every business you reach out to, log each call, and set the next follow-up so the whole team can see where things stand. Emails to sponsors go out from the Email Center, not here.',
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="slpdf">${I.doc || ''} Pricing PDF</button><button class="btn" id="slup">Upload prospects</button><button class="btn red" id="sladd">${I.plus} Add a lead</button></div>`);
+  if (SL.tab === 'playbook') { $('#main').innerHTML = head + tabs + playbook(); bindSalesTop(); return; }
+  $('#main').innerHTML = head + tabs + `
+  <div class="slstats">${[['due', 'Follow-ups due', due]].concat(Object.keys(SL_ST).map(k => [k, SL_ST[k][0], count(k)])).map(([k, n, c]) => `<button class="slst ${SL.st === k ? 'on' : ''} ${k === 'due' && c ? 'hot' : ''}" data-st="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
+  <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div><input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}</div>
+  <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(l => `<button class="slrow ${l.id === SL.sel ? 'on' : ''}" data-l="${l.id}"><div style="min-width:0;flex:1"><b>${esc(l.business)}</b><span>${esc([l.category, l.city].filter(Boolean).join(' · ') || '—')}${SL.scope === 'all' ? ' · ' + esc(l.owner_name || 'Unassigned') : ''}</span></div><div style="text-align:right;flex:none"><span class="pill ${SL_ST[l.status][1]}">${SL_ST[l.status][0]}</span><span class="sld ${slDue(l) ? 'due' : ''}">${l.next_date ? (slDue(l) ? 'Due ' : 'Next ') + fmt(l.next_date + 'T12:00:00', { month: 'short', day: 'numeric' }) : l.last_contact_at ? 'Last ' + fmt(l.last_contact_at, { month: 'short', day: 'numeric' }) : ''}</span></div></button>`).join('')
+      : `<p class="empty" style="padding:30px 20px">${SL.leads.length ? 'No leads match. Try “Everyone’s” or clear the filter.' : 'No leads yet. Upload a prospect list or add one by hand.'}</p>`}</div></div>
+    <div id="sldet">${SL.sel ? '<div class="card" style="margin:0"><span class="spin"></span></div>' : '<div class="card" style="margin:0"><p class="empty">Pick a lead to see their details and log a call.</p></div>'}</div></div>`;
+  bindSalesTop();
+  $$('[data-st]').forEach(b => b.onclick = () => { SL.st = SL.st === b.dataset.st ? '' : b.dataset.st; drawSales(); });
+  $$('[data-scope]').forEach(b => b.onclick = () => { SL.scope = b.dataset.scope; drawSales(); });
+  const q = $('#slq'); q.oninput = () => { SL.q = q.value; clearTimeout(SL.qt); SL.qt = setTimeout(() => { drawSales(); const n = $('#slq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  const clr = $('#slclr'); if (clr) clr.onclick = () => { SL.st = ''; drawSales(); };
+  $$('[data-l]').forEach(b => b.onclick = () => { SL.sel = b.dataset.l; $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); leadDetail(); if (innerWidth < 960) $('#sldet').scrollIntoView({ behavior: 'smooth' }); });
+  if (SL.sel) leadDetail();
+}
+function bindSalesTop() {
+  $$('[data-stab]').forEach(b => b.onclick = () => { SL.tab = b.dataset.stab; drawSales(); });
+  $('#sladd').onclick = () => leadForm();
+  $('#slup').onclick = () => uploadLeads();
+  $('#slpdf').onclick = () => pricingPdf();
+  const rp = $('#slrep'); if (rp) rp.onchange = () => { const f = rp.files[0]; if (!f) return; if (f.size > 1400 * 1024) return toast('Use a PDF under 1.4 MB.', true); const rd = new FileReader(); rd.onload = async () => { try { await sapi('pricing', { data: String(rd.result).split(',')[1] }); toast('Pricing PDF replaced'); SL.boot = await sapi('boot'); drawSales(); } catch (e) { toast(e.message, true); } }; rd.readAsDataURL(f); };
+}
+async function leadDetail() {
+  const box = $('#sldet'); if (!box) return;
+  let d; try { d = await sapi('lead?id=' + encodeURIComponent(SL.sel)); } catch (e) { box.innerHTML = `<div class="card" style="margin:0"><p class="empty">${esc(e.message)}</p></div>`; return; }
+  const l = d.lead, ig = (l.instagram || '').replace(/^@/, '');
+  box.innerHTML = `<div class="card" style="margin:0">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0"><h2 style="margin:0">${esc(l.business)}</h2><div class="muted small">${esc([l.category, l.city].filter(Boolean).join(' · '))}${l.contact_name ? ' · ' + esc(l.contact_name) : ''}</div></div><button class="btn sm ghost" id="sled">Edit details</button></div>
+    <div class="slcon">${l.phone ? `<a class="btn sm red" href="tel:${esc(l.phone.replace(/[^\d+]/g, ''))}">${I.phone || ''} Call ${esc(l.phone)}</a>` : ''}${ig ? `<a class="btn sm" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>` : ''}${l.website ? `<a class="btn sm" href="${esc(/^https?:/.test(l.website) ? l.website : 'https://' + l.website)}" target="_blank" rel="noopener">Website</a>` : ''}${l.email ? `<button class="btn sm ghost" id="slcp" title="Copy email">${esc(l.email)} · Copy</button>` : ''}</div>
+    <div class="fgrid" style="margin-top:14px">
+      <div><label class="lbl">Status</label><select class="in" id="sls">${Object.keys(SL_ST).map(k => `<option value="${k}" ${l.status === k ? 'selected' : ''}>${SL_ST[k][0]}</option>`).join('')}</select></div>
+      <div><label class="lbl">Owner</label><select class="in" id="slo"><option value="">Unassigned</option>${SL.boot.sellers.map(s => `<option value="${s.id}" ${l.owner_id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+      <div><label class="lbl">Package they want</label><select class="in" id="slp"><option value="">Not sure yet</option>${Object.entries(SL_PKG).map(([k, n]) => `<option value="${k}" ${l.package === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label class="lbl">Next follow-up</label><input class="in" type="date" id="sln" value="${esc(l.next_date || '')}"></div>
+      <div class="full"><label class="lbl">Next step</label><input class="in" id="slx" value="${esc(l.next_step || '')}" placeholder="Call back Thursday after 2 PM"></div>
+      <div class="full"><label class="lbl">Notes</label><textarea class="in" id="slnt" rows="2" placeholder="Owner is Marcus, prefers texts">${esc(l.notes || '')}</textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="slsave">Save changes</button><button class="btn sm ghost" id="slarc" style="margin-left:auto">Archive</button>${SL.boot.me.boss ? '<button class="btn sm ghost danger" id="sldel">Delete</button>' : ''}</div>
+    <h3 style="margin:20px 0 8px">Log what happened</h3>
+    <div class="seg sm" id="slk">${['call', 'voicemail', 'text', 'instagram', 'in_person', 'note'].map((k, i) => `<button class="${i === 0 ? 'on' : ''}" data-k="${k}">${SL_KIND[k]}</button>`).join('')}</div>
+    <div class="slouts">${SL_OUT.map(([o, s]) => `<button class="chip2" data-o="${esc(o)}" data-os="${s}">${esc(o)}</button>`).join('')}</div>
+    <textarea class="in" id="sllog" rows="2" placeholder="What did they say?" style="margin-top:8px"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="small muted">Follow up on</label><input class="in" type="date" id="slln" style="max-width:170px" value="${esc(l.next_date || '')}"><button class="btn red" id="sllg" style="margin-left:auto">Save to history</button></div>
+    <h3 style="margin:20px 0 8px">History</h3>
+    <div class="sltl">${d.activity.length ? d.activity.map(a => `<div><span class="t">${fmt(a.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><div><b>${esc(SL_KIND[a.kind] || a.kind)}${a.outcome ? ' · ' + esc(a.outcome) : ''}</b> <span class="muted small">by ${esc((a.user_name || '').split(' ')[0])}</span>${a.note ? `<p>${esc(a.note)}</p>` : ''}</div></div>`).join('') : '<p class="muted small">Nothing logged yet.</p>'}</div>
+  </div>`;
+  let kind = 'call', outcome = '', ost = '';
+  $$('#slk [data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; $$('#slk [data-k]').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('[data-o]').forEach(b => b.onclick = () => { const on = outcome !== b.dataset.o; outcome = on ? b.dataset.o : ''; ost = on ? b.dataset.os : ''; $$('[data-o]').forEach(x => x.classList.toggle('on', on && x === b)); });
+  const cp = $('#slcp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(l.email).then(() => toast('Email copied')); };
+  $('#sled').onclick = () => leadForm(l);
+  const fields = () => ({ ...l, status: $('#sls').value, owner_id: $('#slo').value, package: $('#slp').value, next_date: $('#sln').value, next_step: $('#slx').value, notes: $('#slnt').value });
+  $('#slsave').onclick = async () => { try { await sapi('lead', fields()); toast('Saved'); await refreshSales(); } catch (e) { toast(e.message, true); } };
+  $('#sllg').onclick = async () => {
+    const note = $('#sllog').value.trim(); if (!note && !outcome) return toast('Pick what happened or write a note.', true);
+    try { await sapi('log', { id: l.id, kind, outcome, note, status: ost || undefined, next_date: $('#slln').value, next_step: $('#slx').value }); toast(ost === 'onboarded' ? 'Nice! Marked as onboarded. Tell Wali so he can send their agreement.' : 'Saved to history'); await refreshSales(); } catch (e) { toast(e.message, true); }
+  };
+  $('#slarc').onclick = async () => { if (!confirmBox('Archive ' + l.business + '? It disappears from the list but isn’t deleted.')) return; try { await sapi('archive', { id: l.id }); SL.sel = null; await refreshSales(); } catch (e) { toast(e.message, true); } };
+  const del = $('#sldel'); if (del) del.onclick = async () => { if (!confirmBox('Delete ' + l.business + ' and its whole history? This can’t be undone.')) return; try { await sapi('archive', { id: l.id, delete: true }); SL.sel = null; await refreshSales(); } catch (e) { toast(e.message, true); } };
+}
+async function refreshSales() { try { SL.leads = (await sapi('leads')).leads; } catch (e) {} drawSales(); }
+function leadForm(l) {
+  const v = l || { status: 'new', owner_id: SL.boot.me.id };
+  modal(`<h2>${l ? 'Edit ' + esc(l.business) : 'Add a lead'}</h2><div class="fgrid">
+    <div class="full"><label class="lbl">Business name</label><input class="in" id="fb" value="${esc(v.business || '')}" placeholder="Northline Detail Co."></div>
+    <div><label class="lbl">Type of business</label><input class="in" id="fc" value="${esc(v.category || '')}" placeholder="Detailing, tint, wheels…"></div><div><label class="lbl">City</label><input class="in" id="fi" value="${esc(v.city || '')}" placeholder="Alpharetta"></div>
+    <div><label class="lbl">Contact person</label><input class="in" id="fn" value="${esc(v.contact_name || '')}"></div><div><label class="lbl">Phone</label><input class="in" id="fp" value="${esc(v.phone || '')}" inputmode="tel"></div>
+    <div><label class="lbl">Email</label><input class="in" id="fe" value="${esc(v.email || '')}" type="email"></div><div><label class="lbl">Instagram</label><input class="in" id="fg" value="${esc(v.instagram || '')}" placeholder="@handle"></div>
+    <div class="full"><label class="lbl">Website</label><input class="in" id="fw" value="${esc(v.website || '')}"></div>
+    <div><label class="lbl">Owner</label><select class="in" id="fo"><option value="">Unassigned</option>${SL.boot.sellers.map(s => `<option value="${s.id}" ${v.owner_id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div><label class="lbl">Status</label><select class="in" id="fs">${Object.keys(SL_ST).map(k => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${SL_ST[k][0]}</option>`).join('')}</select></div></div>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="fsv">${l ? 'Save' : 'Add lead'}</button></div>`, m => {
+    $('#fsv', m).onclick = async () => {
+      const body = { ...(l || {}), id: l && l.id, business: $('#fb', m).value, category: $('#fc', m).value, city: $('#fi', m).value, contact_name: $('#fn', m).value, phone: $('#fp', m).value, email: $('#fe', m).value, instagram: $('#fg', m).value, website: $('#fw', m).value, owner_id: $('#fo', m).value, status: $('#fs', m).value };
+      try { const r = await sapi('lead', body); close(m); SL.sel = r.id; toast(l ? 'Saved' : 'Lead added'); await refreshSales(); }
+      catch (e) { if (e.dup) { if (confirmBox(e.message + ' Open it instead?')) { close(m); SL.sel = e.dup; SL.scope = 'all'; drawSales(); } } else toast(e.message, true); }
+    };
+  });
+}
+const SL_TEMPLATE = 'business,category,city,phone,email,instagram,website,contact_name\nNorthline Detail Co.,Detailing,Alpharetta,(678) 555-0139,hello@example.com,@northlinedetail,northlinedetail.example,Sam';
+function slCsv(t) {
+  const rows = [], re = /("([^"]|"")*"|[^,\t\n\r]*)([,\t]|\r?\n|$)/g; let row = [], m;
+  while ((m = re.exec(t)) && m[0] !== '') { let v = m[1]; if (v.startsWith('"')) v = v.slice(1, -1).replace(/""/g, '"'); row.push(v.trim()); if (m[3] !== ',' && m[3] !== '\t') { if (row.some(Boolean)) rows.push(row); row = []; } }
+  if (!rows.length) return [];
+  const h = rows[0].map(x => x.toLowerCase()), col = (...n) => h.findIndex(x => n.some(k => x.includes(k)));
+  const ix = { business: col('business', 'company', 'name'), category: col('category', 'type', 'industry', 'service'), city: col('city', 'location', 'area'), phone: col('phone', 'number', 'mobile'), email: col('email'), instagram: col('instagram', 'ig'), website: col('website', 'site', 'url'), contact_name: col('contact', 'owner', 'person') };
+  if (ix.business < 0) return [];
+  return rows.slice(1).map(r => Object.fromEntries(Object.entries(ix).map(([k, i]) => [k, i >= 0 ? r[i] || '' : '']))).filter(r => r.business);
+}
+function uploadLeads() {
+  let rows = [];
+  const n = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\b(llc|inc|co|company)\b/g, '').replace(/[^a-z0-9]/g, '');
+  const dup = r => SL.leads.some(x => n(x.business) === n(r.business) || (r.phone && n(x.phone) && n(x.phone) === n(r.phone)));
+  modal(`<h2>Upload prospects</h2><p class="muted small" style="margin:-6px 0 12px">Save your spreadsheet as a CSV with a <b>business</b> column. Category, city, phone, email, Instagram, website and contact are optional. Businesses already in the tracker are skipped. <a href="#" id="tpl">Download the template</a></p>
+    <label class="btn" style="width:100%">Choose a CSV file<input type="file" accept=".csv,text/csv,.tsv,.txt" id="uf" hidden></label>
+    <p class="muted small" style="text-align:center;margin:8px 0">or paste rows straight from Google Sheets or Excel</p><textarea class="in" id="ut" rows="4" placeholder="business,category,city,phone"></textarea>
+    <div id="upv"></div>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="ugo" disabled>Add prospects</button></div>`, m => {
+    $('#tpl', m).onclick = e => { e.preventDefault(); const u = URL.createObjectURL(new Blob([SL_TEMPLATE], { type: 'text/csv' })); const a = document.createElement('a'); a.href = u; a.download = 'torq-prospects-template.csv'; document.body.appendChild(a); a.click(); a.remove(); };
+    const draw = () => {
+      const fresh = rows.filter(r => !dup(r));
+      $('#upv', m).innerHTML = rows.length ? `<p class="small" style="margin:14px 0 6px"><b>${fresh.length} new</b>${rows.length - fresh.length ? ` · <span style="color:var(--warn)">${rows.length - fresh.length} already in the tracker, skipped</span>` : ''}</p>
+        <div style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px">${rows.slice(0, 200).map(r => `<div class="row" style="padding:7px 10px;${dup(r) ? 'opacity:.45' : ''}"><div class="t"><b>${esc(r.business)}</b><span>${esc([r.category, r.city, r.phone].filter(Boolean).join(' · '))}</span></div>${dup(r) ? '<span class="small muted">Already in</span>' : ''}</div>`).join('')}</div>
+        <label class="lbl" style="margin-top:12px">Who gets them?</label><select class="in" id="uw"><option value="">Leave unassigned</option><option value="split">Split evenly between the sales team</option>${SL.boot.sellers.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>` : '';
+      const b = $('#ugo', m); b.disabled = !fresh.length; b.textContent = fresh.length ? `Add ${fresh.length} prospect${fresh.length === 1 ? '' : 's'}` : 'Add prospects';
+    };
+    const read = t => { rows = slCsv(t); if (t.trim() && !rows.length) toast('Couldn’t find a business column. Use the template.', true); draw(); };
+    $('#uf', m).onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { $('#ut', m).value = ''; read(t); }); };
+    $('#ut', m).oninput = e => read(e.target.value);
+    $('#ugo', m).onclick = async () => { const b = $('#ugo', m); b.disabled = true; try { const r = await sapi('import', { rows: rows.filter(x => !dup(x)), owner: $('#uw', m).value }); close(m); toast(`${r.added} prospect${r.added === 1 ? '' : 's'} added${r.skipped ? `, ${r.skipped} skipped as duplicates` : ''}`); SL.scope = 'all'; SL.st = 'new'; await refreshSales(); } catch (e) { toast(e.message, true); b.disabled = false; } };
+  });
+}
+async function pricingPdf() {
+  modal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap"><h2 style="margin:0">Sponsorship package & pricing</h2><span style="display:flex;gap:8px"><a class="btn sm" id="pdl" download="TORQ-Sponsorship-Package.pdf">Download</a><button class="btn sm ghost" data-close>Close</button></span></div>
+    <iframe id="pfr" title="Sponsorship package PDF" style="width:100%;height:72vh;border:0;border-radius:8px;background:#fff"></iframe><p class="muted small" style="margin:8px 0 0">For the team only. Share pricing on calls, or send the PDF from the Email Center.</p>`, async m => {
+    m.querySelector('.modal, .sheet, .box, div').style.maxWidth = '980px';
+    try { const r = await fetch('/api/sales/pricing.pdf', { headers: { authorization: 'Bearer ' + (token() || '') } }); if (!r.ok) throw new Error('Couldn’t open the PDF.'); const u = URL.createObjectURL(await r.blob()); $('#pfr', m).src = u; $('#pdl', m).href = u; } catch (e) { toast(e.message, true); }
+  });
+}
+function playbook() {
+  return `<div class="grid2">
+  <div class="card"><div class="card-h"><h2>Packages</h2><button class="btn sm" onclick="pricingPdf()">Open the full PDF</button></div>
+    ${[['Ignition', '$635', '1 show', ['Vendor booth at one show', 'TORQ Business Manager to track the sponsorship', 'Their own promo code']], ['Turbo', '$1,200', '2 shows · lead with this', ['Vendor booth at both shows', 'Their offer in every ticket', 'Website feature + Instagram collabs', 'Business Manager + customer leads', 'Power + premium placement near the entrance']], ['Redline', '$5,200', 'All 8 shows', ['Everything in Turbo, at every show of the year', 'Premium customer leads']]].map(([n, p, s, li], i) => `<div class="slpk ${i === 1 ? 'hl' : ''}"><div><b>${n}</b><span>${s}</span></div><div class="pr">${p}</div><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+    <p class="muted small" style="margin:10px 0 0">First-year sponsor pricing. Add-ons: booth rental from TORQ +$50, extra display-car space +$50, power + premium placement on Ignition +$120.${SL.boot.me.boss ? ` <label class="mact" style="cursor:pointer">Replace the PDF<input type="file" accept="application/pdf" id="slrep" hidden></label>` : ''}</p></div>
+  <div class="stack" style="display:grid;gap:14px">
+    <div class="card" style="margin:0"><h2>Call script</h2><ol class="slscript">
+      <li>“Hi, is this the owner or manager? This is ${esc(SL.boot.me.name.split(' ')[0])} with TorqEvents. We run premium car shows across Metro Atlanta, 2,000+ car fans at every show.”</li>
+      <li>“We’re picking a few businesses like yours to sponsor our 2027 shows. Do you have two minutes?”</li>
+      <li>“What makes us different: your offer shows up for every ticket buyer right after checkout, and you see the views, clicks and codes used in your own dashboard.”</li>
+      <li>Ask: “What would make a show worth it for you: new customers, brand awareness, or both?”</li>
+      <li>Share the packages. Lead with <b>Turbo</b>. Offer to send the PDF.</li>
+      <li>Set a next step before you hang up, and log it here.</li></ol></div>
+    <div class="card" style="margin:0"><h2>Common questions</h2>
+      ${[['What if a show gets rained out or moved?', 'No refunds, but their package is automatically credited to the next TorqEvents show.'], ['Can we be the only detailer there?', 'There’s no category exclusivity, but TORQ limits how many shops are in each category and places competitors at opposite ends.'], ['Do we need our own booth?', 'Every package includes a booth spot. They bring their own setup, or rent one from TORQ for $50.'], ['Can we pay in parts?', 'Not right now. Pass special requests to Wali.'], ['Who else sponsors?', 'You can mention Red Bull and Michelin. The full list stays private until sponsors are announced.']].map(([q, a]) => `<details class="slfaq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    <div class="card" style="margin:0"><h2>When they say yes</h2><p class="small" style="margin:0">Log it as <b>Said yes</b>. That marks them Onboarded and lets Wali know to send their agreement and create their TORQ Business Manager login.</p></div>
+  </div></div>`;
 }
 
 /* ---------- modal ---------- */

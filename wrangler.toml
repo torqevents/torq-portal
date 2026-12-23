@@ -36,3 +36,9 @@ crons = ["* * * * *"]   # sends scheduled emails when they're due
 binding = "DB"
 database_name = "torq-email"
 database_id = "07770d14-70b1-464a-8e5d-4547096efc8f"
+
+# Private files bundled into the Worker (served only to signed-in team members, never as public assets)
+[[rules]]
+type = "Data"
+globs = ["**/*.pdf"]
+fallthrough = true
