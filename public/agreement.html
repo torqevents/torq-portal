@@ -27,6 +27,7 @@ label.l{display:block;font:700 11px/1 ui-monospace,monospace;letter-spacing:.14e
 canvas{width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair;display:block}
 .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--dim)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:13.5px;color:var(--text);cursor:pointer}.chk input{margin-top:3px;accent-color:var(--red);width:17px;height:17px;flex:none}
+.lgt{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lgt b{display:block;font-size:14px}.lgt span{display:block;color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 .err{color:var(--red2);font-size:13.5px;font-weight:700;min-height:1px;margin-top:8px}
 .okc{border-color:rgba(74,222,128,.4)}.okc h2{color:var(--ok)}
 .msg{max-width:520px;margin:12vh auto;text-align:center;padding:0 20px}.msg h1{font-size:26px}.msg p{color:var(--dim)}
@@ -58,10 +59,31 @@ function draw() {
   const signed = A.status === 'signed';
   $('#root').innerHTML = `<div class="wrap"><div class="paper" id="doc">${A.html}</div><aside class="side" id="side"></aside></div>`;
   if (signed) {
-    $('#side').innerHTML = `<div class="card okc"><h2>✓ Signed</h2><p>This agreement is signed by both sides. The certificate at the bottom shows when each signature was made and how it was confirmed.</p><button class="btn red" onclick="print()">Print or save as PDF</button></div>`;
+    $('#side').innerHTML = `<div class="card okc"><h2>✓ Signed</h2><p>This agreement is signed by both sides. The certificate at the bottom shows when each signature was made and how it was confirmed.</p><button class="btn" onclick="print()">Print or save as PDF</button></div><div class="card" id="lg"></div>`;
+    logos();
     return;
   }
   side();
+}
+// Step 3: logos, saved straight to their TORQ Business account.
+const LOGO_KINDS = [['main', 'Logo, transparent background', 'PNG or SVG with no background. This goes on tickets, our website and signage.'], ['white', 'White version (if you have one)', 'An all-white logo for dark backgrounds like our show graphics.']];
+function logos() {
+  const have = k => (A.logos || []).find(x => x.kind === k);
+  const done = !!have('main');
+  $('#lg').innerHTML = `<div class="step ${done ? 'done' : 'now'}"><i>${done ? '✓' : '3'}</i>Add your logos</div><p>${done ? 'Thanks. We have your logo. You can replace it anytime here or in TORQ Business Manager.' : 'Attach your logo so we can feature your brand on tickets, social media and show signage.'}</p>
+    ${LOGO_KINDS.map(([k, t, d]) => `<div class="lgt"><div style="flex:1;min-width:0"><b>${t}</b><span>${have(k) ? '✓ ' + esc(have(k).name || 'Uploaded') : d}</span></div><label class="btn ${have(k) ? '' : k === 'main' ? 'red' : ''}" style="width:auto;padding:9px 14px;flex:none">${have(k) ? 'Replace' : 'Upload'}<input type="file" accept=".png,.svg,.pdf,.webp,.jpg,.jpeg,image/png,image/svg+xml,application/pdf,image/webp,image/jpeg" data-k="${k}" hidden></label></div>`).join('')}
+    <p style="margin:10px 0 0;font-size:12.5px">PNG, SVG, PDF, WEBP or JPG, up to 1.2 MB each. Bigger files? Email them to support@torqevents.com.</p><div class="err" id="e3"></div>`;
+  document.querySelectorAll('#lg input[type=file]').forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    const lab = inp.parentElement; lab.firstChild.textContent = 'Uploading…';
+    try {
+      if (file.size > 1200 * 1024) throw new Error('That file is over 1.2 MB. Email it to support@torqevents.com instead.');
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('That file couldn’t be read.')); r.readAsDataURL(file); });
+      const type = file.type || (/\.svg$/i.test(file.name) ? 'image/svg+xml' : /\.pdf$/i.test(file.name) ? 'application/pdf' : '');
+      const r = await api('logo', { kind: inp.dataset.k, name: file.name, type, data });
+      A.logos = r.logos; logos();
+    } catch (e) { logos(); $('#e3').textContent = e.message; }
+  });
 }
 let SIG = null, inked = false;
 function side() {
@@ -76,6 +98,7 @@ function side() {
       <div class="row"><span>Use your finger or mouse</span><button class="btn link" id="clr">Clear</button></div>
       <label class="chk"><input type="checkbox" id="ok"><span>I’ve read this agreement and agree to sign it electronically on behalf of ${esc(A.business || 'my business')}. My electronic signature is as valid as a handwritten one.</span></label>
       <button class="btn red" id="sg">Sign agreement</button><div class="err" id="e2"></div>` : '<p style="margin:0">Unlocks after you confirm the code.</p>'}
+    <div class="step" style="margin-top:16px"><i>3</i>Add your logos</div><p style="margin:0">Right after you sign, attach your logo so we can feature your brand.</p>
   </div><p style="color:#6f6962;font-size:12.5px;margin:0 4px">Your signature is recorded with the time, your IP address and device, so both sides have proof of when it was signed.</p>`;
   if (!v) {
     $('#send').onclick = async () => {

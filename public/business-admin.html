@@ -323,7 +323,7 @@ async function agreementEditor(a, g, done) {
       <div><label class="l">Who signs</label><input class="in" data-f="signer_name" placeholder="Full name"></div><div><label class="l">Their title</label><input class="in" data-f="signer_title" placeholder="Owner"></div>
       <div class="full"><label class="l">Their email (the agreement goes here)</label><input class="in" type="email" data-f="signer_email"></div></div>
     <h3>Package</h3><div class="pkrow">${Object.entries(P).map(([k, p]) => `<button type="button" class="pkb" data-pk="${k}"><b>${p.name}</b><span>${p.price ? '$' + p.price.toLocaleString() : 'Your price'} · ${p.shows} show${p.shows === 1 ? '' : 's'}</span></button>`).join('')}</div>
-    <h3>Shows</h3><div id="shl"></div><div class="bar" style="margin:8px 0 0;gap:8px;flex-wrap:wrap">${AOPT.shows.length ? `<select class="in" id="shp" style="flex:1;min-width:200px"><option value="">Add a show from Events…</option>${AOPT.shows.map((s, i) => `<option value="${i}">${esc(s.name)}${s.date ? ' · ' + esc(s.date) : ''}</option>`).join('')}</select>` : ''}<button type="button" class="btn sm" id="sha">+ Add a show</button></div>
+    <h3>Seasons</h3><p class="note" style="margin:-4px 0 8px">Pick the season and how many of its 2 shows they’re in. The agreement names the season (like Spring 2027), not dates.</p><div class="bar" id="agyrs" style="gap:6px;margin:0 0 8px;flex-wrap:wrap"></div><div id="agsg"></div><p class="note" id="agst" style="margin:6px 0 0"></p>
     <h3>What’s included</h3><div class="checks" id="itl"></div>
     <h3>Payment</h3><div class="form">
       <div><label class="l">Total</label><input class="in" data-f="total" inputmode="decimal"><p class="note" id="sug" style="margin:6px 0 0"></p></div>
@@ -340,18 +340,25 @@ async function agreementEditor(a, g, done) {
   const read = () => {
     $$('[data-f]', ov).forEach(el => { F[el.dataset.f] = el.value; });
     F.items = $$('#itl input:checked', ov).map(x => x.value);
-    F.shows = $$('#shl .shr', ov).map(r => ({ name: $('[data-s="name"]', r).value, date: $('[data-s="date"]', r).value, venue: $('[data-s="venue"]', r).value }));
     $$('[data-pm]', ov).forEach(el => el.style.display = el.dataset.pm.split(' ').includes(F.pay_mode) ? '' : 'none');
   };
   const fill = () => { $$('[data-f]', ov).forEach(el => { el.value = F[el.dataset.f] ?? ''; }); $$('.pkb', ov).forEach(b => b.classList.toggle('on', b.dataset.pk === F.package)); drawItems(); drawShows(); };
   const drawItems = () => { const inc = P[F.package].items; $('#itl', ov).innerHTML = Object.entries(IT).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${F.items.includes(k) ? 'checked' : ''}> ${esc(v[0])}${!inc.includes(k) && v[2] ? ` <span class="note">(+$${v[2]})</span>` : inc.includes(k) ? ' <span class="note">(in package)</span>' : ''}</label>`).join(''); $$('#itl input', ov).forEach(x => x.onchange = upd); };
-  const drawShows = () => { $('#shl', ov).innerHTML = F.shows.map((s, i) => `<div class="shr"><span class="note" style="width:52px">Show ${i + 1}</span><input class="in" data-s="name" placeholder="Spring 2027 show" value="${esc(s.name)}"><input class="in" data-s="date" placeholder="Date or TBA" value="${esc(s.date)}"><input class="in" data-s="venue" placeholder="Venue" value="${esc(s.venue)}"><button type="button" class="btn sm ghost" data-rm="${i}" aria-label="Remove show">✕</button></div>`).join('') || '<p class="note" style="margin:0">No shows yet. Add the show or shows this package is for.</p>'; $$('#shl input', ov).forEach(x => x.oninput = upd); $$('[data-rm]', ov).forEach(b => b.onclick = () => { read(); F.shows.splice(+b.dataset.rm, 1); drawShows(); upd(); }); };
+  F.seasons = F.seasons || (F.shows && F.shows.length ? {} : { ...(a.seasons || {}) }); F.shows = F.shows && Object.keys(F.seasons).length ? [] : (F.shows || []);
+  let AY = Object.keys(F.seasons).length ? Math.min(...Object.keys(F.seasons).map(k => +k.split('-')[1])) : SY;
+  const drawShows = () => {
+    const ys = [...new Set([SEASON_YEAR0, SEASON_YEAR0 + 1, AY, ...Object.keys(F.seasons).map(k => +k.split('-')[1])])].sort();
+    $('#agyrs', ov).innerHTML = ys.map(y => `<button type="button" class="btn sm ${y === AY ? 'red' : ''}" data-ay="${y}">${y}${Object.keys(F.seasons).some(k => k.endsWith('-' + y)) ? ' •' : ''}</button>`).join('');
+    $('#agsg', ov).innerHTML = SEASONS.map(([k, l]) => { const key = k + '-' + AY, n = F.seasons[key] || 0; return `<div class="srow"><b>${l} ${AY}</b><span class="seg" data-k="${key}">${[[0, 'Not in'], [1, '1 show'], [2, '2 shows']].map(([v, t]) => `<button type="button" data-v="${v}" class="${n === v ? 'on' : ''}">${t}</button>`).join('')}</span></div>`; }).join('');
+    const keys = Object.keys(F.seasons).sort((x, y) => sOrder(x) - sOrder(y)), tot = keys.reduce((t, k) => t + F.seasons[k], 0), want = P[F.package].shows;
+    $('#agst', ov).innerHTML = tot ? `In the agreement: ${keys.map(k => sLabel(k) + ' (' + showsTxt(F.seasons[k]) + ')').join(', ')}. ${showsTxt(tot)} in total${want && tot !== want && F.package !== 'custom' ? ` <b style="color:var(--red2)">· the ${P[F.package].name} package is ${showsTxt(want)}</b>` : ''}.` : 'No season picked yet.';
+    $$('[data-ay]', ov).forEach(b => b.onclick = () => { AY = +b.dataset.ay; drawShows(); });
+    $$('#agsg [data-v]', ov).forEach(b => b.onclick = () => { const k = b.closest('[data-k]').dataset.k, v = +b.dataset.v; if (v) F.seasons[k] = v; else delete F.seasons[k]; F.shows = []; drawShows(); upd(); });
+  };
   let pt = null;
   const upd = () => { read(); clearTimeout(pt); pt = setTimeout(async () => { try { const body = { ...F, total: totalTouched ? F.total : '' }; const r = await aapi('preview', { fields: body }); $('#sug', ov).innerHTML = `Package + add-ons: <b>$${r.suggested.toLocaleString()}</b>${totalTouched && +F.total !== r.suggested ? ' · <a href="#" id="usesug">use this</a>' : ''}`; if (!totalTouched) $('[data-f="total"]', ov).value = r.suggested; const us = $('#usesug', ov); if (us) us.onclick = ev => { ev.preventDefault(); totalTouched = false; upd(); }; const fr = $('#agf', ov), y = fr.contentWindow ? fr.contentWindow.scrollY : 0; fr.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#fff">${r.html}</body></html>`; fr.onload = () => fr.contentWindow.scrollTo(0, y); } catch (e) {} }, 250); };
   $$('[data-f]', ov).forEach(el => el.addEventListener('input', () => { if (el.dataset.f === 'total') totalTouched = el.value !== ''; upd(); }));
-  $$('.pkb', ov).forEach(b => b.onclick = () => { read(); F.package = b.dataset.pk; F.items = P[F.package].items.slice(); totalTouched = false; while (F.shows.length < P[F.package].shows && F.shows.length < 2) F.shows.push({ name: '', date: 'TBA', venue: '' }); fill(); upd(); });
-  $('#sha', ov).onclick = () => { read(); F.shows.push({ name: '', date: '', venue: '' }); drawShows(); upd(); const r = $$('#shl .shr', ov).pop(); r && $('input', r).focus(); };
-  const shp = $('#shp', ov); if (shp) shp.onchange = () => { if (shp.value === '') return; read(); F.shows.push({ ...AOPT.shows[+shp.value] }); shp.value = ''; drawShows(); upd(); };
+  $$('.pkb', ov).forEach(b => b.onclick = () => { read(); F.package = b.dataset.pk; F.items = P[F.package].items.slice(); totalTouched = false; fill(); upd(); });
   const save = async () => { read(); const r = await aapi('save', { id, account_id: a.id, fields: { ...F, total: totalTouched ? F.total : '' } }); id = r.id; $('#ags', ov).textContent = 'Draft saved'; return id; };
   $('#agsv', ov).onclick = async () => { try { await save(); toast('Draft saved'); done && done(); } catch (e) { $('#age', ov).textContent = e.message; } };
   $('#agsend', ov).onclick = async () => {

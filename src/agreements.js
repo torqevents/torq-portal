@@ -56,12 +56,14 @@ function clean(p) {
   const pkg = PKGS[p.package] ? p.package : 'custom';
   const items = [...new Set((Array.isArray(p.items) ? p.items : pkgOf(pkg).items).filter(k => ITEMS[k]))];
   const shows = (Array.isArray(p.shows) ? p.shows : []).map(s => ({ name: str(s.name, 120), date: str(s.date, 60), venue: str(s.venue, 160) })).filter(s => s.name || s.date || s.venue).slice(0, 12);
+  // Seasons, not dates: TorqEvents runs 4 seasons a year with 2 shows each, and agreements name the season (e.g. "Spring 2027").
+  const seasons = {}; Object.entries(p.seasons && typeof p.seasons === 'object' ? p.seasons : {}).forEach(([k, v]) => { if (/^(spring|summer|fall|winter)-20\d\d$/.test(k) && (+v === 1 || +v === 2)) seasons[k] = +v; });
   const suggested = pkgOf(pkg).price + addonCost(pkg, items);
   const total = p.total === '' || p.total == null ? suggested : Math.max(0, Number(String(p.total).replace(/[$,]/g, '')) || 0);
   const mode = p.pay_mode === 'deposit' ? 'deposit' : p.pay_mode === 'due' ? 'due' : 'full';
   return {
     business: str(p.business, 120), signer_name: str(p.signer_name, 120), signer_title: str(p.signer_title, 80), signer_email: str(p.signer_email, 160).toLowerCase(),
-    package: pkg, items, shows, total, suggested, pay_mode: mode, paid: Math.max(0, Number(String(p.paid || '').replace(/[$,]/g, '')) || 0), balance_due: str(p.balance_due, 80),
+    package: pkg, items, shows, seasons, total, suggested, pay_mode: mode, paid: Math.max(0, Number(String(p.paid || '').replace(/[$,]/g, '')) || 0), balance_due: str(p.balance_due, 80),
     term_end: str(p.term_end, 120), extra: str(p.extra, 4000),
   };
 }
@@ -70,11 +72,17 @@ function clean(p) {
 // One self-contained page: white paper, black type and logo, red accents. Prints cleanly to PDF.
 export function renderDoc(f, meta, origin) {
   const pk = pkgOf(f.package);
+  const SN = { spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter' }, SO = { spring: 0, summer: 1, fall: 2, winter: 3 };
+  const seas = Object.entries(f.seasons || {}).sort(([a], [b]) => (a.split('-')[1] - b.split('-')[1]) || (SO[a.split('-')[0]] - SO[b.split('-')[0]]));
+  const nShows = seas.length ? seas.reduce((t, [, n]) => t + n, 0) : f.shows.length || 1;
   const shows = f.shows.length ? f.shows : [{ name: 'Show date to be announced', date: '', venue: '' }];
+  const showRows = seas.length
+    ? seas.map(([k, n]) => `<tr><td style="width:90px;color:#777">Season</td><td><b>${SN[k.split('-')[0]]} ${k.split('-')[1]}</b> · ${n === 2 ? 'both shows' : '1 show'}</td></tr>`).join('')
+    : shows.map((s, i) => `<tr><td style="width:70px;color:#777">Show ${i + 1}</td><td><b>${esc(s.name || 'TorqEvents show')}</b>${s.date ? ' · ' + esc(s.date) : ''}${s.venue ? '<br><span style="color:#555">' + esc(s.venue) + '</span>' : ''}</td></tr>`).join('');
   const payLine = f.pay_mode === 'full' ? `Paid in full: <b>${money(f.total)}</b>.`
     : f.pay_mode === 'deposit' ? `<b>${money(f.paid)}</b> paid now. The remaining <b>${money(Math.max(0, f.total - f.paid))}</b> is due ${esc(f.balance_due || 'as agreed with TorqEvents')}.`
     : `<b>${money(f.total)}</b> due ${esc(f.balance_due || 'before the first show')}.`;
-  const end = f.term_end || (f.shows.length ? `after the ${f.shows.length === 1 ? 'show' : 'last show'} listed above` : 'after the show listed above');
+  const end = f.term_end || (seas.length ? `after the ${nShows === 1 ? 'show' : 'last show'} in the season${seas.length === 1 ? '' : 's'} listed above` : f.shows.length ? `after the ${f.shows.length === 1 ? 'show' : 'last show'} listed above` : 'after the show listed above');
   const extra = f.extra ? `<h2>7. Additional terms</h2><p style="white-space:pre-wrap">${esc(f.extra)}</p>` : '';
   return `<article class="tq-doc">
 <style>
@@ -91,15 +99,16 @@ export function renderDoc(f, meta, origin) {
 @media(max-width:600px){.tq-doc{padding:24px 18px}.tq-doc .box{grid-template-columns:1fr}.tq-doc h1{font-size:23px}}
 </style>
 <div class="hd"><img src="${origin}/brand/torq-logo-black.png" alt="TorqEvents"><div class="no">Agreement <b>${esc(meta.number || 'Draft')}</b><br>Issued ${esc(meta.issued || fmtET(now(), { month: 'long', day: 'numeric', year: 'numeric' }))}</div></div>
-<h1>Sponsorship Agreement</h1><p class="sub">${esc(pk.name)} package · ${shows.length} show${shows.length === 1 ? '' : 's'}</p>
+<h1>Sponsorship Agreement</h1><p class="sub">${esc(pk.name)} package · ${nShows} show${nShows === 1 ? '' : 's'}</p>
 <div class="box"><div><span>TorqEvents</span><b>TORQ, LLC</b><br>doing business as TorqEvents</div><div><span>Sponsor</span><b>${esc(f.business || 'Sponsor business')}</b><br>${esc(f.signer_name || '')}${f.signer_title ? ', ' + esc(f.signer_title) : ''}</div></div>
-<h2>1. Package</h2><p>The Sponsor is purchasing the <b>${esc(pk.name)}</b> sponsorship package from TorqEvents for the show${shows.length === 1 ? '' : 's'} below.</p>
-<table>${shows.map((s, i) => `<tr><td style="width:70px;color:#777">Show ${i + 1}</td><td><b>${esc(s.name || 'TorqEvents show')}</b>${s.date ? ' · ' + esc(s.date) : ''}${s.venue ? '<br><span style="color:#555">' + esc(s.venue) + '</span>' : ''}</td></tr>`).join('')}</table>
+<h2>1. Package</h2><p>The Sponsor is purchasing the <b>${esc(pk.name)}</b> sponsorship package from TorqEvents for ${seas.length ? `${nShows} show${nShows === 1 ? '' : 's'} in the season${seas.length === 1 ? '' : 's'} below. Each TorqEvents season has two shows; exact dates and venues are announced by TorqEvents` : `the show${nShows === 1 ? '' : 's'} below`}.</p>
+<table>${showRows}</table>
 <h2>2. What’s included</h2><ul>${f.items.map(k => `<li><b>${esc(ITEMS[k][0])}.</b> ${esc(ITEMS[k][1])}</li>`).join('')}</ul>
 <h2>3. Payment</h2><div class="total"><span>Total</span><b>${money(f.total)}</b></div><p>${payLine}</p>
 <h2>4. Term</h2><p>This agreement starts when both parties sign and ends ${esc(end)}.</p>
 <h2>5. Show policies</h2><ul>
-<li><b>No refunds.</b> If a show is delayed, rained out or moved, the Sponsor’s package is automatically credited to the next TorqEvents show.</li>
+<li><b>No refunds.</b> All payments under this agreement are final, and TorqEvents does not give refunds. If something on TorqEvents’ end affects a show (for example, it’s delayed, rained out, moved or cancelled), the Sponsor’s package is moved to the next TorqEvents show. Moving the package to the next show is the only remedy TorqEvents offers.</li>
+<li><b>Disputes and chargebacks.</b> The Sponsor agrees to contact TorqEvents at support@torqevents.com first about any payment concern. If the Sponsor files a dispute or chargeback with their bank or card company for any payment under this agreement, TorqEvents may end this agreement immediately, and the Sponsor and their business will be <b>permanently banned</b> from TorqEvents. This means no sponsoring, vendor space, TORQ Business Manager access or attending TorqEvents shows. The disputed amount remains owed, and TorqEvents may share this signed agreement and its signing record with the bank or card company.</li>
 <li><b>No category exclusivity.</b> TorqEvents limits the number of businesses in each category and places competing businesses apart.</li>
 <li><b>Show day.</b> The Sponsor follows TorqEvents’ setup times and show-day rules and is responsible for their own booth materials unless renting from TorqEvents.</li>
 <li><b>Name and logo.</b> The Sponsor allows TorqEvents to use their business name and logo to promote the shows in this agreement.</li></ul>
@@ -120,7 +129,7 @@ function sigBlock(a) {
 async function certBlock(env, a) {
   const ev = await all(env, 'SELECT * FROM biz_agreement_events WHERE agreement_id = ? ORDER BY id', a.id);
   const okHash = a.doc_html ? (await sha(a.doc_html)) === a.doc_hash : false;
-  const NAMES = { created: 'Agreement created', torq_signed: 'Signed by TorqEvents', sent: 'Emailed to the Sponsor', viewed: 'Opened by the Sponsor', code_sent: 'Signing code emailed', code_ok: 'Email code confirmed', sponsor_signed: 'Signed by the Sponsor', completed: 'Completed, copies emailed', reminded: 'Reminder emailed', voided: 'Cancelled', portal_link: 'Opened from Business Manager' };
+  const NAMES = { logo: 'Logo uploaded', created: 'Agreement created', torq_signed: 'Signed by TorqEvents', sent: 'Emailed to the Sponsor', viewed: 'Opened by the Sponsor', code_sent: 'Signing code emailed', code_ok: 'Email code confirmed', sponsor_signed: 'Signed by the Sponsor', completed: 'Completed, copies emailed', reminded: 'Reminder emailed', voided: 'Cancelled', portal_link: 'Opened from Business Manager' };
   return `<section style="font:13px/1.55 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:22px 48px 40px;border-top:1px dashed #ccc">
     <h2 style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of signing</h2>
     <p style="margin:0 0 10px">Agreement <b>${esc(a.number)}</b> · Document fingerprint (SHA-256): <code style="font-size:11px;word-break:break-all">${esc(a.doc_hash || '')}</code><br>
@@ -223,7 +232,7 @@ export async function route(ctx, path) {
       await log(env, a.id, 'torq_signed', request, `${str(body.torq_name, 120)} (${me.email})`, 'Drew signature');
       const t = await newToken(env, a.id, 30, 'email');
       const r = await mail(env, f.signer_email, f.signer_name, `TorqEvents sent you your sponsorship agreement to sign`,
-        `Hi {{first_name}},\n\nThanks for sponsoring TorqEvents. Your **${pkgOf(f.package).name}** sponsorship agreement for **${f.business}** is ready for your signature.\n\nIt takes about two minutes: confirm it’s you with a code we email you, read the agreement, then sign with your finger or mouse.\n\n[Review and sign](${signLink(env, t)})\n\nYou’ll also find it in TORQ Business Manager under Agreements.\n\nQuestions? Reply to this email or call +1 470-935-1840.\n\nBest regards,\nThe TorqEvents Team`,
+        `Hi {{first_name}},\n\nThanks for sponsoring TorqEvents. Your **${pkgOf(f.package).name}** sponsorship agreement for **${f.business}** is ready for your signature.\n\nIt takes about two minutes: confirm it’s you with a code we email you, read the agreement, then sign with your finger or mouse. Right after signing, you can attach your logo (transparent background, plus a white version if you have one).\n\n[Review and sign](${signLink(env, t)})\n\nYou’ll also find it in TORQ Business Manager under Agreements.\n\nQuestions? Reply to this email or call +1 470-935-1840.\n\nBest regards,\nThe TorqEvents Team`,
         'agreement:' + a.id, me);
       await log(env, a.id, 'sent', null, f.signer_email, r.ok === false ? 'Email failed: ' + (r.error || '') : 'Agreement ' + number);
       return json({ ok: true, number, emailed: r.ok !== false });
@@ -332,28 +341,28 @@ async function mineInner(ctx, path) {
     return json({ logos: rows, requested_at: req && req.requested_at });
   }
   if (path === 'mine/logo' && request.method === 'POST') {
-    const b = await request.json().catch(() => ({}));
-    const kind = b.kind === 'white' ? 'white' : 'main';
-    const type = str(b.type, 60).toLowerCase(), data = String(b.data || '');
-    if (!/^(image\/(png|svg\+xml|webp|jpeg)|application\/pdf)$/.test(type)) return json({ error: 'Upload a PNG, SVG, PDF, WEBP or JPG file.' }, 400);
-    if (!/^[A-Za-z0-9+/=]+$/.test(data)) return json({ error: 'That file couldn’t be read. Try again.' }, 400);
-    const size = Math.floor(data.length * 3 / 4);
-    if (size > 1200 * 1024) return json({ error: 'That file is over 1.2 MB. Email it to support@torqevents.com instead.' }, 400);
-    await run(env, 'INSERT INTO biz_logos (account_id, kind, name, type, size, data, uploaded_by, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id, kind) DO UPDATE SET name = excluded.name, type = excluded.type, size = excluded.size, data = excluded.data, uploaded_by = excluded.uploaded_by, uploaded_at = excluded.uploaded_at',
-      s.acct.id, kind, str(b.name, 160), type, size, data, s.user.email, now());
-    if (env.TEAM_ALERT_TO) await mail(env, env.TEAM_ALERT_TO, '', `${s.acct.name} uploaded their ${kind === 'white' ? 'white logo' : 'logo'}`, `Hi,
-
-**${s.acct.name}** uploaded their ${kind === 'white' ? 'white logo' : 'logo'} in Business Manager.
-
-[Open it in Business Manager](${portal(env)}/business-admin)
-
-The TorqEvents Team`, 'logo:' + s.acct.id, null).catch(() => {});
-    return json({ ok: true });
+    const r = await saveLogo(env, s.acct.id, s.acct.name, await request.json().catch(() => ({})), s.user.email, 'in Business Manager');
+    return r.error ? json({ error: r.error }, 400) : json({ ok: true });
   }
   return json({ error: 'Not found' }, 404);
 }
 
 /* ---------------- public signing page: /api/agree/public/... ---------------- */
+
+// Saves a sponsor's logo (transparent or white version) to their account. Used by Business Manager and the agreement page.
+async function saveLogo(env, accountId, accName, b, by, where) {
+  const kind = b.kind === 'white' ? 'white' : 'main';
+  const type = str(b.type, 60).toLowerCase(), data = String(b.data || '');
+  if (!/^(image\/(png|svg\+xml|webp|jpeg)|application\/pdf)$/.test(type)) return { error: 'Upload a PNG, SVG, PDF, WEBP or JPG file.' };
+  if (!/^[A-Za-z0-9+/=]+$/.test(data)) return { error: 'That file couldn’t be read. Try again.' };
+  const size = Math.floor(data.length * 3 / 4);
+  if (size > 1200 * 1024) return { error: 'That file is over 1.2 MB. Email it to support@torqevents.com instead.' };
+  await run(env, 'INSERT INTO biz_logos (account_id, kind, name, type, size, data, uploaded_by, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id, kind) DO UPDATE SET name = excluded.name, type = excluded.type, size = excluded.size, data = excluded.data, uploaded_by = excluded.uploaded_by, uploaded_at = excluded.uploaded_at',
+    accountId, kind, str(b.name, 160), type, size, data, by, now());
+  if (env.TEAM_ALERT_TO) await mail(env, env.TEAM_ALERT_TO, '', `${accName} uploaded their ${kind === 'white' ? 'white logo' : 'logo'}`, `Hi,\n\n**${accName}** uploaded their ${kind === 'white' ? 'white logo' : 'logo'} ${where}.\n\n[Open it in Business Manager](${portal(env)}/business-admin)\n\nThe TorqEvents Team`, 'logo:' + accountId, null).catch(() => {});
+  return { ok: true, kind };
+}
+
 async function publicRoute(ctx, path) {
   try { return await publicInner(ctx, path); } catch (e) { return json({ error: 'Something went wrong. Try again in a moment.' }, 500); }
 }
@@ -364,10 +373,20 @@ async function publicInner(ctx, path) {
   const a = await byToken(env, t);
   if (!a || a.status === 'void' || a.status === 'draft') return json({ error: a && a.status === 'void' ? 'This agreement was cancelled by TorqEvents.' : 'This link has expired or isn’t valid. Ask TorqEvents for a new one, or open it from TORQ Business Manager.' }, 404);
   const f = J(a.fields, {});
-  const out = async () => ({ number: a.number, status: a.status, business: f.business, signer_name: a.signer_name, signer_title: a.signer_title, email_hint: (a.signer_email || '').replace(/^(.).*?(@.*)$/, '$1•••$2'), html: a.doc_html + sigBlock(a) + (a.status === 'signed' ? await certBlock(env, a) : ''), verified: !!(a.code_verified_at && Date.now() - new Date(a.code_verified_at).getTime() < 30 * 60000) });
+  const logoKinds = async () => (await all(env, 'SELECT kind, name FROM biz_logos WHERE account_id = ?', a.account_id)).map(r => ({ kind: r.kind, name: r.name }));
+  const out = async () => ({ logos: await logoKinds(), number: a.number, status: a.status, business: f.business, signer_name: a.signer_name, signer_title: a.signer_title, email_hint: (a.signer_email || '').replace(/^(.).*?(@.*)$/, '$1•••$2'), html: a.doc_html + sigBlock(a) + (a.status === 'signed' ? await certBlock(env, a) : ''), verified: !!(a.code_verified_at && Date.now() - new Date(a.code_verified_at).getTime() < 30 * 60000) });
   if (path === 'view') {
     if (a.status === 'sent') await log(env, a.id, 'viewed', request, a.signer_email);
     return json(await out());
+  }
+  // Logos: the sponsor can attach them on the agreement page once they've confirmed it's them, or any time after signing.
+  if (path === 'logo' && request.method === 'POST') {
+    const okNow = a.status === 'signed' || (a.code_verified_at && Date.now() - new Date(a.code_verified_at).getTime() < 2 * 3600000);
+    if (!okNow) return json({ error: 'Confirm the code from your email first.' }, 400);
+    const r = await saveLogo(env, a.account_id, f.business || 'A sponsor', body, a.signer_email, `with their agreement ${a.number}`);
+    if (r.error) return json({ error: r.error }, 400);
+    await log(env, a.id, 'logo', request, a.signer_email, `Uploaded their ${r.kind === 'white' ? 'white logo' : 'logo'}`);
+    return json({ ok: true, logos: await logoKinds() });
   }
   if (a.status !== 'sent') return json({ error: 'This agreement is already signed.' }, 400);
   if (path === 'code' && request.method === 'POST') {
