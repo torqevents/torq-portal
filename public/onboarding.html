@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Your onboarding · TorqEvents</title>
 <meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--red:#e2222c;--red2:#ff4d55;--ok:#4ade80}
@@ -32,6 +33,7 @@ canvas{width:100%;height:150px;background:#fff;border-radius:10px;touch-action:n
 .lock{display:flex;gap:8px;align-items:center;color:var(--ok);font-size:13px;font-weight:700;margin-bottom:10px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line2)}
 .msg{text-align:center;padding:10vh 10px}.spin{width:22px;height:22px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;margin:20vh auto}@keyframes s{to{transform:rotate(360deg)}}
+.sm{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px}.sm button{background:none;border:0;color:var(--dim);font:700 13px Manrope,sans-serif;padding:6px 12px;border-radius:7px;cursor:pointer}.sm button.on{background:var(--text);color:#111}
 </style>
 </head>
 <body>
@@ -75,16 +77,36 @@ function list() {
   <p class="sub" style="font-size:13px;margin-top:16px">🔒 Tax forms and ID are encrypted. Only TorqEvents’ CEO can view them.</p>`;
   document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => openDoc(P.docs[+b.dataset.i]));
 }
-function pad(cv) {
-  const cx = cv.getContext('2d'); let down = false; cv.inked = false;
-  cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111';
+// Signature: draw it, or type it and adopt it (shown in a handwriting font). Which one is recorded.
+function sigSetup(root, nameInput) {
+  const q = s => root.querySelector(s), cv = q('#pad'), cx = cv.getContext('2d'); let down = false;
+  cv.inked = false; cv.method = 'drawn';
+  const style = () => { cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; cx.fillStyle = '#111'; };
+  const clear = () => { cx.clearRect(0, 0, cv.width, cv.height); cv.inked = false; style(); };
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
+  cv.onpointerdown = e => { if (cv.method !== 'drawn') return; down = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
   cv.onpointermove = e => { if (!down) return; cx.lineTo(...pt(e)); cx.stroke(); cv.inked = true; };
   cv.onpointerup = cv.onpointercancel = () => { down = false; };
-  return () => { cx.clearRect(0, 0, cv.width, cv.height); cv.inked = false; };
+  const typed = q('#tsig');
+  const render = () => {
+    clear(); const v = typed.value.trim(); if (v.length < 2) return;
+    let size = 130; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    do { cx.font = `600 ${size}px Caveat, 'Segoe Script', 'Brush Script MT', cursive`; size -= 6; } while (cx.measureText(v).width > cv.width - 80 && size > 30);
+    cx.fillText(v, cv.width / 2, cv.height / 2 + 6); cv.inked = true;
+  };
+  typed.oninput = render;
+  const mode = m => {
+    cv.method = m; clear();
+    root.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', b.dataset.sm === m));
+    q('#tsigw').style.display = m === 'typed' ? '' : 'none'; q('#sighint').textContent = m === 'typed' ? 'Typing your name and signing counts the same as drawing it' : 'Use your finger or mouse';
+    cv.style.cursor = m === 'typed' ? 'default' : 'crosshair';
+    if (m === 'typed') { if (!typed.value && nameInput && nameInput.value) typed.value = nameInput.value; (document.fonts ? document.fonts.load("600 60px Caveat") : Promise.resolve()).then(render, render); typed.focus(); }
+  };
+  root.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => mode(b.dataset.sm));
+  q('#clr').onclick = () => { if (cv.method === 'typed') typed.value = ''; clear(); };
+  style();
 }
-const sigUI = (label = 'Draw your signature') => `<label class="l">${label}</label><canvas id="pad" width="900" height="300" aria-label="Signature pad"></canvas><div style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px"><span>Use your finger or mouse</span><button class="btn link" id="clr" type="button">Clear</button></div>`;
+const sigUI = (label = 'Your signature') => `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px"><label class="l" style="margin:0">${label}</label><div class="sm"><button type="button" data-sm="drawn" class="on">Draw</button><button type="button" data-sm="typed">Type it</button></div></div><div id="tsigw" style="display:none;margin-bottom:8px"><input class="in" id="tsig" placeholder="Type your full name" autocomplete="name"></div><canvas id="pad" width="900" height="300" aria-label="Signature pad"></canvas><div style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px"><span id="sighint">Use your finger or mouse</span><button class="btn link" id="clr" type="button">Clear</button></div>`;
 const back = '<button class="btn link" id="bk">← All documents</button>';
 async function finish(r) { P.docs = r.docs; window.scrollTo(0, 0); list(); }
 async function openDoc(d) {
@@ -92,17 +114,17 @@ async function openDoc(d) {
   if (d.mode === 'sign') {
     $('#root').innerHTML = back + `<h1>${esc(d.title)}</h1><div class="paper" id="pp"><div class="spin" style="margin:40px auto"></div></div><div class="card">
       ${d.kind === 'consent' ? `<label class="l" for="nm">Parent or guardian’s full name</label><input class="in" id="nm" autocomplete="off"><label class="l" for="ph">Their phone number</label><input class="in" id="ph" inputmode="tel">` : `<label class="l" for="nm">Your full legal name</label><input class="in" id="nm" value="${esc(P.name)}" autocomplete="name">`}
-      ${sigUI(d.kind === 'consent' ? 'Parent or guardian signs here' : 'Draw your signature')}
-      <label class="chk"><input type="checkbox" id="ok"><span>I’ve read this document and agree to sign it electronically. My electronic signature is as valid as a handwritten one.</span></label>
+      ${sigUI(d.kind === 'consent' ? 'Parent or guardian signs here' : 'Your signature')}
+      <label class="chk"><input type="checkbox" id="ok"><span>I’ve read <b>${esc(d.title)}</b> and agree to sign it electronically. This signature is for this document only. My electronic signature is as valid as a handwritten one.</span></label>
       <button class="btn red" id="sg">Sign</button><div class="err" id="e"></div></div>`;
     $('#bk').onclick = list;
     try { const r = await api('doc?doc=' + encodeURIComponent(d.id)); $('#pp').innerHTML = r.html; } catch (e) { $('#pp').innerHTML = `<p style="color:#111;padding:20px">${esc(e.message)}</p>`; }
-    const clr = pad($('#pad')); $('#clr').onclick = clr;
+    sigSetup(document, document.getElementById('nm') || document.getElementById('f-legal_name'));
     $('#sg').onclick = async () => {
-      if (!$('#pad').inked) return ($('#e').textContent = 'Draw a signature in the white box.');
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw or type your signature.');
       if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to agree to sign electronically.');
       $('#sg').disabled = true;
-      try { finish(await api('sign', { doc: d.id, name: $('#nm').value, phone: $('#ph') ? $('#ph').value : '', signature: $('#pad').toDataURL('image/png'), consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sg').disabled = false; }
+      try { finish(await api('sign', { doc: d.id, name: $('#nm').value, phone: $('#ph') ? $('#ph').value : '', signature: $('#pad').toDataURL('image/png'), sig_method: $('#pad').method, consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sg').disabled = false; }
     };
     return;
   }
@@ -112,14 +134,14 @@ async function openDoc(d) {
       ${sigUI()}<label class="chk"><input type="checkbox" id="ok"><span>${esc(d.cert || 'I certify this information is true and correct.')}</span></label>
       <button class="btn red" id="sb">Submit securely</button><div class="err" id="e"></div></div>`;
     $('#bk').onclick = list;
-    const clr = pad($('#pad')); $('#clr').onclick = clr;
+    sigSetup(document, document.getElementById('nm') || document.getElementById('f-legal_name'));
     d.fields.filter(f => f.type === 'ssn').forEach(f => $('#f-' + f.key).oninput = e => { let v = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = v.length > 5 ? `${v.slice(0, 3)}-${v.slice(3, 5)}-${v.slice(5)}` : v.length > 3 ? `${v.slice(0, 3)}-${v.slice(3)}` : v; });
     $('#sb').onclick = async () => {
-      if (!$('#pad').inked) return ($('#e').textContent = 'Draw your signature in the white box.');
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw or type your signature.');
       if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to certify.');
       $('#sb').disabled = true;
       const fields = Object.fromEntries(d.fields.map(f => [f.key, $('#f-' + f.key).value]));
-      try { finish(await api('form', { doc: d.id, fields, signature: $('#pad').toDataURL('image/png'), consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sb').disabled = false; }
+      try { finish(await api('form', { doc: d.id, fields, signature: $('#pad').toDataURL('image/png'), sig_method: $('#pad').method, consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sb').disabled = false; }
     };
     return;
   }

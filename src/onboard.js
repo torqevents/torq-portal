@@ -167,12 +167,15 @@ async function packetOut(env, p, rt) {
   return { id: p.id, app_id: p.app_id, name: p.name, email: p.email, role: p.role, hire_type: p.hire_type, under18: !!p.under18, due: p.due, status: p.status, created_at: p.created_at, created_by_name: p.created_by_name, completed_at: p.completed_at, account_id: p.account_id, terms: J(p.terms, {}),
     docs: docs.map(d => ({ id: d.id, kind: d.kind, title: d.title, mode: d.mode, status: d.status, signer_name: d.signer_name, signer_role: d.signer_role, done_at: d.done_at, files: d.mode === 'upload' && d.files ? J(d.files, []).length : undefined })), can_view_sensitive: rt.super };
 }
-const sigBlocks = (p, d) => `<section style="font:15px/1.6 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:0 46px 30px"><h2 style="font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 12px">Signatures</h2><div style="display:flex;gap:28px;flex-wrap:wrap">
-${[['For TorqEvents', p.torq_name, p.torq_title, p.torq_sig, p.torq_signed_at], [d.kind === 'consent' ? 'Parent or guardian' : esc(p.name), d.signer_name, d.signer_role, d.sig, d.done_at]].map(([w, n, t, s, at]) => `<div style="flex:1;min-width:230px"><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">${w}</div><div style="height:80px;border-bottom:1.5px solid #111;display:flex;align-items:flex-end">${s ? `<img src="${s}" alt="Signature" style="max-height:76px;max-width:100%">` : '<span style="color:#aaa;font-size:13px;padding-bottom:6px">Not signed yet</span>'}</div><div style="margin-top:6px"><b>${esc(n || '')}</b>${t ? ', ' + esc(t) : ''}</div><div style="font-size:12px;color:#555">${at ? 'Signed ' + esc(fmtET(at)) : ''}</div></div>`).join('')}</div></section>`;
+const dur = ms => { const t = Math.max(0, Math.round(ms / 1000)); return t >= 60 ? `${Math.floor(t / 60)} min ${t % 60} s` : `${t} s`; };
+async function readFor(env, docId, T) { const o = await first(env, "SELECT at FROM hire_events WHERE doc_id = ? AND event = 'opened' ORDER BY id DESC LIMIT 1", docId); return o ? ` · had the document open for ${dur(Date.parse(T) - Date.parse(o.at))} before signing` : ''; }
+const sigWord = m => m === 'typed' ? 'typed and adopted a signature' : 'drew signature';
+const sigBlocks = (p, d, hint) => `<section style="font:15px/1.6 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:0 46px 30px"><h2 style="font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 12px">Signatures</h2><div style="display:flex;gap:28px;flex-wrap:wrap">
+${[['For TorqEvents', p.torq_name, p.torq_title, p.torq_sig, p.torq_signed_at, p.torq_sig_method], [d.kind === 'consent' ? 'Parent or guardian' : esc(p.name), d.signer_name, d.signer_role, d.sig, d.done_at, d.sig_method]].map(([w, n, t, s, at, sm]) => `<div style="flex:1;min-width:230px"><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">${w}</div><div style="height:80px;border-bottom:1.5px solid #111;display:flex;align-items:flex-end">${s ? `<img src="${s}" alt="Signature" style="max-height:76px;max-width:100%">` : `<span style="color:#aaa;font-size:13px;padding-bottom:6px">${hint ? (w === 'For TorqEvents' ? hint[0] : hint[1]) : 'Not signed yet'}</span>`}</div><div style="margin-top:6px"><b>${esc(n || '')}</b>${t ? ', ' + esc(t) : ''}</div><div style="font-size:12px;color:#555">${at && w !== 'For TorqEvents' ? `<div style="font-size:11.5px;color:#555">Signed for this document only, “${esc(d.title || '')}”.</div>` : ''}${at ? (sm === 'typed' ? 'Typed signature, adopted by the signer · signed ' : 'Signed ') + esc(fmtET(at)) : ''}</div></div>`).join('')}</div></section>`;
 async function cert(env, p, d) {
   const ev = await all(env, 'SELECT * FROM hire_events WHERE packet_id = ? AND (doc_id IS NULL OR doc_id = ?) ORDER BY id', p.id, d.id);
   const ok = d.doc_html && (await sha(d.doc_html)) === d.doc_hash;
-  const N = { sent: 'Sent to the new hire', torq_signed: 'Signed by TorqEvents', viewed: 'Opened by the new hire', code_sent: 'Email code sent', code_ok: 'Email code confirmed', signed: 'Signed by the new hire', completed: 'All documents finished', reminded: 'Reminder sent', voided: 'Cancelled' };
+  const N = { account: 'Team account', opened: 'Document opened', sent: 'Sent to the new hire', torq_signed: 'Signed by TorqEvents', viewed: 'Opened by the new hire', code_sent: 'Email code sent', code_ok: 'Email code confirmed', signed: 'Signed by the new hire', completed: 'All documents finished', reminded: 'Reminder sent', voided: 'Cancelled' };
   return `<section style="font:13px/1.55 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:20px 46px 36px;border-top:1px dashed #ccc"><h2 style="font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of signing</h2>
   <p style="margin:0 0 10px">Document fingerprint (SHA-256): <code style="font-size:11px;word-break:break-all">${esc(d.doc_hash || '')}</code><br>${ok ? '<span style="color:#16794b;font-weight:700">✓ Unchanged since it was sent.</span>' : '<span style="color:#b42318;font-weight:700">This document doesn’t match its fingerprint.</span>'}</p>
   <table style="width:100%;border-collapse:collapse">${ev.map(e => `<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #eee;white-space:nowrap;vertical-align:top">${esc(fmtET(e.at))}</td><td style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(N[e.event] || e.event)}</b>${e.actor ? ' · ' + esc(e.actor) : ''}${e.detail ? ' · ' + esc(e.detail) : ''}<br><span style="color:#666">${[e.ip ? 'IP ' + e.ip : '', e.geo, e.ua ? e.ua.slice(0, 140) : ''].filter(Boolean).map(esc).join(' · ')}</span></td></tr>`).join('')}</table></section>`;
@@ -183,6 +186,29 @@ function cleanTerms(t) {
   return { role: str(t.role, 100), start: str(t.start, 10), pay, stipend_per: str(t.stipend_per, 30), sched: str(t.sched, 60), duties: str(t.duties, 1500), hours: str(t.hours, 200), notes: str(t.notes, 1500),
     probation: { on: !!pr.on, weeks: str(pr.weeks, 3).replace(/\D/g, ''), rate: str(pr.rate, 60), after: str(pr.after, 300) } };
 }
+
+
+/* Creates the new hire's Team Hub login (Supabase) and team profile, and returns a set-your-password link. */
+async function makeAccount(env, p, o) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return { error: 'The portal’s Supabase service key is missing.' };
+  const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'content-type': 'application/json' };
+  const email = p.email, name = o.name || p.name;
+  let userId = null;
+  const cr = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users`, { method: 'POST', headers: H, body: JSON.stringify({ email, email_confirm: true, password: rand(24), user_metadata: { name } }) });
+  if (cr.ok) userId = (await cr.json()).id;
+  else {
+    const ex = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?email=eq.${encodeURIComponent(email)}&select=id`, { headers: H }).then(r => r.ok ? r.json() : []);
+    if (ex[0]) userId = ex[0].id; else return { error: 'That email already has a login but no team profile. Add them from Team & permissions instead.', status: 409 };
+  }
+  const row = { id: userId, email, name, role: o.role || 'member', group_id: o.group_id || null, perms: o.perms || {} };
+  const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
+  if (!up.ok) return { error: 'Couldn’t save their team profile: ' + (await up.text()).slice(0, 160) };
+  await run(env, 'UPDATE hire_packets SET account_id = ? WHERE id = ?', userId, p.id);
+  const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email, redirect_to: `${portal(env)}/?welcome=1` }) });
+  const gj = gl.ok ? await gl.json() : {};
+  return { id: userId, link: gj.action_link || (gj.properties && gj.properties.action_link) || '' };
+}
+const welcomeText = (env, link, email) => `Hi {{first_name}},\n\n${email ? 'Thanks for signing your TorqEvents documents. You’re officially on the team.\n\n' : ''}You can now log in to our HR portal, the **TorqEvents Team Hub**, with the email you used when you applied${email ? ` (**${email}**)` : ''}. That’s where you’ll complete your trainings and find your schedule, tasks and messages.\n\n${link ? `[Set your password](${link})\n\nThis link works once. If it expires, use “Forgot password” on the sign-in page.` : `[Open the Team Hub](${portal(env)}/hub) and use “Forgot password” to set your password.`}\n\nAfter you set your password, you’ll **turn on two-step sign-in** with an authenticator app (like Google Authenticator or Microsoft Authenticator). It’s required for everyone on the team and keeps TorqEvents’ information safe.\n\nThen open **Trainings** in the Team Hub to get started.\n\nBest regards,\nThe TorqEvents Team`;
 
 /* ---------------- routes ---------------- */
 export async function route(ctx, path) {
@@ -215,7 +241,9 @@ export async function route(ctx, path) {
     if (path === 'preview' && method === 'POST') {
       const kind = str(body.kind, 20); if (!DOCS[kind] || DOCS[kind][1] !== 'sign') return json({ html: '' });
       const terms = cleanTerms(body.terms || {});
-      return json({ html: renderHireDoc(kind, { name: str(body.name, 100) || 'New hire', role: terms.role, hire_type: body.hire_type, origin, issued: fmtET(T, { month: 'long', day: 'numeric', year: 'numeric' }) }, terms) });
+      const nm = str(body.name, 100) || 'New hire';
+      const pv = { name: nm, torq_name: str(body.torq_name, 100) || me.name, torq_title: str(body.torq_title, 80) };
+      return json({ html: renderHireDoc(kind, { name: nm, role: terms.role, hire_type: body.hire_type, origin, issued: fmtET(T, { month: 'long', day: 'numeric', year: 'numeric' }) }, terms) + sigBlocks(pv, { kind, signer_name: kind === 'consent' ? '' : nm }, ['You draw this when you click “Sign and send”', kind === 'consent' ? 'Their parent or guardian signs here' : `${esc(nm.split(' ')[0])} draws their signature here`]) });
     }
     // Send: TorqEvents signs once, documents are frozen and fingerprinted, one email goes out.
     if (path === 'send' && method === 'POST') {
@@ -227,14 +255,14 @@ export async function route(ctx, path) {
       const hire = HIRE[body.hire_type] ? body.hire_type : 'contractor', terms = cleanTerms({ ...(body.terms || {}), role: (body.terms || {}).role || a.job_title });
       await run(env, "UPDATE hire_packets SET status = 'void', voided_at = ? WHERE app_id = ? AND status IN ('sent','in_progress')", T, a.id);
       const pid = uid(), w = who(request), issued = fmtET(T, { month: 'long', day: 'numeric', year: 'numeric' });
-      await run(env, "INSERT INTO hire_packets (id, app_id, name, email, role, hire_type, under18, terms, due, status, created_by, created_by_name, created_at, torq_name, torq_title, torq_sig, torq_signed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'sent', ?, ?, ?, ?, ?, ?, ?)",
-        pid, str(a.id, 80), name, email, terms.role, hire, body.under18 ? 1 : 0, JSON.stringify(terms), str(body.due, 10) || null, me.id, me.name, T, str(body.torq_name, 100) || me.name, str(body.torq_title, 80) || 'Founder & CEO', body.signature, T);
+      await run(env, "INSERT INTO hire_packets (id, app_id, name, email, role, hire_type, under18, terms, due, status, created_by, created_by_name, created_at, torq_name, torq_title, torq_sig, torq_signed_at, torq_sig_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'sent', ?, ?, ?, ?, ?, ?, ?, ?)",
+        pid, str(a.id, 80), name, email, terms.role, hire, body.under18 ? 1 : 0, JSON.stringify(terms), str(body.due, 10) || null, me.id, me.name, T, str(body.torq_name, 100) || me.name, str(body.torq_title, 80) || null, body.signature, T, body.torq_sig_method === 'typed' ? 'typed' : 'drawn');
       const order = Object.keys(DOCS);
       for (const k of kinds.sort((x, y) => order.indexOf(x) - order.indexOf(y))) {
         const html = DOCS[k][1] === 'sign' ? renderHireDoc(k, { name, role: terms.role, hire_type: hire, origin, issued }, terms) : null;
         await run(env, 'INSERT INTO hire_docs (id, packet_id, kind, title, mode, doc_html, doc_hash, status, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', uid(), pid, k, DOCS[k][0], DOCS[k][1], html, html ? await sha(html) : null, 'requested', order.indexOf(k));
       }
-      await log(env, pid, null, 'torq_signed', request, `${str(body.torq_name, 100) || me.name} (${me.email})`, 'Drew signature for TorqEvents on all documents');
+      await log(env, pid, null, 'torq_signed', request, `${str(body.torq_name, 100) || me.name} (${me.email})`, (body.torq_sig_method === 'typed' ? 'Typed and adopted a signature' : 'Drew signature') + ' for TorqEvents and applied it to each of these documents: ' + kinds.filter(k => DOCS[k][1] === 'sign').map(k => DOCS[k][0]).join(', '));
       const t = await newToken(env, pid, 30);
       const r = await mail(env, email, name, `Welcome to TorqEvents: finish your onboarding`,
         `Hi {{first_name}},\n\nWelcome to the TorqEvents team. To get you set up as **${terms.role}**, please finish these${body.due ? ` by **${day(body.due)}**` : ''}:\n\n${kinds.map(k => `- ${DOCS[k][0]}`).join('\n')}\n\nIt takes about 10 minutes on your phone. You’ll confirm it’s you with a code we email you, then sign and upload everything in one place.\n\n[Finish my onboarding](${link(env, t)})\n\nYour information is encrypted. Only TorqEvents’ CEO can view sensitive details like tax forms and ID.\n\nQuestions? Reply to this email.\n\nBest regards,\nThe TorqEvents Team`, 'onboarding:' + pid, me);
@@ -282,27 +310,13 @@ export async function route(ctx, path) {
       if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);
       const p = await first(env, 'SELECT * FROM hire_packets WHERE id = ?', str(body.packet, 60));
       if (!p) return json({ error: 'Send their documents first.' }, 400);
-      const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'content-type': 'application/json' };
-      const name = str(body.name, 100) || p.name, email = p.email;
-      let userId = null;
-      const cr = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users`, { method: 'POST', headers: H, body: JSON.stringify({ email, email_confirm: true, password: rand(24), user_metadata: { name } }) });
-      if (cr.ok) userId = (await cr.json()).id;
-      else {
-        // Already has a login (for example from an old team account): find it.
-        const ex = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?email=eq.${encodeURIComponent(email)}&select=id`, { headers: H }).then(r => r.ok ? r.json() : []);
-        if (ex[0]) userId = ex[0].id; else return json({ error: 'That email already has a login but no team profile. Add them from Team & permissions instead.' }, 409);
-      }
+      if (p.account_id) return json({ error: 'They already have a team account. Change what they can see in Team & permissions.' }, 409);
       const perms = {}; Object.entries(body.perms || {}).forEach(([k, v]) => { if (/^[a-z]+\.[a-z]+$/.test(k)) perms[k] = !!v; });
-      const row = { id: userId, email, name, role: body.role === 'admin' && rt.super ? 'admin' : 'member', group_id: str(body.group_id, 60) || null, perms };
-      const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
-      if (!up.ok) return json({ error: 'Couldn’t save their team profile: ' + (await up.text()).slice(0, 160) }, 500);
-      const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email, redirect_to: `${portal(env)}/?welcome=1` }) });
-      const gj = gl.ok ? await gl.json() : {};
-      const actionLink = gj.action_link || (gj.properties && gj.properties.action_link);
-      if (!actionLink) return json({ error: 'Their account was made, but the password link failed. Use “Forgot password” on the portal sign-in.' }, 500);
-      await run(env, 'UPDATE hire_packets SET account_id = ? WHERE id = ?', userId, p.id);
-      await mail(env, email, name, 'Your TorqEvents team account is ready', `Hi {{first_name}},\n\nYour TorqEvents team account is ready. This is where you’ll find your schedule, tasks, trainings, messages and the tools for your role.\n\n[Set your password](${actionLink})\n\nAfter you set your password, you’ll turn on two-step sign-in with an authenticator app. It keeps TorqEvents’ information safe.\n\nThe link works once and expires in 24 hours. If it expires, use “Forgot password” on the sign-in page at ${portal(env)}.\n\nWelcome to the team,\nThe TorqEvents Team`, 'team-account:' + userId, me);
+      const r = await makeAccount(env, p, { name: str(body.name, 100) || p.name, role: body.role === 'admin' && rt.super ? 'admin' : 'member', group_id: str(body.group_id, 60) || null, perms });
+      if (r.error) return json({ error: r.error }, r.status || 500);
+      await mail(env, p.email, p.name, 'Your TorqEvents team account is ready', welcomeText(env, r.link), 'onboarding:' + p.id, null);
       await log(env, p.id, null, 'account', request, me.name, 'Team account created');
+      const userId = r.id;
       return json({ ok: true, user_id: userId });
     }
     return json({ error: 'Not found' }, 404);
@@ -344,27 +358,30 @@ async function pub(ctx, path) {
   if (path === 'doc') {
     const x = await first(env, "SELECT * FROM hire_docs WHERE id = ? AND packet_id = ? AND mode = 'sign'", new URL(request.url).searchParams.get('doc') || '', p.id);
     if (!x) return json({ error: 'Document not found.' }, 404);
-    return json({ html: x.doc_html + sigBlocks(p, x) });
+    if (x.status !== 'done') await log(env, p.id, x.id, 'opened', request, p.email);
+    return json({ html: x.doc_html + sigBlocks(p, x, ['', 'You’ll sign below']) });
   }
   if (!d) return json({ error: 'Document not found.' }, 404);
   if (d.status === 'done') return json({ error: 'You already finished this one.' }, 400);
   const w = who(request), T = now();
   if (path === 'sign' && request.method === 'POST' && d.mode === 'sign') {
     if (!body.consent) return json({ error: 'Tick the box to agree to sign electronically.' }, 400);
-    if (!sigOk(body.signature)) return json({ error: 'Draw your signature first.' }, 400);
+    if (!sigOk(body.signature)) return json({ error: 'Draw or type your signature first.' }, 400);
+    const sm = body.sig_method === 'typed' ? 'typed' : 'drawn';
     const nm = str(body.name, 100); if (nm.length < 3) return json({ error: 'Type your full name.' }, 400);
     if ((await sha(d.doc_html)) !== d.doc_hash) return json({ error: 'This document can’t be signed right now. Contact TorqEvents.' }, 409);
     const extra = d.kind === 'consent' ? str(body.phone, 40) : '';
-    await run(env, "UPDATE hire_docs SET status = 'done', signer_name = ?, signer_role = ?, sig = ?, done_at = ?, ip = ?, ua = ?, geo = ?, data = ? WHERE id = ?", nm, d.kind === 'consent' ? 'Parent or guardian' + (extra ? ' · ' + extra : '') : str(body.title, 80) || null, body.signature, T, w.ip, w.ua, w.geo, extra ? await seal(env, JSON.stringify({ phone: extra })) : null, d.id);
-    await log(env, p.id, d.id, 'signed', request, `${nm} (${p.email})`, 'Typed name, drew signature, agreed to sign electronically');
+    await run(env, "UPDATE hire_docs SET status = 'done', sig_method = '${sm}', signer_name = ?, signer_role = ?, sig = ?, done_at = ?, ip = ?, ua = ?, geo = ?, data = ? WHERE id = ?", nm, d.kind === 'consent' ? 'Parent or guardian' + (extra ? ' · ' + extra : '') : str(body.title, 80) || null, body.signature, T, w.ip, w.ua, w.geo, extra ? await seal(env, JSON.stringify({ phone: extra })) : null, d.id);
+    await log(env, p.id, d.id, 'signed', request, `${nm} (${p.email})`, `Signed this document only (“${d.title}”, fingerprint ${String(d.doc_hash).slice(0, 12)}…): typed name, ${sigWord(sm)}, ticked “agree to sign electronically”${await readFor(env, d.id, T)}`);
   } else if (path === 'form' && request.method === 'POST' && d.mode === 'secure' && FORMS[d.kind]) {
     const f = {}; for (const [k, label, type, opts] of FORMS[d.kind]) { let v = str((body.fields || {})[k], 300); if (type === 'ssn') v = v.replace(/[^0-9-]/g, ''); if (type === 'select' && v && !opts.includes(v)) v = ''; f[k] = v; }
     const need = { w4: ['legal_name', 'ssn', 'address', 'filing'], w9: ['legal_name', 'tax_class', 'address', 'tin'], i9: ['legal_name', 'address', 'dob', 'status'] }[d.kind] || [];
     const miss = need.filter(k => !f[k]); if (miss.length) return json({ error: 'Fill in: ' + miss.map(k => FORMS[d.kind].find(x => x[0] === k)[1]).join(', ') }, 400);
     if (d.kind !== 'w9' && f.ssn && f.ssn.replace(/\D/g, '').length !== 9) return json({ error: 'A Social Security number has 9 digits.' }, 400);
-    if (!body.consent || !sigOk(body.signature)) return json({ error: 'Tick the box and draw your signature.' }, 400);
-    await run(env, "UPDATE hire_docs SET status = 'done', signer_name = ?, sig = ?, data = ?, done_at = ?, ip = ?, ua = ?, geo = ? WHERE id = ?", f.legal_name, body.signature, await seal(env, JSON.stringify(f)), T, w.ip, w.ua, w.geo, d.id);
-    await log(env, p.id, d.id, 'signed', request, `${f.legal_name} (${p.email})`, 'Submitted encrypted form with signature');
+    if (!body.consent || !sigOk(body.signature)) return json({ error: 'Tick the box and draw or type your signature.' }, 400);
+    const sm = body.sig_method === 'typed' ? 'typed' : 'drawn';
+    await run(env, "UPDATE hire_docs SET status = 'done', sig_method = '${sm}', signer_name = ?, sig = ?, data = ?, done_at = ?, ip = ?, ua = ?, geo = ? WHERE id = ?", f.legal_name, body.signature, await seal(env, JSON.stringify(f)), T, w.ip, w.ua, w.geo, d.id);
+    await log(env, p.id, d.id, 'signed', request, `${f.legal_name} (${p.email})`, `Submitted and signed this form only (“${d.title}”), ${sigWord(sm)}${await readFor(env, d.id, T)}`);
   } else if (path === 'upload' && request.method === 'POST' && (d.mode === 'upload' || d.kind === 'id')) {
     const files = (Array.isArray(body.files) ? body.files : []).slice(0, 3);
     if (!files.length) return json({ error: 'Add a photo first.' }, 400);
@@ -383,8 +400,17 @@ async function pub(ctx, path) {
   if (left.n === 0) {
     await run(env, "UPDATE hire_packets SET status = 'complete', completed_at = ? WHERE id = ?", T, p.id);
     await log(env, p.id, null, 'completed', null, null);
-    await mail(env, p.email, p.name, 'You’re all set: onboarding complete', `Hi {{first_name}},\n\nThanks for finishing your TorqEvents onboarding. We’ll send your team account next, with your schedule, trainings and tools.\n\nBest regards,\nThe TorqEvents Team`, 'onboarding:' + p.id, null);
-    if (env.TEAM_ALERT_TO) await mail(env, env.TEAM_ALERT_TO, '', `${p.name} finished their onboarding documents`, `Hi,\n\n**${p.name}** (${p.role}) finished all their onboarding documents.\n\n[Open Hiring in the Team Hub](${portal(env)}/hub#/hiring) to review them and create their team account.\n\nThe TorqEvents Team`, 'onboarding:' + p.id, null);
+    // Their Team Hub login is made now with basic access (schedule, tasks, trainings, messages). Admins add more in Team & permissions.
+    let acc = { id: p.account_id, link: '' };
+    if (!p.account_id) { try { acc = await makeAccount(env, p, { role: 'member', perms: {} }); } catch (e) { acc = { error: e.message }; } }
+    if (acc.error) {
+      await log(env, p.id, null, 'account', null, 'System', 'Couldn’t create their team account automatically: ' + acc.error);
+      await mail(env, p.email, p.name, 'You’re all set: onboarding complete', `Hi {{first_name}},\n\nThanks for signing your TorqEvents documents. We’ll email you your Team Hub login next, where you’ll complete your trainings.\n\nBest regards,\nThe TorqEvents Team`, 'onboarding:' + p.id, null);
+    } else {
+      if (!p.account_id) await log(env, p.id, null, 'account', null, 'System', 'Team account created automatically with basic access');
+      await mail(env, p.email, p.name, 'Welcome to TorqEvents: log in to the Team Hub', welcomeText(env, p.account_id ? '' : acc.link, p.email), 'onboarding:' + p.id, null);
+    }
+    if (env.TEAM_ALERT_TO) await mail(env, env.TEAM_ALERT_TO, '', `${p.name} finished their onboarding documents`, `Hi,\n\n**${p.name}** (${p.role}) finished all their onboarding documents.${acc.error ? ' Their team account couldn’t be made automatically, so create it from Hiring.' : ' Their Team Hub login was made with basic access, and they got an email to log in and start their trainings. Give them the tools for their role in Team & permissions.'}\n\n[Open Hiring in the Team Hub](${portal(env)}/hub#/hiring)\n\nThe TorqEvents Team`, 'onboarding:' + p.id, null);
   } else if (p.status === 'sent') await run(env, "UPDATE hire_packets SET status = 'in_progress' WHERE id = ?", p.id);
   return json({ ok: true, docs: await docs(), complete: left.n === 0 });
 }
