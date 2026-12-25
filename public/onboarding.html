@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Your onboarding · TorqEvents</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--red:#e2222c;--red2:#ff4d55;--ok:#4ade80}
@@ -26,7 +25,7 @@ h1{font-size:26px;line-height:1.2;margin:0 0 6px}.sub{color:var(--dim);margin:0 
 .in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.in:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,34,44,.2)}
 label.l{display:block;font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
 .code{letter-spacing:.4em;text-align:center;font-size:22px;font-weight:800}
-.paper{background:#fff;border-radius:12px;overflow:hidden;max-height:60vh;overflow-y:auto;margin-bottom:14px}
+.paper{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:14px}
 canvas{width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:13.5px;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--red);width:18px;height:18px;flex:none}
 .err{color:var(--red2);font-weight:700;font-size:13.5px;margin-top:8px;min-height:1px}
@@ -106,7 +105,7 @@ function sigSetup(root, nameInput) {
   q('#clr').onclick = () => { if (cv.method === 'typed') typed.value = ''; clear(); };
   style();
 }
-const sigUI = (label = 'Your signature') => `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px"><label class="l" style="margin:0">${label}</label><div class="sm"><button type="button" data-sm="drawn" class="on">Draw</button><button type="button" data-sm="typed">Type it</button></div></div><div id="tsigw" style="display:none;margin-bottom:8px"><input class="in" id="tsig" placeholder="Type your full name" autocomplete="name"></div><canvas id="pad" width="900" height="300" aria-label="Signature pad"></canvas><div style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px"><span id="sighint">Use your finger or mouse</span><button class="btn link" id="clr" type="button">Clear</button></div>`;
+const sigUI = (label = 'Your signature') => `<label class="l">${label}</label><div id="tsigw" style="display:none"><input id="tsig" type="hidden"></div><canvas id="pad" width="900" height="300" aria-label="Signature pad"></canvas><div style="display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px;margin-top:4px"><span id="sighint">Use your finger or mouse</span><button class="btn link" id="clr" type="button" style="padding:6px 0">Clear</button></div>`;
 const back = '<button class="btn link" id="bk">← All documents</button>';
 async function finish(r) { P.docs = r.docs; window.scrollTo(0, 0); list(); }
 async function openDoc(d) {
@@ -114,14 +113,14 @@ async function openDoc(d) {
   if (d.mode === 'sign') {
     $('#root').innerHTML = back + `<h1>${esc(d.title)}</h1><div class="paper" id="pp"><div class="spin" style="margin:40px auto"></div></div><div class="card">
       ${d.kind === 'consent' ? `<label class="l" for="nm">Parent or guardian’s full name</label><input class="in" id="nm" autocomplete="off"><label class="l" for="ph">Their phone number</label><input class="in" id="ph" inputmode="tel">` : `<label class="l" for="nm">Your full legal name</label><input class="in" id="nm" value="${esc(P.name)}" autocomplete="name">`}
-      ${sigUI(d.kind === 'consent' ? 'Parent or guardian signs here' : 'Your signature')}
+      ${sigUI(d.kind === 'consent' ? 'Parent or guardian signs here' : 'Draw your signature')}
       <label class="chk"><input type="checkbox" id="ok"><span>I’ve read <b>${esc(d.title)}</b> and agree to sign it electronically. This signature is for this document only. My electronic signature is as valid as a handwritten one.</span></label>
       <button class="btn red" id="sg">Sign</button><div class="err" id="e"></div></div>`;
     $('#bk').onclick = list;
     try { const r = await api('doc?doc=' + encodeURIComponent(d.id)); $('#pp').innerHTML = r.html; } catch (e) { $('#pp').innerHTML = `<p style="color:#111;padding:20px">${esc(e.message)}</p>`; }
     sigSetup(document, document.getElementById('nm') || document.getElementById('f-legal_name'));
     $('#sg').onclick = async () => {
-      if (!$('#pad').inked) return ($('#e').textContent = 'Draw or type your signature.');
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw your signature in the white box.');
       if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to agree to sign electronically.');
       $('#sg').disabled = true;
       try { finish(await api('sign', { doc: d.id, name: $('#nm').value, phone: $('#ph') ? $('#ph').value : '', signature: $('#pad').toDataURL('image/png'), sig_method: $('#pad').method, consent: true })); } catch (e) { $('#e').textContent = e.message; $('#sg').disabled = false; }
@@ -137,7 +136,7 @@ async function openDoc(d) {
     sigSetup(document, document.getElementById('nm') || document.getElementById('f-legal_name'));
     d.fields.filter(f => f.type === 'ssn').forEach(f => $('#f-' + f.key).oninput = e => { let v = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = v.length > 5 ? `${v.slice(0, 3)}-${v.slice(3, 5)}-${v.slice(5)}` : v.length > 3 ? `${v.slice(0, 3)}-${v.slice(3)}` : v; });
     $('#sb').onclick = async () => {
-      if (!$('#pad').inked) return ($('#e').textContent = 'Draw or type your signature.');
+      if (!$('#pad').inked) return ($('#e').textContent = 'Draw your signature in the white box.');
       if (!$('#ok').checked) return ($('#e').textContent = 'Tick the box to certify.');
       $('#sb').disabled = true;
       const fields = Object.fromEntries(d.fields.map(f => [f.key, $('#f-' + f.key).value]));

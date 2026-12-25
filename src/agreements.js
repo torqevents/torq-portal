@@ -119,19 +119,19 @@ ${extra}
 }
 // Signature blocks + certificate, shown under the frozen agreement (not part of the fingerprint).
 function sigBlock(a) {
-  const cell = (who, name, title, sig, at) => `<div style="flex:1;min-width:240px"><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">${who}</div>
+  const cell = (who, name, title, sig, at, typed) => `<div style="flex:1;min-width:240px"><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">${who}</div>
     <div style="height:84px;border-bottom:1.5px solid #111;display:flex;align-items:flex-end">${sig ? `<img src="${sig}" alt="Signature of ${esc(name)}" style="max-height:80px;max-width:100%">` : '<span style="color:#aaa;font-size:13px;padding-bottom:6px">Not signed yet</span>'}</div>
-    <div style="margin-top:6px"><b>${esc(name || '')}</b>${title ? ', ' + esc(title) : ''}</div><div style="font-size:12px;color:#555">${at ? 'Signed ' + esc(fmtET(at)) : ''}</div></div>`;
+    <div style="margin-top:6px"><b>${esc(name || '')}</b>${title ? ', ' + esc(title) : ''}</div><div style="font-size:12px;color:#555">${at ? (typed ? 'Typed signature, adopted by the signer · signed ' : 'Signed ') + esc(fmtET(at)) : ''}</div></div>`;
   return `<section style="font:15px/1.6 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:0 48px 36px">
     <h2 style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 14px">Signatures</h2>
-    <div style="display:flex;gap:28px;flex-wrap:wrap">${cell('For TorqEvents', a.torq_name, a.torq_title, a.torq_sig, a.torq_signed_at)}${cell('For the Sponsor', a.signer_name, a.signer_title, a.sponsor_sig, a.sponsor_signed_at)}</div></section>`;
+    <div style="display:flex;gap:28px;flex-wrap:wrap">${cell('For TorqEvents', a.torq_name, a.torq_title, a.torq_sig, a.torq_signed_at, a.torq_sig_method === 'typed')}${cell('For the Sponsor', a.signer_name, a.signer_title, a.sponsor_sig, a.sponsor_signed_at)}</div></section>`;
 }
 async function certBlock(env, a) {
   const ev = await all(env, 'SELECT * FROM biz_agreement_events WHERE agreement_id = ? ORDER BY id', a.id);
   const okHash = a.doc_html ? (await sha(a.doc_html)) === a.doc_hash : false;
   const NAMES = { logo: 'Logo uploaded', created: 'Agreement created', torq_signed: 'Signed by TorqEvents', sent: 'Emailed to the Sponsor', viewed: 'Opened by the Sponsor', code_sent: 'Signing code emailed', code_ok: 'Email code confirmed', sponsor_signed: 'Signed by the Sponsor', completed: 'Completed, copies emailed', reminded: 'Reminder emailed', voided: 'Cancelled', portal_link: 'Opened from Business Manager' };
   return `<section style="font:13px/1.55 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:22px 48px 40px;border-top:1px dashed #ccc">
-    <h2 style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of signing</h2>
+    <h2 style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of completion</h2>${a.status === 'signed' ? `<p style="margin:0 0 10px"><b>Completed ${esc(fmtET(a.sponsor_signed_at))}.</b> Signed by both TorqEvents and the Sponsor. Each signature was confirmed as recorded below.</p>` : ''}
     <p style="margin:0 0 10px">Agreement <b>${esc(a.number)}</b> · Document fingerprint (SHA-256): <code style="font-size:11px;word-break:break-all">${esc(a.doc_hash || '')}</code><br>
     ${okHash ? '<span style="color:#16794b;font-weight:700">✓ Unchanged since it was sent for signing.</span>' : '<span style="color:#b42318;font-weight:700">The document doesn’t match its fingerprint.</span>'}</p>
     <table style="width:100%;border-collapse:collapse">${ev.map(e => `<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #eee;white-space:nowrap;vertical-align:top">${esc(fmtET(e.at))}</td><td style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(NAMES[e.event] || e.event)}</b>${e.actor ? ' · ' + esc(e.actor) : ''}${e.detail ? ' · ' + esc(e.detail) : ''}<br><span style="color:#666">${[e.ip ? 'IP ' + e.ip : '', e.geo, e.ua ? e.ua.slice(0, 140) : ''].filter(Boolean).map(esc).join(' · ')}</span></td></tr>`).join('')}</table></section>`;
@@ -227,9 +227,9 @@ export async function route(ctx, path) {
       const issued = fmtET(now(), { month: 'long', day: 'numeric', year: 'numeric' });
       const html = renderDoc(f, { number, issued }, origin);
       const hash = await sha(html), w = who(request), T = now();
-      await run(env, "UPDATE biz_agreements SET status = 'sent', number = ?, doc_html = ?, doc_hash = ?, sent_at = ?, torq_name = ?, torq_title = ?, torq_email = ?, torq_sig = ?, torq_signed_at = ?, torq_ip = ?, torq_ua = ?, torq_geo = ? WHERE id = ?",
-        number, html, hash, T, str(body.torq_name, 120), str(body.torq_title, 80), me.email, body.signature, T, w.ip, w.ua, w.geo, a.id);
-      await log(env, a.id, 'torq_signed', request, `${str(body.torq_name, 120)} (${me.email})`, 'Drew signature');
+      await run(env, "UPDATE biz_agreements SET status = 'sent', number = ?, doc_html = ?, doc_hash = ?, sent_at = ?, torq_name = ?, torq_title = ?, torq_email = ?, torq_sig = ?, torq_signed_at = ?, torq_ip = ?, torq_ua = ?, torq_geo = ?, torq_sig_method = ? WHERE id = ?",
+        number, html, hash, T, str(body.torq_name, 120), str(body.torq_title, 80), me.email, body.signature, T, w.ip, w.ua, w.geo, body.torq_sig_method === 'typed' ? 'typed' : 'drawn', a.id);
+      await log(env, a.id, 'torq_signed', request, `${str(body.torq_name, 120)} (${me.email})`, body.torq_sig_method === 'typed' ? 'Typed and adopted a signature' : 'Drew signature');
       const t = await newToken(env, a.id, 30, 'email');
       const r = await mail(env, f.signer_email, f.signer_name, `TorqEvents sent you your sponsorship agreement to sign`,
         `Hi {{first_name}},\n\nThanks for sponsoring TorqEvents. Your **${pkgOf(f.package).name}** sponsorship agreement for **${f.business}** is ready for your signature.\n\nIt takes about two minutes: confirm it’s you with a code we email you, read the agreement, then sign with your finger or mouse. Right after signing, you can attach your logo (transparent background, plus a white version if you have one).\n\n[Review and sign](${signLink(env, t)})\n\nYou’ll also find it in TORQ Business Manager under Agreements.\n\nQuestions? Reply to this email or call +1 470-935-1840.\n\nBest regards,\nThe TorqEvents Team`,
@@ -359,7 +359,7 @@ async function saveLogo(env, accountId, accName, b, by, where) {
   if (size > 1200 * 1024) return { error: 'That file is over 1.2 MB. Email it to support@torqevents.com instead.' };
   await run(env, 'INSERT INTO biz_logos (account_id, kind, name, type, size, data, uploaded_by, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id, kind) DO UPDATE SET name = excluded.name, type = excluded.type, size = excluded.size, data = excluded.data, uploaded_by = excluded.uploaded_by, uploaded_at = excluded.uploaded_at',
     accountId, kind, str(b.name, 160), type, size, data, by, now());
-  if (env.TEAM_ALERT_TO) await mail(env, env.TEAM_ALERT_TO, '', `${accName} uploaded their ${kind === 'white' ? 'white logo' : 'logo'}`, `Hi,\n\n**${accName}** uploaded their ${kind === 'white' ? 'white logo' : 'logo'} ${where}.\n\n[Open it in Business Manager](${portal(env)}/business-admin)\n\nThe TorqEvents Team`, 'logo:' + accountId, null).catch(() => {});
+  // No email for logo uploads: they show up in Business Manager, which keeps email use low.
   return { ok: true, kind };
 }
 
@@ -419,7 +419,7 @@ async function publicInner(ctx, path) {
     const link = signLink(env, tv), sent = [], failed = [];
     const r1 = await mail(env, a.signer_email, name, `Signed: your TorqEvents sponsorship agreement ${a.number}`, `Hi {{first_name}},\n\nThanks for signing. Your sponsorship agreement **${a.number}** is complete.\n\n[View your signed copy](${link})\n\nIt’s also saved in TORQ Business Manager under Agreements. You can print it or save it as a PDF from there.\n\nBest regards,\nThe TorqEvents Team`, 'agreement:' + a.id, null);
     (r1.ok === false ? failed : sent).push(a.signer_email);
-    const teamTo = [...new Set([a.torq_email, env.TEAM_ALERT_TO].filter(Boolean))];
+    const teamTo = [a.torq_email || env.TEAM_ALERT_TO].filter(Boolean); // one notice, to whoever sent it
     for (const to of teamTo) { const r2 = await mail(env, to, '', `${f.business} signed agreement ${a.number}`, `Hi,\n\n**${f.business}** signed their **${pkgOf(f.package).name}** sponsorship agreement (${a.number}).\n\nSigned by ${name} on ${fmtET(T)}.\n\n[Open it in Business Manager](${portal(env)}/business-admin)\n\nThe TorqEvents Team`, 'agreement:' + a.id, null); (r2.ok === false ? failed : sent).push(to); }
     await log(env, a.id, 'completed', null, null, (sent.length ? 'Signed copy emailed to ' + sent.join(', ') : 'Signed') + (failed.length ? '. Email failed for ' + failed.join(', ') : ''));
     const fresh = await first(env, 'SELECT * FROM biz_agreements WHERE id = ?', a.id);

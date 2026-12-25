@@ -176,7 +176,7 @@ async function cert(env, p, d) {
   const ev = await all(env, 'SELECT * FROM hire_events WHERE packet_id = ? AND (doc_id IS NULL OR doc_id = ?) ORDER BY id', p.id, d.id);
   const ok = d.doc_html && (await sha(d.doc_html)) === d.doc_hash;
   const N = { account: 'Team account', opened: 'Document opened', sent: 'Sent to the new hire', torq_signed: 'Signed by TorqEvents', viewed: 'Opened by the new hire', code_sent: 'Email code sent', code_ok: 'Email code confirmed', signed: 'Signed by the new hire', completed: 'All documents finished', reminded: 'Reminder sent', voided: 'Cancelled' };
-  return `<section style="font:13px/1.55 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:20px 46px 36px;border-top:1px dashed #ccc"><h2 style="font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of signing</h2>
+  return `<section style="font:13px/1.55 'Helvetica Neue',Arial,sans-serif;color:#111;background:#fff;max-width:760px;margin:0 auto;padding:20px 46px 36px;border-top:1px dashed #ccc"><h2 style="font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e2222c;margin:0 0 8px">Certificate of completion</h2>${d.status === 'done' ? `<p style="margin:0 0 10px"><b>Completed ${esc(fmtET(d.done_at))}.</b> Signed by TorqEvents and ${esc(d.signer_name || 'the signer')}, confirmed as recorded below.</p>` : ''}
   <p style="margin:0 0 10px">Document fingerprint (SHA-256): <code style="font-size:11px;word-break:break-all">${esc(d.doc_hash || '')}</code><br>${ok ? '<span style="color:#16794b;font-weight:700">✓ Unchanged since it was sent.</span>' : '<span style="color:#b42318;font-weight:700">This document doesn’t match its fingerprint.</span>'}</p>
   <table style="width:100%;border-collapse:collapse">${ev.map(e => `<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #eee;white-space:nowrap;vertical-align:top">${esc(fmtET(e.at))}</td><td style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(N[e.event] || e.event)}</b>${e.actor ? ' · ' + esc(e.actor) : ''}${e.detail ? ' · ' + esc(e.detail) : ''}<br><span style="color:#666">${[e.ip ? 'IP ' + e.ip : '', e.geo, e.ua ? e.ua.slice(0, 140) : ''].filter(Boolean).map(esc).join(' · ')}</span></td></tr>`).join('')}</table></section>`;
 }
@@ -359,15 +359,15 @@ async function pub(ctx, path) {
     const x = await first(env, "SELECT * FROM hire_docs WHERE id = ? AND packet_id = ? AND mode = 'sign'", new URL(request.url).searchParams.get('doc') || '', p.id);
     if (!x) return json({ error: 'Document not found.' }, 404);
     if (x.status !== 'done') await log(env, p.id, x.id, 'opened', request, p.email);
-    return json({ html: x.doc_html + sigBlocks(p, x, ['', 'You’ll sign below']) });
+    return json({ html: x.doc_html + sigBlocks(p, x, ['', 'You’ll draw your signature below']) });
   }
   if (!d) return json({ error: 'Document not found.' }, 404);
   if (d.status === 'done') return json({ error: 'You already finished this one.' }, 400);
   const w = who(request), T = now();
   if (path === 'sign' && request.method === 'POST' && d.mode === 'sign') {
     if (!body.consent) return json({ error: 'Tick the box to agree to sign electronically.' }, 400);
-    if (!sigOk(body.signature)) return json({ error: 'Draw or type your signature first.' }, 400);
-    const sm = body.sig_method === 'typed' ? 'typed' : 'drawn';
+    if (!sigOk(body.signature)) return json({ error: 'Draw your signature first.' }, 400);
+    const sm = 'drawn'; // new hires must draw their signature; only TorqEvents may type
     const nm = str(body.name, 100); if (nm.length < 3) return json({ error: 'Type your full name.' }, 400);
     if ((await sha(d.doc_html)) !== d.doc_hash) return json({ error: 'This document can’t be signed right now. Contact TorqEvents.' }, 409);
     const extra = d.kind === 'consent' ? str(body.phone, 40) : '';
@@ -378,8 +378,8 @@ async function pub(ctx, path) {
     const need = { w4: ['legal_name', 'ssn', 'address', 'filing'], w9: ['legal_name', 'tax_class', 'address', 'tin'], i9: ['legal_name', 'address', 'dob', 'status'] }[d.kind] || [];
     const miss = need.filter(k => !f[k]); if (miss.length) return json({ error: 'Fill in: ' + miss.map(k => FORMS[d.kind].find(x => x[0] === k)[1]).join(', ') }, 400);
     if (d.kind !== 'w9' && f.ssn && f.ssn.replace(/\D/g, '').length !== 9) return json({ error: 'A Social Security number has 9 digits.' }, 400);
-    if (!body.consent || !sigOk(body.signature)) return json({ error: 'Tick the box and draw or type your signature.' }, 400);
-    const sm = body.sig_method === 'typed' ? 'typed' : 'drawn';
+    if (!body.consent || !sigOk(body.signature)) return json({ error: 'Tick the box and draw your signature.' }, 400);
+    const sm = 'drawn'; // new hires must draw their signature; only TorqEvents may type
     await run(env, "UPDATE hire_docs SET status = 'done', sig_method = '${sm}', signer_name = ?, sig = ?, data = ?, done_at = ?, ip = ?, ua = ?, geo = ? WHERE id = ?", f.legal_name, body.signature, await seal(env, JSON.stringify(f)), T, w.ip, w.ua, w.geo, d.id);
     await log(env, p.id, d.id, 'signed', request, `${f.legal_name} (${p.email})`, `Submitted and signed this form only (“${d.title}”), ${sigWord(sm)}${await readFor(env, d.id, T)}`);
   } else if (path === 'upload' && request.method === 'POST' && (d.mode === 'upload' || d.kind === 'id')) {
