@@ -152,11 +152,17 @@ export async function logResults(env, rows) {
 
 // Email Center access: 'all' (admins, or "Send emails from the Email Center"),
 // 'sponsors' (only Sponsors templates, e.g. the Sponsorship Account Manager), or null.
+// Checks one permission for the signed-in team member (admins and the super admin pass, then their own and group switches).
+export async function hasPerm(env, me, key) {
+  if (!me) return false;
+  if (me.admin) return true;
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/torq_can`, { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ p: key }) }).then(r => r.ok ? r.json() : false).catch(() => false);
+  return r === true;
+}
 export async function emailScope(env, me) {
   if (!me) return null;
   if (me.admin) return 'all';
-  const perms = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/torq_my_perms`, { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}`, 'content-type': 'application/json' }, body: '{}' }).then(r => r.ok ? r.json() : null).catch(() => null) || {};
-  if (perms['email.send'] === true) return 'all';
-  if (perms['email.sponsors'] === true) return 'sponsors';
+  if (await hasPerm(env, me, 'email.send')) return 'all';
+  if (await hasPerm(env, me, 'email.sponsors')) return 'sponsors';
   return null;
 }

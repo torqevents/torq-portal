@@ -309,6 +309,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 }
 @media (hover:none){ .tool:hover,.lnk:hover{transform:none} }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}.setup-box{display:flex;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--line,#2a2a2a);border-radius:12px;padding:12px 14px;margin:14px 0 4px}.setup-box .btn{flex:none}@media(max-width:560px){.setup-box{flex-direction:column;align-items:stretch}}
 </style>
 <!-- TORQ two-step sign-in (MFA) gate: required for every TORQ team account -->
 <style id="tmfa-css">
@@ -513,7 +514,7 @@ const TOOLS = [
   { id: 'tickets-admin', name: 'Tickets', desc: 'Live ticket sales, orders, sponsor perks, comps and the door scanner.', perm: 'checkin.scan', href: 'tickets-admin', tone: 'var(--red2)', tint: 'var(--redbg)', icon: 'qr' },
   { id: 'checkin', name: 'Check-In', desc: 'Scan showcase passes, check cars in, set VIP parking and the schedule.', perm: 'checkin.scan', href: 'checkin.html#/team/scan', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'qr' },
   { id: 'careers', name: 'Careers', desc: 'Review job applications and post open roles for TeamTORQ.', perm: 'careers.view', href: 'careers.html#admin', tone: 'var(--red2)', tint: 'var(--redbg)', icon: 'brief' },
-  { id: 'media', name: 'Media Passes', desc: 'Review photographer, videographer and creator requests.', perm: 'sponsors.view', href: 'media#admin', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'camera' },
+  { id: 'media', name: 'Media Passes', desc: 'Review photographer, videographer and creator requests.', perm: 'media.view', href: 'media#admin', tone: 'var(--blue)', tint: 'var(--bluebg)', icon: 'camera' },
   { id: 'email', name: 'Email Center', desc: 'Send branded emails to sponsors, cars, applicants and lists. Preview, schedule and track every send.', perm: 'email.send', href: 'email.html', tone: 'var(--amber)', tint: 'var(--amberbg)', icon: 'mail' },
 ];
 const tool = id => TOOLS.find(t => t.id === id);
@@ -572,6 +573,12 @@ const I = {
   refresh: sv('<path d="M20 11a8 8 0 00-14.9-4M4 4v4h4M4 13a8 8 0 0014.9 4M20 20v-4h-4"/>'),
 };
 function toast(msg, type = '') { const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 3200); }
+function undoToast(msg, undo) {
+  const t = document.createElement('div'); t.className = 'toast ok'; t.style.pointerEvents = 'auto'; t.style.display = 'flex'; t.style.gap = '12px'; t.style.alignItems = 'center';
+  t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (undo) { const u = document.createElement('button'); u.className = 'linkbtn'; u.style.fontWeight = '700'; u.textContent = 'Undo'; u.onclick = () => { t.remove(); undo(); }; t.appendChild(u); }
+  $('#toast').appendChild(t); setTimeout(() => t.remove(), 8000);
+}
 function ago(iso) {
   if (!iso) return ''; const s = (Date.now() - new Date(iso)) / 1000;
   if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago';
@@ -593,6 +600,7 @@ const PERMS = [
   { group: 'Vehicle Submissions', icon: 'car', items: [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']] },
   { group: 'Sponsors & Partners', icon: 'handshake', items: [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']] },
   { group: 'Sponsor Sales', icon: 'handshake', items: [['sales.leads', 'Use the Sponsor sales tracker in the Team Hub (leads, call log, pricing PDF)']] },
+  { group: 'Media Passes', icon: 'camera', items: [['media.view', 'See media pass requests'], ['media.review', 'Approve & decline media passes']] },
   { group: 'Brand Ambassadors', icon: 'star', items: [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']] },
   { group: 'TORQ VOTE', icon: 'trophy', items: [['vote.view', 'See vote results'], ['vote.manage', 'Run votes (events, awards, cars)']] },
   { group: 'Check-In', icon: 'qr', items: [['checkin.scan', 'Scan & check in cars']] },
@@ -629,6 +637,16 @@ async function boot() {
 function show() { if (!ME) return viewLogin(); if (location.hash === '#team' && ME.isAdmin) viewTeam(); else viewHome(); }
 addEventListener('hashchange', () => { if (ME) { scrollTo(0, 0); show(); } });
 
+function forgotSheet() {
+  const w = sheet(`<form id="ff"><h3>Reset your password</h3><p class="sub">Enter the email you use for TorqEvents. If it’s on the team, we’ll email you a link to set a new password.</p>
+<label class="fld"><span>Email</span><input class="inp" type="email" id="f-email" autocomplete="username" value="${esc(($('#email') || {}).value || '')}" required></label>
+<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary" id="fgo">Email me a link</button></div></form>`);
+  $('#ff', w).onsubmit = async e => {
+    e.preventDefault(); const b = $('#fgo', w); b.disabled = true; b.textContent = 'Sending…';
+    await fetch('/api/onboard/public/forgot', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('#f-email', w).value.trim() }) }).catch(() => {});
+    $('.sheet', w).innerHTML = `<h3>Check your email</h3><p class="sub">If that email is on the TorqEvents team, a link to set a new password is on its way. It works once and expires in about an hour. Still stuck? Ask a TORQ admin for a setup link.</p><div class="acts"><button class="btn primary" data-close>Done</button></div>`;
+  };
+}
 function viewLogin(msg = '') {
   app.innerHTML = `<div class="center"><div class="login">${logoHTML('anim')}
 <div class="login-card"><h1>Team sign in</h1><p class="sub">Use your TORQ team account. It's the same login as the submission, sponsor and ambassador team pages.</p>
@@ -636,7 +654,8 @@ function viewLogin(msg = '') {
 <form id="f"><label class="fld"><span>Email</span><input class="inp" type="email" id="email" autocomplete="username" required></label>
 <label class="fld"><span>Password</span><input class="inp" type="password" id="pw" autocomplete="current-password" required></label>
 <button class="btn primary block" id="go" type="submit">Sign in</button></form>
-<p class="note">Forgot your password? Ask a TORQ admin to reset it.</p></div></div></div>`;
+<p class="note"><button type="button" class="linkbtn" id="forgot">Forgot your password?</button></p></div></div></div>`;
+  $('#forgot').onclick = forgotSheet;
   $('#email').focus();
   $('#f').onsubmit = async e => {
     e.preventDefault();
@@ -870,11 +889,20 @@ async function teamClick(e) {
   if (d.edit) return personSheet(TEAM.people.find(u => u.id === d.edit));
   if (d.gedit) return groupSheet(TEAM.groups.find(g => g.id === d.gedit));
   if (d.remove) {
-    const u = TEAM.people.find(x => x.id === d.remove);
-    if (!await confirmSheet(`Remove ${u.name}?`, `${u.name} loses access to the portal and every team page right away. You can add them back later.`, 'Remove from team')) return;
-    const { error } = await sb.from('team_profiles').delete().eq('id', u.id);
-    if (error) return toast(friendly(error), 'err');
-    toast(`${u.name} removed`, 'ok'); await loadTeam(); renderTeam(); return;
+    const u = TEAM.people.find(x => x.id === d.remove); if (!u) return;
+    b.disabled = true;
+    const tok = (await sb.auth.getSession()).data.session?.access_token || '';
+    const api = (p, body) => fetch('/api/onboard/' + p, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }).then(async r => ({ ok: r.ok, j: await r.json().catch(() => ({})) }));
+    const r = await api('team-remove', { id: u.id });
+    if (!r.ok) { b.disabled = false; return toast(r.j.error || 'Couldn’t remove them. Try again.', 'err'); }
+    TEAM.people = TEAM.people.filter(x => x.id !== u.id); renderTeam();
+    const removed = r.j.removed;
+    undoToast(`${u.name} removed. They can’t sign in anymore.`, removed ? async () => {
+      const x = await api('team-restore', { row: removed });
+      if (!x.ok) return toast(x.j.error || 'Couldn’t undo.', 'err');
+      toast(`${u.name} is back on the team`, 'ok'); await loadTeam(); renderTeam();
+    } : null);
+    loadTeam().then(renderTeam); return;
   }
   if (d.gdel) {
     const g = TEAM.groups.find(x => x.id === d.gdel);
@@ -933,7 +961,7 @@ function personSheet(u) {
   const state = { ...(u?.perms || {}) };
   const roleSel = u?.role === 'admin' || u?.is_super ? 'admin' : 'reviewer';
   const groupOpts = `<option value="">No group</option>` + TEAM.groups.map(g => `<option value="${g.id}" ${u?.group_id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
-  const w = sheet(`<form id="pf"><h3>${isNew ? 'Add a team member' : esc(u.name)}</h3><p class="sub">${isNew ? 'They sign in at this portal with the email and password you set here. Share the password with them privately.' : esc(u.email || '')}</p>
+  const w = sheet(`<form id="pf"><h3>${isNew ? 'Add a team member' : esc(u.name)}</h3><p class="sub">${isNew ? 'They sign in at this portal with their email and a password they choose.' : esc(u.email || '')}</p>
 <div class="grid2"><label class="fld"><span>Full name</span><input class="inp" id="p-name" value="${esc(u?.name || '')}" required></label>
 ${isNew ? `<label class="fld"><span>Email</span><input class="inp" id="p-email" type="email" autocomplete="off" required></label>` : ''}</div>
 ${isNew ? `<p class="muted" style="margin:4px 0 0;font-size:13px">They get an email to set their own password and turn on two-step sign-in. If this email already has a TORQ login, it’s reused.</p>` : ''}
@@ -942,8 +970,21 @@ ${lockedRole ? `<div class="supernote">${I.crown} Super admin: full access to ev
 <label class="fld"><span>Group</span><select class="inp" id="p-group">${groupOpts}</select></label></div>
 <h4 class="ph">What ${isNew ? 'they' : esc(u.name.split(' ')[0])} can see and do</h4><p class="muted small" style="margin:-4px 0 10px">"Default" follows their group, or the standard for their role when they're not in a group.</p>
 <div id="grid"></div>`}
+${!isNew && !u.is_super && u.id !== ME.id && (ME.isSuper || u.role !== 'admin') ? `<div class="setup-box"><div><b>Can’t get into their account?</b><p class="muted small" style="margin:2px 0 0">Copy a link that lets them set a new password, then text it to them yourself. No email is sent. It works once and expires in about an hour.</p></div><button type="button" class="btn ghost" id="psetup">Copy setup link</button></div>` : ''}
 <div class="err" id="perr"></div>
 <div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary" id="psave">${isNew ? 'Add member' : 'Save changes'}</button></div></form>`, true);
+  const sbtn = $('#psetup', w);
+  if (sbtn) sbtn.onclick = async () => {
+    sbtn.disabled = true; sbtn.textContent = 'Making link…';
+    const tok = (await sb.auth.getSession()).data.session?.access_token || '';
+    const r = await fetch('/api/onboard/setup-link', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ id: u.id }) });
+    const j = await r.json().catch(() => ({}));
+    sbtn.disabled = false;
+    if (!r.ok || !j.link) { sbtn.textContent = 'Copy setup link'; return toast(j.error || 'Couldn’t make a link. Try again.', 'err'); }
+    const msg = `Hi ${u.name.split(' ')[0]}, here’s your link to set your TorqEvents Team Hub password: ${j.link}\nIt works once. After you set your password, turn on two-step sign-in when it asks.`;
+    try { await navigator.clipboard.writeText(msg); sbtn.textContent = 'Copied ✓'; toast(`Link copied. Paste it in a text to ${u.name.split(' ')[0]}.`, 'ok'); }
+    catch (e) { sbtn.textContent = 'Copy setup link'; prompt('Copy this and text it to them:', msg); }
+  };
   const draw = () => {
     if (lockedRole) return;
     const fake = { role: $('#p-role', w).value, group_id: $('#p-group', w).value || null, perms: {} };

@@ -1,6 +1,6 @@
 // Media pass applications (photographers, videographers, creators, press).
 // Stored in Cloudflare D1. Public: POST /api/media/apply. Team: list + approve/decline.
-import { json, requireTeam, buildMessage, sendBatch, logResults, EMAIL_RE, clean } from './lib/server.js';
+import { json, requireTeam, hasPerm, buildMessage, sendBatch, logResults, EMAIL_RE, clean } from './lib/server.js';
 import { byId, DEFAULT_FIELDS } from './lib/templates.js';
 import { addToList } from './audience.js';
 
@@ -41,7 +41,9 @@ export async function apply({ request, env }) {
 }
 
 export async function list({ request, env }) {
-  if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  const me = await requireTeam(request, env);
+  if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  if (!(await hasPerm(env, me, 'media.view'))) return json({ error: 'You don’t have access to Media Passes. Ask Wali to switch on “See media pass requests” for you.' }, 403);
   const r = await env.DB.prepare('SELECT * FROM media_applications ORDER BY created_at DESC LIMIT 2000').all();
   return json({ rows: r.results || [] });
 }
@@ -49,6 +51,7 @@ export async function list({ request, env }) {
 export async function status({ request, env }) {
   const me = await requireTeam(request, env);
   if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  if (!(await hasPerm(env, me, 'media.review'))) return json({ error: 'You don’t have access to approve media passes.' }, 403);
   const p = await request.json().catch(() => ({}));
   if (!['pending', 'approved', 'declined', 'waitlist'].includes(p.status)) return json({ error: 'Unknown status' }, 400);
   await env.DB.prepare('UPDATE media_applications SET status=?, reviewed_by=?, reviewed_at=?, internal_note=COALESCE(?, internal_note) WHERE id=?')

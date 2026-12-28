@@ -210,6 +210,8 @@ async function makeAccount(env, p, o) {
       if (!userId) return { error: 'Couldn’t create their login: ' + (await cr.text()).slice(0, 160) };
     }
   }
+  // If they were removed before, switch their login back on.
+  await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`, { method: 'PUT', headers: H, body: JSON.stringify({ ban_duration: 'none' }) }).catch(() => {});
   // team_profiles roles are 'admin' or 'reviewer' (a regular team member).
   const row = { id: userId, email, name, role: o.role === 'admin' ? 'admin' : 'reviewer', group_id: o.group_id || null, perms: o.perms || {} };
   const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
@@ -222,9 +224,31 @@ async function makeAccount(env, p, o) {
 }
 const welcomeText = (env, link, email) => `Hi {{first_name}},\n\n${email ? 'Thanks for signing your TorqEvents documents. You’re officially on the team.\n\n' : ''}You can now log in to our HR portal, the **TorqEvents Team Hub**, with the email you used when you applied${email ? ` (**${email}**)` : ''}. That’s where you’ll complete your trainings and find your schedule, tasks and messages.\n\n${link ? `[Set your password](${link})\n\nThis link works once. If it expires, use “Forgot password” on the sign-in page.` : `[Open the Team Hub](${portal(env)}/hub) and use “Forgot password” to set your password.`}\n\nAfter you set your password, you’ll **turn on two-step sign-in** with an authenticator app (like Google Authenticator or Microsoft Authenticator). It’s required for everyone on the team and keeps TorqEvents’ information safe.\n\nThen open **Trainings** in the Team Hub to get started.\n\nBest regards,\nThe TorqEvents Team`;
 
+// "Forgot password" on the sign-in page: if the email is on the team, send one branded set-password email.
+// Always answers the same way so nobody can test which emails are on the team. At most one email per person every 10 minutes.
+async function forgot(ctx) {
+  const { request, env } = ctx;
+  const body = await request.json().catch(() => ({}));
+  const email = str(body.email, 160).toLowerCase();
+  const ok = json({ ok: true });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !env.SUPABASE_SERVICE_ROLE_KEY) return ok;
+  const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'content-type': 'application/json' };
+  const pr = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?email=eq.${encodeURIComponent(email)}&select=id,name`, { headers: H }).then(r => r.ok ? r.json() : []);
+  const t = pr[0]; if (!t) return ok;
+  const key = 'forgot:' + t.id;
+  const last = await first(env, 'SELECT at FROM hire_forgot WHERE k = ?', key).catch(() => null);
+  if (last && Date.now() - new Date(last.at).getTime() < 10 * 60000) return ok;
+  await run(env, 'INSERT INTO hire_forgot (k, at) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET at = excluded.at', key, now()).catch(() => {});
+  const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email, redirect_to: `${portal(env)}/?welcome=1` }) });
+  const gj = gl.ok ? await gl.json() : {};
+  const link = gj.action_link || (gj.properties && gj.properties.action_link) || '';
+  if (link) await mail(env, email, t.name || '', 'Reset your TorqEvents Team Hub password', `Hi {{first_name}},\n\nSomeone asked to reset the password for your TorqEvents Team Hub account. If that was you, use the button below.\n\n[Set a new password](${link})\n\nThis link works once and expires in about an hour. If you didn’t ask for this, you can ignore this email. Your password stays the same.\n\nBest regards,\nThe TorqEvents Team`, key, null);
+  return ok;
+}
 /* ---------------- routes ---------------- */
 export async function route(ctx, path) {
   const { request, env } = ctx;
+  if (path === 'public/forgot' && request.method === 'POST') { try { return await forgot(ctx); } catch (e) { return json({ ok: true }); } }
   if (path.startsWith('public/')) { try { return await pub(ctx, path.slice(7)); } catch (e) { return json({ error: 'Something went wrong. Try again in a moment.' }, 500); } }
   const me = await requireTeam(request, env);
   if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
@@ -327,6 +351,47 @@ export async function route(ctx, path) {
       if (r.error) return json({ error: r.error }, r.status || 500);
       const res = await mail(env, email, name, 'Your TorqEvents team account is ready', welcomeText(env, r.link), 'team:' + r.id, me);
       return json({ ok: true, id: r.id, emailed: res.ok !== false && !res.error });
+    }
+    // Copy a one-time set-password link for someone already on the team, to text them yourself. No email is sent.
+    if (path === 'setup-link' && method === 'POST') {
+      if (!rt.manageTeam) return json({ error: 'Only admins can make setup links.' }, 403);
+      if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);
+      const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'content-type': 'application/json' };
+      const id = str(body.id, 60);
+      const pr = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}&select=email,name,role,is_super`, { headers: H }).then(r => r.ok ? r.json() : []);
+      const t = pr[0]; if (!t || !t.email) return json({ error: 'Couldn’t find that team member.' }, 404);
+      if (t.is_super) return json({ error: 'Setup links can’t be made for the super admin account.' }, 403);
+      if (t.role === 'admin' && !rt.super) return json({ error: 'Only Wali can make a setup link for another admin.' }, 403);
+      const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email: t.email, redirect_to: `${portal(env)}/?welcome=1` }) });
+      const gj = gl.ok ? await gl.json() : {};
+      const link = gj.action_link || (gj.properties && gj.properties.action_link) || '';
+      if (!link) return json({ error: 'Couldn’t make a link right now. Try again in a minute.' }, 502);
+      return json({ link, name: t.name, email: t.email });
+    }
+    // Remove someone from the team right away: their team profile goes and their login is switched off. Undo puts both back.
+    if ((path === 'team-remove' || path === 'team-restore') && method === 'POST') {
+      if (!rt.manageTeam) return json({ error: 'Only admins can remove team members.' }, 403);
+      if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);
+      const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'content-type': 'application/json' };
+      if (path === 'team-remove') {
+        const id = str(body.id, 60);
+        if (!id || id === me.id) return json({ error: 'You can’t remove yourself.' }, 400);
+        const pr = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}&select=*`, { headers: H }).then(r => r.ok ? r.json() : []);
+        const t = pr[0]; if (!t) return json({ ok: true, gone: true });
+        if (t.is_super) return json({ error: 'The super admin can’t be removed.' }, 403);
+        if (t.role === 'admin' && !rt.super) return json({ error: 'Only Wali can remove another admin.' }, 403);
+        const del = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { ...H, prefer: 'return=representation' } });
+        if (!del.ok) return json({ error: 'Couldn’t remove them: ' + (await del.text()).slice(0, 160) }, 500);
+        await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'PUT', headers: H, body: JSON.stringify({ ban_duration: '876000h' }) }).catch(() => {});
+        return json({ ok: true, removed: t });
+      }
+      const t = body.row || {}; const id = str(t.id, 60);
+      if (!id || t.is_super) return json({ error: 'Nothing to undo.' }, 400);
+      const row = { id, email: str(t.email, 160), name: str(t.name, 100), role: t.role === 'admin' && rt.super ? 'admin' : 'reviewer', group_id: t.group_id || null, perms: t.perms || {} };
+      const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
+      if (!up.ok) return json({ error: 'Couldn’t undo: ' + (await up.text()).slice(0, 160) }, 500);
+      await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'PUT', headers: H, body: JSON.stringify({ ban_duration: 'none' }) }).catch(() => {});
+      return json({ ok: true });
     }
     if (path === 'account' && method === 'POST') {
       if (!rt.manageTeam) return json({ error: 'Only admins can create team accounts.' }, 403);
