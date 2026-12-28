@@ -135,7 +135,7 @@ async function pick(src, btn) {
     careers: () => sb.from('careers_applications').select('*').limit(5000),
     vehicles: () => sb.from('submissions').select('*').limit(5000),
     // Their own leads from the Sponsor sales tracker that have an email address.
-    leads: async () => { const r = await fetch('/api/sales/leads', { headers: { authorization: 'Bearer ' + TOKEN } }); const j = await r.json().catch(() => ({})); if (!r.ok) return { data: null, error: { message: j.error || 'Couldn’t load your leads.' } }; return { data: (j.leads || []).filter(l => l.owner_id === ME.id && l.email).map(l => ({ ...l, full_name: l.contact_name || l.business })), error: null }; },
+    leads: async () => { const r = await fetch('/api/sales/leads', { headers: { authorization: 'Bearer ' + TOKEN } }); const j = await r.json().catch(() => ({})); if (!r.ok) return { data: null, error: { message: j.error || 'Couldn’t load your leads.' } }; return { data: (j.leads || []).filter(l => l.owner_id === ME.id && l.email).map(l => ({ ...l, full_name: l.contact_name || l.business, status: ({ new: 'New', contacted: 'Contacted', follow_up: 'Follow up', interested: 'Interested', onboarded: 'Onboarded', not_interested: 'Not interested' })[l.status] || l.status })), error: null }; },
   };
   const [{ data: rows, error }, evs] = await Promise.all([Q[src](), src === 'vehicles' ? sb.from('events').select('id,name,event_date').order('event_date', { ascending: false }) : Promise.resolve({ data: [] })]);
   if (error) { pop.innerHTML = `<span class="small" style="color:#ff6b72">${esc(error.message)}</span>`; return; }

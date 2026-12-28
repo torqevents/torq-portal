@@ -7,6 +7,7 @@ export const LIB = {
   welcome: ['Welcome to TORQ', 3, 1], hubuse: ['Using the Team Hub', 2, 0], checkin: ['Show-day check-in', 4, 1], parking: ['Parking show cars', 3, 1],
   sales: ['Selling sponsorships', 4, 1], onboard: ['Signing up a new sponsor', 4, 0], shoot: ['Shooting a TORQ show', 3, 1], posting: ['Posting and tagging', 2, 0],
   volbasics: ['Volunteer basics', 2, 1], leading: ['Running show day', 4, 0],
+  email: ['Sending emails from the Email Center', 4, 0], emailleads: ['Emailing your sponsor leads', 3, 0],
 };
 const STARTER = ['welcome', 'hubuse'];
 const now = () => new Date().toISOString();
@@ -16,7 +17,7 @@ const portal = env => (env.PORTAL_URL || 'https://portal.torqevents.com').replac
 // The Getting started trainings, plus the ones that fit their role. Called when a new team login is made.
 export async function assignStarter(env, userId, name, role) {
   const r = String(role || '').toLowerCase();
-  const ids = [...STARTER, ...(/sponsor/.test(r) ? ['sales', 'onboard'] : []), ...(/volunteer|teamtorq/.test(r) ? ['volbasics', 'checkin', 'parking'] : []), ...(/media|photo|video/.test(r) ? ['shoot', 'posting'] : [])];
+  const ids = [...STARTER, ...(/sponsor/.test(r) ? ['sales', 'onboard', 'email', 'emailleads'] : []), ...(/volunteer|teamtorq/.test(r) ? ['volbasics', 'checkin', 'parking'] : []), ...(/media|photo|video/.test(r) ? ['shoot', 'posting'] : [])];
   const T = now();
   await env.DB.batch(ids.map(id => env.DB.prepare('INSERT OR IGNORE INTO hub_training (user_id, training_id, user_name, assigned_by, assigned_by_name, assigned_at) VALUES (?, ?, ?, ?, ?, ?)').bind(userId, id, name || '', 'auto', 'Automatic', T)));
   return ids;
