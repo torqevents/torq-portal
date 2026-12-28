@@ -13,6 +13,7 @@ import { onRequest as hub } from './hub.js';
 import * as chat from './chat.js';
 import * as agree from './agreements.js';
 import * as sales from './sales.js';
+import * as trainings from './trainings.js';
 import * as onboard from './onboard.js';
 import * as qr from './qr.js';
 import * as media from './media.js';
@@ -86,6 +87,7 @@ export default {
     if (p.startsWith('/api/agree/')) return agree.route(c, p.slice(11).replace(/\/$/, ''));
     // Team Hub Sponsor sales tracker (access by the "sales.leads" permission)
     if (p.startsWith('/api/sales/')) return sales.route(c, p.slice(11).replace(/\/$/, ''));
+    if (p.startsWith('/api/train/')) return trainings.route(c, p.slice(11).replace(/\/$/, ''));
     // Careers onboarding documents + team account creation (Team Hub → Hiring)
     if (p.startsWith('/api/onboard/')) return onboard.route(c, p.slice(13).replace(/\/$/, ''));
     if (p === '/api/qr.png') return qr.onRequestGet(c);

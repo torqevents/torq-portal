@@ -174,6 +174,24 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 @media(max-width:560px){.agform .form,.fgrid{grid-template-columns:1fr}.pkrow{grid-template-columns:1fr}.kv2{grid-template-columns:1fr;gap:2px}}
 .fbox{position:relative;margin:4px 0 8px}.fbox .fq{padding:9px 11px;font-size:14px}.fres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);overflow:hidden}.fres:empty{display:none}.fres button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}.fres button:hover,.fres button:focus{background:var(--panel2)}
 @media(max-width:960px){.mside .fbox{min-width:200px;margin:0}}
+/* trainings */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;color:inherit;text-decoration:none}.tcard:hover{border-color:var(--line2)}
+.thumb{aspect-ratio:16/9;position:relative;overflow:hidden;background:#050506}.thumb svg,.tmini svg{width:100%;height:100%;display:block}
+.tplay{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center}.tplay svg{width:18px;height:18px}
+.tcard .b{padding:12px 14px;display:grid;gap:4px}
+.tlay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.trow .t{min-width:0}.tmini{width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;flex:none;background:#050506}
+.tbar{height:5px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:6px}.tbar i{display:block;height:100%;background:var(--red);transition:width .2s linear;width:0}
+.tplay-l{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.player{background:#050506;border:1px solid var(--line);border-radius:14px;overflow:hidden}.stage{aspect-ratio:16/9;position:relative;overflow:hidden}.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{padding:14px 18px;min-height:72px;border-top:1px solid var(--line);font:600 clamp(14px,1.8vw,17px)/1.45 Manrope,system-ui,sans-serif;background:#0c0c0f}
+.ctrl{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
+.pp{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:13px;flex:none}
+.chap{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chap button{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:6px 10px;font:600 12.5px Manrope,system-ui,sans-serif;color:var(--dim);cursor:pointer}.chap button.on{color:var(--text);border-color:var(--red)}
+.q{display:grid;gap:8px;margin-top:10px}.q button{text-align:left;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:10px;padding:11px 14px;cursor:pointer;font:600 14px Manrope,system-ui,sans-serif}.q button:disabled{opacity:.55;cursor:default}.q button.ok{border-color:var(--ok);background:var(--okbg);opacity:1}.q button.no{border-color:var(--red);background:var(--redbg)}
+@media(max-width:900px){.tlay,.tplay-l{grid-template-columns:1fr}}
+@media(max-width:560px){.tmini{display:none}.trow{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -282,7 +300,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people', true], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
+  ['trainings', 'Trainings', 'train'], ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people', true], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -301,7 +319,7 @@ function side(cur) {
 }
 function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
-  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, hiring }[id] || home;
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, hiring, trainings }[id] || home;
   if (id !== 'messages') clearInterval(C.pollT);
   if (C.room && !(id === 'meetings' && sub() === C.room.id)) leaveRoom(true);
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
@@ -1498,6 +1516,144 @@ function positionEditor(p) {
     const dl = $('#pdel', m); if (dl) dl.onclick = async () => { if (!confirmBox('Delete this position? People already onboarded aren’t affected.')) return; await oapi('position/delete', { id: p.id }); close(m); await hiringBoot(); drawHiring(); };
   });
 }
+
+
+/* ================= TRAININGS: one library, assigned to people one by one (server: src/trainings.js) ================= */
+I.train = sv('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z"/>');
+const W = 640, H = 360;
+const bgS = `<rect width="${W}" height="${H}" fill="#070607"/><circle cx="560" cy="-40" r="260" fill="#ff2d2d" opacity=".08"/>`;
+const T = (x, y, s, t, w = 700, fill = '#f4f4f6', a = '') => `<text x="${x}" y="${y}" font-family="Sora,Manrope,sans-serif" font-size="${s}" font-weight="${w}" fill="${fill}" text-anchor="${a || 'start'}">${t}</text>`;
+const ani = (attr, from, to, dur, delay = 0, extra = '') => `<animate attributeName="${attr}" from="${from}" to="${to}" dur="${dur}s" begin="${delay}s" fill="freeze" ${extra}/>`;
+const SCENES = {
+  logo: () => `${bgS}<image href="/email/logo.png" x="170" y="130" width="300" height="73" opacity="0">${ani('opacity', 0, 1, .8)}${ani('y', 150, 130, .8)}</image>${T(320, 250, 18, 'Welcome to the team', 600, '#9a9aa6', 'middle')}`,
+  shows: () => `${bgS}${T(40, 60, 24, '8 shows a year. 2 every season.')}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<g opacity="0">${ani('opacity', 0, 1, .4, .3 + i * .25)}<rect x="${40 + i * 72}" y="140" width="60" height="110" rx="10" fill="${i < 2 ? '#ff2d2d' : '#1c1c23'}"/>${T(70 + i * 72, 200, 18, i + 1, 700, '#fff', 'middle')}</g>`).join('')}${T(40, 300, 16, '2,000–3,000 car fans at every show', 600, '#9a9aa6')}`,
+  values: () => `${bgS}${T(40, 60, 24, 'How we work')}${['Show up on time and in TORQ black', 'Treat every guest like a VIP', 'Never share sponsor prices or numbers publicly'].map((t, i) => `<g opacity="0">${ani('opacity', 0, 1, .5, .4 + i * .7)}<circle cx="58" cy="${130 + i * 70}" r="16" fill="#ff2d2d"/><path d="M50 ${130 + i * 70}l6 6 10-11" stroke="#fff" stroke-width="3" fill="none"/>${T(90, 137 + i * 70, 19, t, 600)}</g>`).join('')}`,
+  hub: () => `${bgS}${T(40, 60, 24, 'Your Team Hub')}<rect x="40" y="95" width="560" height="220" rx="18" fill="#15151a" stroke="#2a2a33"/>${['Schedule', 'Tasks', 'Trainings', 'Clock in'].map((t, i) => `<g>${T(70, 145 + i * 45, 18, t, 600, i === 3 ? '#fff' : '#9a9aa6')}</g>`).join('')}<circle cx="470" cy="205" r="56" fill="#ff2d2d"><animate attributeName="r" values="56;64;56" dur="1.4s" repeatCount="indefinite"/></circle>${T(470, 212, 18, 'CLOCK IN', 800, '#fff', 'middle')}`,
+  scan: () => `${bgS}${T(40, 60, 24, 'Scan every pass at the door')}<rect x="80" y="90" width="150" height="240" rx="22" fill="#15151a" stroke="#3a3a44" stroke-width="3"/><rect x="105" y="130" width="100" height="100" rx="8" fill="#fff"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${115 + (i % 3) * 28}" y="${140 + Math.floor(i / 2) * 28}" width="20" height="20" fill="#000"/>`).join('')}<line x1="105" x2="205" y1="135" y2="135" stroke="#ff2d2d" stroke-width="3">${ani('y1', 135, 225, 1.2, 0, 'repeatCount="indefinite"')}${ani('y2', 135, 225, 1.2, 0, 'repeatCount="indefinite"')}</line><g opacity="0">${ani('opacity', 0, 1, .4, 1.4)}<circle cx="430" cy="210" r="70" fill="#2ee59d"/><path d="M398 210l22 22 42-46" stroke="#04140c" stroke-width="10" fill="none" stroke-linecap="round"/>${T(430, 320, 18, 'Green = let them in', 700, '#2ee59d', 'middle')}</g>`,
+  red: () => `${bgS}${T(40, 60, 24, 'Red? Don’t argue. Get a lead.')}<circle cx="200" cy="200" r="70" fill="#ff2d2d" opacity="0">${ani('opacity', 0, 1, .4, .2)}</circle><path d="M175 175l50 50M225 175l-50 50" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0">${ani('opacity', 0, 1, .4, .3)}</path><g opacity="0">${ani('opacity', 0, 1, .5, 1)}${T(310, 185, 19, 'Already used or wrong show', 600)}${T(310, 220, 19, 'Smile, then wave over a lead', 600, '#9a9aa6')}</g>`,
+  pricing: () => `${bgS}${T(40, 60, 24, 'Three packages. Lead with Turbo.')}${[['Ignition', '$635', '1 show · booth'], ['Turbo', '$1,200', '2 shows · ticket offer + leads'], ['Redline', '$5,200', 'All 8 shows · everything']].map((p, i) => `<g opacity="0">${ani('opacity', 0, 1, .5, .3 + i * .5)}<rect x="${40 + i * 192}" y="${i === 1 ? 95 : 115}" width="176" height="${i === 1 ? 210 : 190}" rx="16" fill="${i === 1 ? '#2a0f0f' : '#15151a'}" stroke="${i === 1 ? '#ff2d2d' : '#2a2a33'}" stroke-width="2"/>${T(128 + i * 192, 155 + (i === 1 ? -20 : 0), 17, p[0], 700, '#9a9aa6', 'middle')}${T(128 + i * 192, 210 + (i === 1 ? -20 : 0), 34, p[1], 700, '#fff', 'middle')}${T(128 + i * 192, 250 + (i === 1 ? -20 : 0), 12, p[2], 600, '#9a9aa6', 'middle')}</g>`).join('')}`,
+  offer: () => `${bgS}${T(40, 60, 24, 'The pitch: your offer in every ticket')}<rect x="220" y="90" width="200" height="250" rx="26" fill="#15151a" stroke="#3a3a44" stroke-width="3"/>${T(320, 140, 14, 'Ticket confirmed', 700, '#2ee59d', 'middle')}<g opacity="0">${ani('opacity', 0, 1, .4, .6)}${ani('transform', '0 30', '0 0', .5, .6, 'attributeType="XML" type="translate"')}<rect x="240" y="170" width="160" height="70" rx="12" fill="#ff2d2d"/>${T(320, 200, 14, 'YOUR BRAND', 800, '#fff', 'middle')}${T(320, 222, 13, '15% off a detail', 600, '#fff', 'middle')}</g>${T(320, 290, 12, 'Every buyer sees it', 600, '#9a9aa6', 'middle')}`,
+  call: () => `${bgS}${T(40, 60, 24, 'Every call, log what happened')}${['Contacted', 'Follow up', 'Interested', 'Onboarded'].map((t, i) => `<g opacity="0">${ani('opacity', 0, 1, .4, .3 + i * .45)}<rect x="${40 + i * 145}" y="160" width="130" height="54" rx="27" fill="${i === 3 ? '#2ee59d' : '#1c1c23'}" stroke="#3a3a44"/>${T(105 + i * 145, 193, 15, t, 700, i === 3 ? '#04140c' : '#fff', 'middle')}</g>`).join('')}${T(40, 290, 16, 'Add a note and when to follow up. Wali sees your progress.', 600, '#9a9aa6')}`,
+};
+// A simple animated list scene for quick lessons: title, then points that appear one by one.
+const B = (title, items) => () => `${bgS}${T(40, 60, 24, title)}${items.map((t, i) => `<g opacity="0">${ani('opacity', 0, 1, .5, .4 + i * .8)}<circle cx="58" cy="${130 + i * 70}" r="16" fill="#ff2d2d"/>${T(58, 137 + i * 70, 15, i + 1, 800, '#fff', 'middle')}${T(90, 137 + i * 70, 19, t, 600)}</g>`).join('')}`;
+const TOPICS = { start: 'Getting started', show: 'Show day', sales: 'Sponsor sales', media: 'Photos & social', lead: 'Running a show' };
+const TRAININGS = [
+  { id: 'welcome', topic: 'start', name: 'Welcome to TORQ', mins: 3, scenes: [['logo', 'Welcome to TORQ. Here’s everything you need for your first week.'], ['shows', 'We run 8 ultra-premium car shows a year, two every season, for 2,000 to 3,000 fans each.'], ['values', 'Three rules we never break. Follow these and you’ll do great.']],
+    quiz: ['How many shows does TORQ run a year?', ['4', '8', '12'], 1] },
+  { id: 'hubuse', topic: 'start', name: 'Using the Team Hub', mins: 2, scenes: [['hub', 'The Team Hub is home base: your schedule, tasks, trainings and clock in.'], [B('Every shift', ['Check your schedule', 'Clock in when you arrive', 'Clock out before you leave']), 'Clock in when you arrive and out before you leave. Your hours come from this.']],
+    quiz: ['When do you clock in?', ['When you arrive for your shift', 'At the end of the day', 'Never'], 0] },
+  { id: 'checkin', topic: 'show', name: 'Show-day check-in', mins: 4, scenes: [['scan', 'Open Check-In and scan the QR code on every guest’s pass.'], ['red', 'A red screen means the pass was used or is for another show. Stay calm and wave over a lead.']],
+    quiz: ['The scanner shows red. What do you do?', ['Let them in anyway', 'Wave over a lead', 'Ask them to leave'], 1] },
+  { id: 'parking', topic: 'show', name: 'Parking show cars', mins: 3, scenes: [[B('Parking show cars', ['Scan the car’s pass first', 'Walk them to their spot', 'VIP cars get the front row']), 'Scan the pass, walk them to their spot, and send VIP cars to the front row.'], [B('Keep it safe', ['Walking pace only', 'No revving or burnouts', 'Guests stay clear of moving cars']), 'Walking pace only. Anyone revving or doing burnouts gets a lead.']],
+    quiz: ['Where do VIP cars park?', ['Anywhere open', 'The front row', 'The back lot'], 1] },
+  { id: 'sales', topic: 'sales', name: 'Selling sponsorships', mins: 4, scenes: [['pricing', 'We sell three packages: Ignition, Turbo and Redline. Most businesses fit Turbo, so lead with it. Prices stay private, so never post them.'], ['offer', 'The pitch: their offer shows up for every ticket buyer right after checkout, and they see the results in TORQ Business.'], ['call', 'After every call, log it in Sponsor sales: what happened, a quick note, and when to follow up.'], [B('Emailing your leads', ['Open the Email Center', 'Pick a Sponsors template', 'Add your leads, preview, send']), 'To email your leads, open the Email Center, pick a Sponsors template, add your leads, check the preview, then send.']],
+    quiz: ['Which package do you lead with?', ['Ignition', 'Turbo', 'Redline'], 1] },
+  { id: 'onboard', topic: 'sales', name: 'Signing up a new sponsor', mins: 4, scenes: [[B('They said yes', ['Mark the lead Onboarded', 'Note their package and seasons', 'Tell Wali so he sends the agreement']), 'When they say yes, mark the lead Onboarded in Sponsor sales, note their package and seasons, and tell Wali. He sends their agreement.'], [B('Agreement and logo', ['They get an email to sign', 'They confirm a code and draw their signature', 'Then they upload their logo']), 'They get an email to sign. They confirm a code, draw their signature, then upload their logo right there.'], [B('Logging into TORQ Business', ['They get a TORQ Business login email', 'They set a password', 'Then turn on two-step sign-in']), 'Next they get a TORQ Business login email. They set a password at business.torqevents.com, then turn on two-step sign-in.'], [B('Inside TORQ Business', ['Their sponsorship and documents', 'Their ticket offer', 'Their leads and results']), 'Inside TORQ Business they see their sponsorship and documents, set up their ticket offer, and track their leads and results.'], [B('Never promise', ['Exclusivity in their category', 'Prices other than ours', 'Discounts without Wali’s OK']), 'Never promise a sponsor exclusivity, different prices, or a discount without Wali’s OK.']],
+    quiz: ['A new sponsor asks where to sign in. What do you tell them?', ['business.torqevents.com', 'The Team Hub', 'Instagram'], 0] },
+  { id: 'shoot', topic: 'media', name: 'Shooting a TORQ show', mins: 3, scenes: [[B('Your shot list', ['Hero shots of the top builds', 'Crowd and energy', 'Every sponsor booth']), 'Get hero shots of the top builds, the crowd, and every sponsor’s booth.']],
+    quiz: ['Whose booths must you shoot?', ['Only big sponsors', 'Every sponsor', 'None'], 1] },
+  { id: 'posting', topic: 'media', name: 'Posting and tagging', mins: 2, scenes: [[B('Before you post', ['Tag @thetorqevents', 'Tag the car owner and sponsors', 'No other brands’ logos front and center']), 'Tag TorqEvents, the car owner and sponsors on everything you post.']],
+    quiz: ['What do you tag on every post?', ['@thetorqevents', 'Nothing', 'Your personal page only'], 0] },
+  { id: 'volbasics', topic: 'start', name: 'Volunteer basics', mins: 2, scenes: [[B('On show day', ['Stay with your team lead', 'Wear your TORQ shirt', 'Ask before you post anything']), 'Stay with your team lead, wear your TORQ shirt, and ask before you post.'], [B('School comes first', ['Keep your grades up', 'If they slip, you take a break', 'Come back when they recover']), 'School comes first. If your grades slip, you take a break until they recover.']],
+    quiz: ['Who do you stay with on show day?', ['Your friends', 'Your team lead', 'Anyone'], 1] },
+  { id: 'leading', topic: 'lead', name: 'Running show day', mins: 4, scenes: [[B('Your morning', ['Brief every team at setup', 'Check the clock-ins', 'Walk the sponsor booths']), 'Brief every team at setup, check who clocked in, and walk the sponsor booths.']],
+    quiz: ['What do you do first at setup?', ['Brief every team', 'Post on Instagram', 'Leave early'], 0] },
+];
+
+const VO_DUR = {'checkin-0':3.31,'checkin-1':5.32,'hubuse-0':4.00,'hubuse-1':3.96,'leading-0':4.00,'onboard-0':7.63,'onboard-1':5.71,'onboard-2':7.60,'onboard-3':6.84,'onboard-4':5.49,'parking-0':4.48,'parking-1':4.00,'posting-0':3.84,'sales-0':8.37,'sales-1':6.26,'sales-2':5.23,'sales-3':6.55,'shoot-0':3.86,'volbasics-0':3.86,'volbasics-1':4.27,'welcome-0':3.43,'welcome-1':6.31,'welcome-2':3.45};                  // seconds of narration per part; each part plays at least 6.5 s
+const TR = { boot: null, top: 'all', voice: true, play: null };
+async function tapi(path, body) { const r = await fetch('/api/train/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.'); return j; }
+const trOf = id => TRAININGS.find(t => t.id === id);
+const trThumb = tr => `<svg viewBox="0 0 ${W} ${H}">${(typeof tr.scenes[0][0] === 'function' ? tr.scenes[0][0]() : SCENES[tr.scenes[0][0]]()).replace(/<animate[^>]*\/>/g, '').replace(/opacity="0"/g, '')}</svg>`;
+const trDue = d => d ? fmt(d + 'T12:00:00', { month: 'short', day: 'numeric' }) : '';
+function trStop() { if (TR.play) { clearInterval(TR.play.timer); TR.play.au.pause(); TR.play = null; } }
+async function trainings() {
+  trStop();
+  try { TR.boot = await tapi('boot'); } catch (e) { $('#main').innerHTML = header('Team', 'Trainings', esc(e.message)); return; }
+  const want = sub(); if (want && trOf(want)) return trPlayer(want);
+  const B0 = TR.boot, mine = B0.mine.filter(m => trOf(m.training_id));
+  const card = m => { const t = trOf(m.training_id), done = !!m.done_at; return `<a class="tcard" href="#/trainings/${t.id}"><div class="thumb">${trThumb(t)}<span class="tplay">${I.train}</span></div><div class="b"><b>${esc(t.name)}</b><span class="muted small">${t.mins} min · ${t.scenes.length} part${t.scenes.length > 1 ? 's' : ''}</span><span class="small" style="color:${done ? 'var(--ok)' : m.due ? 'var(--warn)' : 'var(--dim)'};font-weight:700">${done ? '✓ Done ' + fmt(m.done_at, { month: 'short', day: 'numeric' }) : m.due ? 'Finish by ' + trDue(m.due) : 'Not started'}</span></div></a>`; };
+  const doneN = mine.filter(m => m.done_at).length;
+  const mineHtml = mine.length ? `<div class="tgrid">${mine.sort((a, b) => !!a.done_at - !!b.done_at).map(card).join('')}</div>` : `<div class="card"><p class="empty">No trainings assigned to you yet.</p></div>`;
+  if (!B0.me.admin) { $('#main').innerHTML = header('Team', 'My trainings', 'The trainings assigned to you. Each one is a short narrated video and one quick question.', mine.length ? `<span class="pill">${doneN} of ${mine.length} done</span>` : '') + mineHtml; return; }
+  const team = B0.team.filter(p => p.id !== S.me.id), has = (uid, tid) => B0.assigned.find(a => a.user_id === uid && a.training_id === tid);
+  const list = TRAININGS.filter(t => TR.top === 'all' || t.topic === TR.top);
+  $('#main').innerHTML = header('Team', 'Trainings', 'One library for the whole team. Each training covers one job. Assign any training to anyone, based on what you want them doing. New team members get the Getting started trainings, plus the ones for their role, automatically.', `<button class="btn red" id="tas">${I.plus} Assign trainings</button>`) + `
+    <div class="seg sm" style="margin-bottom:14px;flex-wrap:wrap"><button class="${TR.top === 'all' ? 'on' : ''}" data-top="all">All ${TRAININGS.length}</button>${Object.entries(TOPICS).map(([k, n]) => `<button class="${TR.top === k ? 'on' : ''}" data-top="${k}">${n} ${TRAININGS.filter(t => t.topic === k).length}</button>`).join('')}</div>
+    <div class="tlay"><div class="card" style="margin:0"><h2 style="margin-top:0">Library</h2>${list.map(t => { const w = team.filter(p => has(p.id, t.id)); return `<div class="row trow"><a class="tmini" href="#/trainings/${t.id}">${trThumb(t)}</a><div class="t"><b>${esc(t.name)}</b><span>${TOPICS[t.topic]} · ${t.mins} min · ${w.length ? 'Assigned to ' + w.map(p => esc(p.name.split(' ')[0])).join(', ') : 'Not assigned yet'}</span></div><span style="display:flex;gap:6px;flex:none"><a class="btn sm ghost" href="#/trainings/${t.id}">Watch</a><button class="btn sm" data-tto="${t.id}">Assign</button></span></div>`; }).join('')}</div>
+    <div class="card" style="margin:0"><h2 style="margin-top:0">People</h2><p class="muted small" style="margin:-6px 0 6px">Who has what, and how far along they are.</p>${team.map(p => { const a = B0.assigned.filter(x => x.user_id === p.id && trOf(x.training_id)), d = a.filter(x => x.done_at).length; return `<div class="row"><div class="t"><b>${esc(p.name)}</b><span>${a.length ? a.map(x => (x.done_at ? '✓ ' : '') + esc(trOf(x.training_id).name)).join(', ') : 'No trainings yet'}</span><div class="tbar"><i style="width:${a.length ? d / a.length * 100 : 0}%"></i></div></div><span class="small muted" style="flex:none">${a.length ? d + '/' + a.length : ''}</span><button class="btn sm ghost" data-tfor="${p.id}">Edit</button></div>`; }).join('') || '<p class="empty">No team members yet.</p>'}</div></div>
+    ${mine.length ? `<h2 style="margin:26px 0 12px">My trainings</h2>${mineHtml}` : ''}`;
+  $$('[data-top]').forEach(b => b.onclick = () => { TR.top = b.dataset.top; trainings(); });
+  $('#tas').onclick = () => trAssign(team[0] && team[0].id);
+  $$('[data-tfor]').forEach(b => b.onclick = () => trAssign(b.dataset.tfor));
+  $$('[data-tto]').forEach(b => b.onclick = () => trAssignTo(b.dataset.tto));
+}
+const trDueField = () => `<label class="lbl" style="margin-top:12px">Finish by (optional)</label><input class="in" type="date" id="tdue" value="${addDays(todayET(), 7)}">`;
+// Pick a person, then tick the trainings for the jobs you want them doing.
+function trAssign(uid) {
+  const team = TR.boot.team.filter(p => p.id !== S.me.id);
+  if (!team.length) return toast('Add team members first.', true);
+  modal(`<h2>Assign trainings</h2><p class="muted small" style="margin:-6px 0 12px">Tick the trainings for the jobs you want them doing. They get one email listing the new ones.</p>
+    <label class="lbl">Who</label><select class="in" id="tw">${team.map(p => `<option value="${p.id}" ${p.id === uid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><div id="tl"></div>${trDueField()}
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="tgo">Assign and email them</button></div>`, m => {
+    const draw = () => { const w = $('#tw', m).value, a = TR.boot.assigned.filter(x => x.user_id === w); $('#tl', m).innerHTML = Object.entries(TOPICS).map(([k, n]) => `<p class="lbl" style="margin:14px 0 4px">${n}</p>` + TRAININGS.filter(t => t.topic === k).map(t => { const x = a.find(y => y.training_id === t.id); return `<label class="chk"><input type="checkbox" value="${t.id}" ${x ? 'checked' : ''} ${x && x.done_at ? 'disabled' : ''}> ${esc(t.name)} <span class="muted small">· ${t.mins} min${x && x.done_at ? ' · done' : ''}</span></label>`; }).join('')).join(''); };
+    $('#tw', m).onchange = draw; draw();
+    $('#tgo', m).onclick = async () => {
+      const b = $('#tgo', m); b.disabled = true;
+      try { const w = $('#tw', m).value, r = await tapi('assign', { user_id: w, ids: $$('#tl input:checked', m).map(x => x.value), due: $('#tdue', m).value }); close(m); toast(r.added ? `Assigned. ${r.emailed ? 'We emailed them.' : 'The email didn’t send.'}` : 'Saved'); trainings(); }
+      catch (e) { toast(e.message, true); b.disabled = false; }
+    };
+  });
+}
+// Pick a training, then tick everyone who should take it.
+function trAssignTo(tid) {
+  const t = trOf(tid), team = TR.boot.team.filter(p => p.id !== S.me.id);
+  modal(`<h2>Assign “${esc(t.name)}”</h2><p class="muted small" style="margin:-6px 0 12px">Tick everyone who’ll be doing this job.</p><div id="tp">${team.map(p => { const x = TR.boot.assigned.find(a => a.user_id === p.id && a.training_id === tid); return `<label class="chk"><input type="checkbox" value="${p.id}" ${x ? 'checked' : ''} ${x && x.done_at ? 'disabled' : ''}> ${esc(p.name)}${x && x.done_at ? ' <span class="muted small">· done</span>' : ''}</label>`; }).join('')}</div>${trDueField()}
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="tgo">Assign and email them</button></div>`, m => {
+    $('#tgo', m).onclick = async () => {
+      const b = $('#tgo', m); b.disabled = true; const on = new Set($$('#tp input:checked', m).map(x => x.value)); let n = 0;
+      try {
+        for (const p of team) {
+          const cur = TR.boot.assigned.filter(a => a.user_id === p.id).map(a => a.training_id), had = cur.includes(tid);
+          if (on.has(p.id) === had) continue;
+          await tapi('assign', { user_id: p.id, ids: on.has(p.id) ? [...cur, tid] : cur.filter(x => x !== tid), due: $('#tdue', m).value }); n++;
+        }
+        close(m); toast(n ? 'Saved. Anyone newly assigned got an email.' : 'No changes'); trainings();
+      } catch (e) { toast(e.message, true); b.disabled = false; }
+    };
+  });
+}
+function trPlayer(id) {
+  trStop();
+  const tr = trOf(id), mine = TR.boot.mine.find(m => m.training_id === id);
+  const durs = tr.scenes.map((s, i) => Math.max(6.5, (VO_DUR[id + '-' + i] || 0) + 1) * 1000), starts = durs.map((d, i) => durs.slice(0, i).reduce((a, b) => a + b, 0)), total = durs.reduce((a, b) => a + b, 0);
+  $('#main').innerHTML = `<a class="btn sm ghost" href="#/trainings" style="margin-bottom:14px">← Trainings</a>${header('Training', esc(tr.name), `${tr.mins} minutes · ${tr.scenes.length} part${tr.scenes.length > 1 ? 's' : ''} · narrated. Pause anytime.`)}
+    <div class="tplay-l"><div><div class="player"><div class="stage" id="stg"></div><div class="cap" id="cap" aria-live="polite"></div><div class="ctrl"><button class="pp" id="pp" aria-label="Pause">❚❚</button><button class="pp" id="vo" aria-label="Voiceover" title="Voiceover">${TR.voice ? '🔊' : '🔇'}</button><div class="tbar" style="flex:1;margin:0"><i id="pb"></i></div><span class="small muted" id="tm">0:00</span></div></div>
+      <div class="chap" id="ch">${tr.scenes.map((s, i) => `<button data-i="${i}">Part ${i + 1}</button>`).join('')}</div></div>
+      <div class="card" id="qz" style="margin:0"><h2 style="margin-top:0">Quick check</h2>${mine && mine.done_at ? `<p class="small" style="color:var(--ok);font-weight:700">✓ You finished this ${fmt(mine.done_at, { month: 'short', day: 'numeric' })}.</p>` : ''}<p class="muted small" id="qq">Unlocks when the video ends.</p><div class="q">${tr.quiz[1].map((o, i) => `<button disabled data-a="${i}">${esc(o)}</button>`).join('')}</div></div></div>`;
+  const P = TR.play = { i: 0, t: 0, on: true, timer: null, au: new Audio() };
+  const say = i => { P.au.pause(); if (!TR.voice) return; P.au.src = `/train/vo/${tr.id}-${i}.mp3`; P.au.currentTime = 0; if (P.on) P.au.play().catch(() => {}); };
+  const show = i => { P.i = i; P.t = starts[i]; const [k, cap] = tr.scenes[i]; $('#stg').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${typeof k === 'function' ? k() : SCENES[k]()}</svg>`; $('#cap').textContent = cap; $$('#ch button').forEach((b, j) => b.classList.toggle('on', j === i)); if (!P.on) $('#stg svg').pauseAnimations(); say(i); };
+  const unlock = () => { $('#qq').textContent = tr.quiz[0]; $$('#qz [data-a]').forEach(b => { b.disabled = false; b.onclick = async () => {
+    $$('#qz [data-a]').forEach(x => x.classList.remove('no'));
+    let r; try { r = await tapi('done', { id: tr.id, answer: +b.dataset.a }); } catch (e) { return toast(e.message, true); }
+    if (r.correct) { b.classList.add('ok'); $$('#qz [data-a]').forEach(x => x.disabled = true); $('#qz').insertAdjacentHTML('beforeend', '<p style="color:var(--ok);font-weight:700;margin:12px 0 0">Correct. Training complete.</p>'); }
+    else { b.classList.add('no'); toast('Not quite. Try again, or replay the video.', true); }
+  }; }); };
+  show(0);
+  P.timer = setInterval(() => {
+    if (!P.on) return; P.t += 200;
+    $('#pb').style.width = Math.min(100, P.t / total * 100) + '%';
+    const s = Math.round(P.t / 1000); $('#tm').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (P.t >= total) { P.on = false; clearInterval(P.timer); $('#pp').textContent = '▶'; unlock(); return; }
+    const ni = starts.findIndex((st, j) => P.t >= st && P.t < st + durs[j]); if (ni !== P.i && ni >= 0) show(ni);
+  }, 200);
+  $('#pp').onclick = () => { if (P.t >= total) return trPlayer(id); P.on = !P.on; $('#pp').textContent = P.on ? '❚❚' : '▶'; const sv2 = $('#stg svg'); sv2 && (P.on ? sv2.unpauseAnimations() : sv2.pauseAnimations()); if (TR.voice && P.au.src) { P.on ? P.au.play().catch(() => {}) : P.au.pause(); } };
+  $('#vo').onclick = () => { TR.voice = !TR.voice; $('#vo').textContent = TR.voice ? '🔊' : '🔇'; if (TR.voice) { P.au.src = `/train/vo/${tr.id}-${P.i}.mp3`; P.au.currentTime = Math.max(0, (P.t - starts[P.i]) / 1000); if (P.on) P.au.play().catch(() => {}); } else P.au.pause(); };
+  $$('#ch button').forEach(b => b.onclick = () => show(+b.dataset.i));
+}
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/trainings/')) trStop(); });
 
 /* ---------- modal ---------- */
 function modal(html, bind) {

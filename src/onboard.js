@@ -1,4 +1,5 @@
 // Careers onboarding for TorqEvents (Team Hub → Hiring).
+import { assignStarter } from './trainings.js';
 //
 // The team picks a position (its saved contract setup fills in pay, commission, probation and duties),
 // adjusts anything for this person, picks the documents, signs once for TorqEvents and sends one email.
@@ -214,6 +215,7 @@ async function makeAccount(env, p, o) {
   const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
   if (!up.ok) return { error: 'Couldn’t save their team profile: ' + (await up.text()).slice(0, 160) };
   if (p.id) await run(env, 'UPDATE hire_packets SET account_id = ? WHERE id = ?', userId, p.id);
+  try { await assignStarter(env, userId, name, p.role); } catch (e) {} // Getting started trainings, plus the ones for their role
   const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email, redirect_to: `${portal(env)}/?welcome=1` }) });
   const gj = gl.ok ? await gl.json() : {};
   return { id: userId, link: gj.action_link || (gj.properties && gj.properties.action_link) || '' };
