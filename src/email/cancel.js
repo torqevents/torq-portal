@@ -1,13 +1,17 @@
-import { json, requireTeam } from '../lib/server.js';
+import { json, requireTeam, emailScope } from '../lib/server.js';
 
 // POST { ids: [email_log ids] } -> cancels scheduled emails that haven't gone out yet.
 // Emails are queued in batches; cancelling one cancels its whole batch (the people sent together).
 export async function onRequestPost({ request, env }) {
-  if (!(await requireTeam(request, env))) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  const me = await requireTeam(request, env);
+  if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  const scope = await emailScope(env, me);
+  if (!scope) return json({ error: 'You don’t have access to the Email Center.' }, 403);
+  const mine = scope === 'sponsors' ? ' AND sent_by = ?' : '';
   const { ids = [] } = await request.json().catch(() => ({}));
   const list = ids.slice(0, 500).map(Number).filter(Boolean);
   if (!list.length) return json({ error: 'Nothing to cancel.' }, 400);
-  const r = await env.DB.prepare(`SELECT DISTINCT resend_id FROM email_log WHERE status = 'scheduled' AND id IN (${list.map(() => '?').join(',')})`).bind(...list).all();
+  const r = await env.DB.prepare(`SELECT DISTINCT resend_id FROM email_log WHERE status = 'scheduled'${mine} AND id IN (${list.map(() => '?').join(',')})`).bind(...(mine ? [me.id] : []), ...list).all();
   let cancelled = 0; const failed = [];
   for (const row of r.results || []) {
     const ref = row.resend_id || '';

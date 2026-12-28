@@ -22,7 +22,7 @@ import * as tix from './tickets.js';
 import * as shows from './shows.js';
 import * as biz from './business.js';
 import { runTicketJobs } from './tickets-mail.js';
-import { json } from './lib/server.js';
+import { json, requireTeam, emailScope } from './lib/server.js';
 
 // Each public form keeps its own link; portal.torqevents.com is the employee portal.
 const SITES = {
@@ -118,6 +118,8 @@ export default {
 
     // Subscribers, campaigns and campaign images
     if (p === '/api/subscribe' && request.method === 'POST') return audience.subscribe(c);
+    // Subscriber lists and campaigns are for people with full Email Center access only.
+    if ((p.startsWith('/api/subscribers') || p === '/api/campaigns') && (await emailScope(env, await requireTeam(request, env))) !== 'all') return json({ error: 'You don’t have access to subscriber lists and campaigns.' }, 403);
     if (p === '/api/subscribers') return audience.listSubs(c);
     if (p === '/api/subscribers/import' && request.method === 'POST') return audience.importSubs(c);
     if (p === '/api/subscribers/remove' && request.method === 'POST') return audience.removeSubs(c);

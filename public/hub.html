@@ -172,6 +172,8 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 .rvbody{position:relative;user-select:none;-webkit-user-select:none}.rvbody .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(255,77,85,.16);font-weight:800;font-size:20px;transform:rotate(-18deg);text-align:center}
 @media(max-width:900px){.agbody{grid-template-columns:1fr;overflow:auto}.agform{border-right:0;overflow:visible}.agprev{height:80vh}.permg{grid-template-columns:1fr}}
 @media(max-width:560px){.agform .form,.fgrid{grid-template-columns:1fr}.pkrow{grid-template-columns:1fr}.kv2{grid-template-columns:1fr;gap:2px}}
+.fbox{position:relative;margin:4px 0 8px}.fbox .fq{padding:9px 11px;font-size:14px}.fres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);overflow:hidden}.fres:empty{display:none}.fres button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}.fres button:hover,.fres button:focus{background:var(--panel2)}
+@media(max-width:960px){.mside .fbox{min-width:200px;margin:0}}
 </style>
 </head>
 <body>
@@ -280,7 +282,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people'], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
+  ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people', true], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -623,6 +625,7 @@ function punchModal(p) {
 
 /* ---------- People ---------- */
 function people() {
+  if (!S.me.admin) { location.hash = '#/'; return; } // the team directory is for admins only
   const t = todayET();
   $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Manage logins and permissions in Team &amp; permissions.', S.me.admin ? `<a class="btn" href="/">Team &amp; permissions</a>` : '') +
     `<div class="card">${S.team.map(p => { const away = awayNow(p.id), on = S.data.punches.find(x => x.user_id === p.id && !x.clock_out), next = S.data.shifts.find(s => s.user_id === p.id && s.published && new Date(s.ends_at) > new Date());
@@ -676,7 +679,7 @@ async function messages() {
     C.cur = recent ? (recent.kind === 'dm' ? 'dm:' + recent.members.find(x => x !== S.me.id) : recent.id) : (people[0] ? 'dm:' + people[0].id : null);
   }
   const head = header('Team', 'Messages', `Direct messages and group chats. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, `<button class="btn" id="newg">${I.plus} New group</button>`);
-  if (!C.cur) { $('#main').innerHTML = head + '<div class="card"><p class="empty">No teammates yet.</p></div>'; $('#newg').onclick = () => groupModal(); return; }
+  if (!C.cur) { $('#main').innerHTML = head + `<div class="card" style="max-width:520px"><h2 style="margin-top:0">Start a conversation</h2><p class="muted small" style="margin:-4px 0 12px">Type a teammate’s name to message them.</p>${findBox('dm', 'Search a teammate’s name')}</div>`; $('#newg').onclick = () => groupModal(); $('.fq').focus(); return; }
   const isDm = C.cur.startsWith('dm:');
   const other = isDm ? (C.cur.split(':').length === 2 ? C.cur.slice(3) : C.cur.split(':').slice(1).find(x => x !== S.me.id)) : null;
   const key = isDm ? dmKey(other) : C.cur;
@@ -691,7 +694,8 @@ async function messages() {
   <div class="msgw">
     <div class="mside">
       ${groups.length ? `<div class="mlbl">Group chats</div>${groups.map(g => `<a class="ch ${key === g.id ? 'on' : ''}" href="#/messages/${encodeURIComponent(g.id)}"><span class="gav">${I.people}</span>${esc(gName(g))}${g.unread ? `<span class="u">${g.unread}</span>` : ''}</a>`).join('')}` : ''}
-      <div class="mlbl">Direct messages</div>${sortedPeople.map(dmRow).join('')}
+      ${findBox('dm', 'Find a teammate')}
+      <div class="mlbl">Direct messages</div>${sortedPeople.filter(p => S.me.admin || lastOf(p) || dmKey(p.id) === key).map(dmRow).join('') || '<p class="muted small" style="margin:6px 8px">Search a name above to start a conversation.</p>'}
     </div>
     <div class="mmain">
       <div class="mhead"><div style="min-width:0"><h2>${isDm ? esc(op.name) : esc(gName(c))}</h2><div class="muted small">${isDm ? `${op.online ? 'Online' : 'Away'} · ${op.on_clock ? 'On the clock' : 'Clocked out'} · ${localTime(op.tz)}${op.tz !== ET ? ' in ' + esc(city(op.tz)) : ' ET'}` : c.members.map(x => esc((cperson(x).name || '').split(' ')[0])).join(', ')}</div></div>
@@ -788,13 +792,38 @@ function drawComposer(c, isDm, other) {
     btn.disabled = false; mi.focus();
   };
 }
+/* Find a teammate by name. Non-admins don't get a team list: typing at least 2 letters is the only way to find someone. */
+const findBox = (mode, ph) => `<div class="fbox" data-mode="${mode}"><input class="in fq" placeholder="${ph || 'Search a teammate’s name'}" autocomplete="off" aria-label="${ph || 'Search a teammate’s name'}"><div class="fres"></div></div>`;
+const pickLabel = (p, on) => `<label class="chk"><input type="checkbox" value="${p.id}" ${on ? 'checked' : ''}> ${esc(p.name)}${p.tz && p.tz !== ET ? ` <span class="muted small">· in ${esc(city(p.tz))}</span>` : ''}</label>`;
+// The people list for a picker: admins see everyone; others see people they already chat with, plus a search box.
+const pickList = (pre, exclude = []) => { const base = C.st.people.filter(p => p.id !== S.me.id && !exclude.includes(p.id)); return `<div class="pickl">${base.map(p => pickLabel(p, pre.includes(p.id))).join('')}</div>${S.me.admin ? '' : findBox('pick', 'Search a name to add someone')}`; };
+document.addEventListener('input', e => {
+  const inp = e.target.closest && e.target.closest('.fq'); if (!inp) return;
+  const box = inp.closest('.fbox'), out = $('.fres', box), q = inp.value.trim();
+  clearTimeout(box._t);
+  if (q.length < 2) { out.innerHTML = ''; return; }
+  box._t = setTimeout(async () => {
+    let r; try { r = await capi('people?q=' + encodeURIComponent(q)); } catch (err) { out.innerHTML = `<span class="muted small">${esc(err.message)}</span>`; return; }
+    if (inp.value.trim() !== q) return;
+    out.innerHTML = r.people.length ? r.people.map(p => `<button type="button" data-pid="${p.id}"><i class="odot ${p.online ? 'on' : ''}"></i>${esc(p.name)}</button>`).join('') : '<span class="muted small" style="padding:8px 10px;display:block">No teammate by that name.</span>';
+    $$('[data-pid]', out).forEach(b => b.onclick = () => {
+      const p = r.people.find(x => x.id === b.dataset.pid);
+      if (!C.st.people.find(x => x.id === p.id)) C.st.people.push(p);
+      inp.value = ''; out.innerHTML = '';
+      if (box.dataset.mode === 'dm') { location.hash = '#/messages/' + encodeURIComponent('dm:' + p.id); return; }
+      const list = box.parentElement.querySelector('.pickl');
+      const have = list && list.querySelector(`input[value="${p.id}"]`);
+      if (have) have.checked = true; else if (list) list.insertAdjacentHTML('beforeend', pickLabel(p, true));
+      list && list.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }, 220);
+});
 function groupModal() {
-  const ppl = C.st.people.filter(p => p.id !== S.me.id);
   modal(`<h2>New group chat</h2><p class="muted small" style="margin:-6px 0 12px">Pick two or more people. Only the people in the group can read it.</p>
     <label class="lbl">Name (optional)</label><input class="in" id="gn" placeholder="Show-day crew">
-    <label class="lbl" style="margin-top:12px">People</label><div id="gm">${ppl.map(p => `<label class="chk"><input type="checkbox" value="${p.id}"> ${esc(p.name)}</label>`).join('')}</div>
+    <label class="lbl" style="margin-top:12px">People</label><div id="gm">${pickList([])}</div>
     <div class="mfoot"><span class="muted small" id="gc">0 selected</span><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="gs">Start group</button></div>`, m => {
-    $$('#gm input', m).forEach(x => x.onchange = () => { $('#gc', m).textContent = $$('#gm input:checked', m).length + ' selected'; });
+    $('#gm', m).addEventListener('change', () => { $('#gc', m).textContent = $$('#gm input:checked', m).length + ' selected'; });
     $('#gs', m).onclick = async () => {
       const members = $$('#gm input:checked', m).map(x => x.value);
       if (members.length === 1) { close(m); location.hash = '#/messages/' + encodeURIComponent('dm:' + members[0]); return; }
@@ -804,10 +833,10 @@ function groupModal() {
   });
 }
 function groupSettings(c) {
-  const out = C.st.people.filter(p => !c.members.includes(p.id));
+  const out = S.me.admin ? C.st.people.filter(p => !c.members.includes(p.id)) : [{}];
   modal(`<h2>Group settings</h2><label class="lbl">Name</label><input class="in" id="gn" value="${esc(c.name || '')}" placeholder="${esc(gName({ ...c, name: '' }))}">
     <label class="lbl" style="margin-top:12px">In this group</label><p class="small" style="margin:0">${c.members.map(x => esc(cperson(x).name || '')).join(', ')}</p>
-    ${out.length ? `<label class="lbl" style="margin-top:12px">Add people</label><div id="ga">${out.map(p => `<label class="chk"><input type="checkbox" value="${p.id}"> ${esc(p.name)}</label>`).join('')}</div>` : ''}
+    ${out.length ? `<label class="lbl" style="margin-top:12px">Add people</label><div id="ga">${pickList([], c.members)}</div>` : ''}
     <div class="mfoot"><button class="btn ghost" id="gl">Leave group</button><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="gs">Save</button></div>`, m => {
     $('#gs', m).onclick = async () => { try { await capi('group/update', { id: c.id, name: $('#gn', m).value, add: $$('#ga input:checked', m).map(x => x.value) }); close(m); C.st = await capi('state'); messages(); toast('Saved'); } catch (e) { toast(e.message, true); } };
     $('#gl', m).onclick = async () => { if (!confirmBox('Leave this group? You won’t see new messages.')) return; try { await capi('group/update', { id: c.id, leave: true }); close(m); C.st = await capi('state'); C.cur = null; location.hash = '#/messages'; messages(); } catch (e) { toast(e.message, true); } };
@@ -837,7 +866,7 @@ async function meetings() {
   $$('[data-cancel]').forEach(b => b.onclick = async () => { if (!confirmBox('Cancel this meeting? Everyone invited gets an email.')) return; try { await capi('meeting/cancel', { id: b.dataset.cancel }); toast('Meeting cancelled'); meetings(); } catch (e) { toast(e.message, true); } });
 }
 function invitePicker(pre) {
-  return C.st.people.filter(p => p.id !== S.me.id).map(p => `<label class="chk"><input type="checkbox" value="${p.id}" ${pre.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}${p.tz && p.tz !== ET ? ` <span class="muted small">· in ${esc(city(p.tz))}, <span data-ltz="${esc(p.tz)}"></span> their time</span>` : ''}</label>`).join('');
+  return pickList(pre);
 }
 function startNowModal() {
   modal(`<h2>Start a meeting now</h2><label class="lbl">Title</label><input class="in" id="nt" value="Quick meeting"><label class="lbl" style="margin-top:12px">Who should join? They get an email with a link.</label><div id="ni">${invitePicker([])}</div>
@@ -1222,7 +1251,7 @@ const HR = { boot: null, access: false, apps: [], sel: null, tab: 'applicants', 
 const HR_STAGE = { new: 'New', review: 'Reviewing', interview: 'Interview', accepted: 'Accepted', declined: 'Declined' };
 const HR_PAY = [['unpaid', 'Not paid (volunteer)', '', ''], ['hourly', 'Hourly', '$', 'per hour'], ['show', 'Flat rate per show', '$', 'per show'], ['stipend', 'Flat stipend', '$', 'per month'], ['commission', 'Commission on each lead they convert to a sponsor', '', '%'], ['lead', 'Per qualified lead they bring in', '$', 'per lead'], ['bonus', 'Bonus per sponsor signed', '$', 'per sponsor']];
 const HR_SCHED = ['every two weeks', 'weekly', 'monthly', 'after each show', 'after each sponsor pays'];
-const HR_PERMS = [['Email Center', [['email.send', 'Send emails from the Email Center']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]], ['Team', [['team.view', 'See the team directory']]]];
+const HR_PERMS = [['Email Center', [['email.send', 'Send any email from the Email Center'], ['email.sponsors', 'Send sponsorship emails only']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]], ['Team', [['team.view', 'See the team directory']]]];
 async function oapi(path, body) { const r = await fetch('/api/onboard/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
 async function hiringBoot() { try { HR.boot = await oapi('boot'); HR.access = true; } catch (e) { HR.access = false; } }
 const hrPacket = id => HR.boot.packets.find(p => p.app_id === id);
@@ -1422,7 +1451,7 @@ function signPad(intro, onSign) {
 async function accountModal(a, p) {
   const g = await sb.from('team_groups').select('id,name').order('name'); const groups = g.data || [];
   const pos = hrPos(a.job_title), isSales = /sponsor/i.test(a.job_title);
-  const pre = new Set(['team.view', ...(isSales ? ['sales.leads', 'sponsors.view'] : [])]);
+  const pre = new Set([...(isSales ? ['sales.leads', 'email.sponsors'] : [])]);
   modal(`<h2>Create ${esc(a.full_name.split(' ')[0])}’s team account</h2><p class="muted small" style="margin:-4px 0 12px">They get a branded email to set their password, then turn on two-step sign-in. You can change any of this later in Team & permissions.</p>
     <div class="fgrid"><div><label class="lbl">Name</label><input class="in" id="an" value="${esc(a.full_name)}"></div><div><label class="lbl">Email</label><input class="in" value="${esc(a.email)}" disabled></div>
     <div><label class="lbl">Role</label><select class="in" id="ar"><option value="member">Team member</option>${HR.boot.me.super ? '<option value="admin">Admin</option>' : ''}</select></div><div><label class="lbl">Group (optional)</label><select class="in" id="ag"><option value="">No group</option>${groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div></div>

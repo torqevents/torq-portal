@@ -60,13 +60,17 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); window.torq
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
-let tab = (location.hash.replace('#','') || 'compose'), composer = null; if (!['compose','campaigns','subscribers','log'].includes(tab)) tab = 'compose';
+let tab = (location.hash.replace('#','') || 'compose'), composer = null, SCOPE = 'all', ME = null, TOKEN = ''; if (!['compose','campaigns','subscribers','log'].includes(tab)) tab = 'compose';
 
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.href = '/'; return; }
   const { data: me } = await sb.from('team_profiles').select('id,name,role').eq('id', session.user.id).maybeSingle();
   if (!me) { app.innerHTML = `<div class="gate"><div><h2>No access</h2><p class="muted">This account isn't on the TORQ team.</p></div></div>`; return; }
+  ME = me; TOKEN = session.access_token;
+  try { SCOPE = (await TorqMail.api('/templates')).scope; } catch (e) { SCOPE = null; }
+  if (!SCOPE) { app.innerHTML = `<div class="gate"><div><h2>No access</h2><p class="muted">You don’t have access to the Email Center. Ask an admin to turn it on in Team &amp; permissions.</p></div></div>`; return; }
+  if (SCOPE === 'sponsors' && !['compose', 'log'].includes(tab)) tab = 'compose';
   render();
 }
 
@@ -74,8 +78,8 @@ function render() {
   app.innerHTML = `
     <div class="eyebrow">TORQ Team · Email</div>
     <h1>Email Center</h1>
-    <p class="lede">Send branded TorqEvents emails to one person or a whole list. Every person gets their own email, replies go to support@torqevents.com, and you see the exact email before it sends.</p>
-    <div class="tabs">${[['compose', 'Compose'], ['campaigns', 'Campaigns'], ['subscribers', 'Subscribers'], ['log', 'Sent &amp; scheduled']].map(([v, n]) => `<button data-t="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <p class="lede">${SCOPE === 'sponsors' ? 'Send sponsorship emails to one business or a whole list. You can use the Sponsors templates only. Every business gets its own email, replies go to support@torqevents.com, and you see the exact email before it sends.' : 'Send branded TorqEvents emails to one person or a whole list. Every person gets their own email, replies go to support@torqevents.com, and you see the exact email before it sends.'}</p>
+    <div class="tabs">${(SCOPE === 'sponsors' ? [['compose', 'Compose'], ['log', 'What I’ve sent']] : [['compose', 'Compose'], ['campaigns', 'Campaigns'], ['subscribers', 'Subscribers'], ['log', 'Sent &amp; scheduled']]).map(([v, n]) => `<button data-t="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div id="pane"></div>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
   ({ compose: renderCompose, campaigns: renderCampaigns, subscribers: renderSubscribers, log: renderLog })[tab]();
@@ -86,10 +90,10 @@ async function renderCompose() {
   const pane = $('#pane');
   pane.innerHTML = `
     <div class="aud" style="position:relative"><b>Add people from</b>
-      <button class="btn" data-src="sponsors">Sponsor inquiries</button>
+      ${SCOPE === 'sponsors' ? '<button class="btn" data-src="leads">My sponsor leads</button>' : `<button class="btn" data-src="sponsors">Sponsor inquiries</button>
       <button class="btn" data-src="vehicles">Vehicle submissions</button>
       <button class="btn" data-src="ambassadors">Ambassador applicants</button>
-      <button class="btn" data-src="careers">Job applicants</button>
+      <button class="btn" data-src="careers">Job applicants</button>`}
       <label class="btn" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,.txt" hidden data-csv></label>
       <span class="muted small">or paste emails into the To box.</span>
     </div>
@@ -130,6 +134,8 @@ async function pick(src, btn) {
     ambassadors: () => sb.from('ambassador_applications').select('*').limit(5000),
     careers: () => sb.from('careers_applications').select('*').limit(5000),
     vehicles: () => sb.from('submissions').select('*').limit(5000),
+    // Their own leads from the Sponsor sales tracker that have an email address.
+    leads: async () => { const r = await fetch('/api/sales/leads', { headers: { authorization: 'Bearer ' + TOKEN } }); const j = await r.json().catch(() => ({})); if (!r.ok) return { data: null, error: { message: j.error || 'Couldn’t load your leads.' } }; return { data: (j.leads || []).filter(l => l.owner_id === ME.id && l.email).map(l => ({ ...l, full_name: l.contact_name || l.business })), error: null }; },
   };
   const [{ data: rows, error }, evs] = await Promise.all([Q[src](), src === 'vehicles' ? sb.from('events').select('id,name,event_date').order('event_date', { ascending: false }) : Promise.resolve({ data: [] })]);
   if (error) { pop.innerHTML = `<span class="small" style="color:#ff6b72">${esc(error.message)}</span>`; return; }

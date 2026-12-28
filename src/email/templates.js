@@ -1,4 +1,4 @@
-import { json, requireTeam } from '../lib/server.js';
+import { json, requireTeam, emailScope } from '../lib/server.js';
 import { TEMPLATES, DEFAULT_FIELDS } from '../lib/templates.js';
 
 // Templates, default event details, and the TORQ shows from Vehicle Submissions → Events
@@ -13,5 +13,6 @@ export async function onRequestGet({ request, env }) {
     });
     if (r.ok) shows = (await r.json()).map(e => ({ id: e.id, name: e.name, event_date: e.event_date, location: e.location || '', time: e.event_time || e.time || '', active: e.active }));
   } catch {}
-  return json({ templates: TEMPLATES, fields: DEFAULT_FIELDS, shows });
+  const scope = await emailScope(env, me);
+  return json({ scope, templates: scope === 'sponsors' ? TEMPLATES.filter(t => t.group === 'Sponsors') : scope ? TEMPLATES : [], fields: DEFAULT_FIELDS, shows });
 }

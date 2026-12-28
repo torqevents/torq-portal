@@ -186,6 +186,14 @@ export async function route(ctx, path) {
       if (stmts.length) await env.DB.batch(stmts);
       return json(await state(env, me, roster));
     }
+    // Find a teammate by name (at least 2 letters). This is how non-admins start a new chat.
+    if (path === 'people' && method === 'GET') {
+      const q = String(url.searchParams.get('q') || '').trim().slice(0, 40);
+      if (q.length < 2) return json({ people: [] });
+      const rows = await all(env, "SELECT id, name, admin, seen_at FROM hub_people WHERE id != ? AND name LIKE ? ESCAPE '\\' ORDER BY name LIMIT 8", me.id, '%' + q.replace(/[\\%_]/g, m => '\\' + m) + '%');
+      const z = await zones(env);
+      return json({ people: rows.map(p => ({ id: p.id, name: p.name, admin: !!p.admin, online: p.seen_at && Date.now() - new Date(p.seen_at).getTime() < 120000, tz: tzOf(z, p.id) })) });
+    }
     if (path === 'state') {
       await run(env, 'UPDATE hub_people SET seen_at = ? WHERE id = ?', T, me.id);
       return json(await state(env, me));
@@ -422,7 +430,13 @@ async function state(env, me, roster) {
     const last = await first(env, 'SELECT MAX(created_at) AS t FROM hub_msgs WHERE channel_id = ?', c.id);
     out.push({ id: c.id, kind: c.kind, name: c.name, about: c.about, everyone: !!c.everyone, admin_post: !!c.admin_post, members: J(c.members, []), unread: u ? u.n : 0, last: last && last.t });
   }
-  const people = roster ? roster.map(p => ({ id: p.id, name: p.name, title: p.title, admin: p.admin })) : (await all(env, 'SELECT id, name, admin FROM hub_people ORDER BY name')).map(p => ({ id: p.id, name: p.name, admin: !!p.admin }));
+  let people = roster ? roster.map(p => ({ id: p.id, name: p.name, title: p.title, admin: p.admin })) : (await all(env, 'SELECT id, name, admin FROM hub_people ORDER BY name')).map(p => ({ id: p.id, name: p.name, admin: !!p.admin }));
+  if (!me.admin) {
+    // No team directory for non-admins: only themselves and people they already share a chat or meeting with.
+    const known = new Set([me.id]); out.forEach(c => c.members.forEach(id => known.add(id)));
+    (await all(env, 'SELECT invitees, created_by FROM hub_meetings WHERE cancelled = 0 AND starts_at > ?', new Date(Date.now() - 45 * 864e5).toISOString())).forEach(m => { const inv = J(m.invitees, []); if (inv.includes(me.id) || m.created_by === me.id) { inv.forEach(id => known.add(id)); known.add(m.created_by); } });
+    people = people.filter(p => known.has(p.id));
+  }
   const seen = {}; (await all(env, 'SELECT id, seen_at FROM hub_people')).forEach(r => seen[r.id] = r.seen_at);
   const onClock = new Set((await all(env, 'SELECT user_id FROM hub_punches WHERE clock_out IS NULL')).map(r => r.user_id));
   const z = await zones(env);

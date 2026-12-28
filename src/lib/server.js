@@ -149,3 +149,14 @@ export async function logResults(env, rows) {
   const stmt = env.DB.prepare('INSERT INTO email_log (sent_by, sent_by_email, to_email, subject, template, category, record_ref, status, resend_id, error, scheduled_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
   await env.DB.batch(rows.map(r => stmt.bind(r.sent_by || null, r.sent_by_email || null, r.to, r.subject || null, r.template || null, r.category || null, r.record_ref || null, r.status, r.resend_id || null, r.error || null, r.scheduled_at || null)));
 }
+
+// Email Center access: 'all' (admins, or "Send emails from the Email Center"),
+// 'sponsors' (only Sponsors templates, e.g. the Sponsorship Account Manager), or null.
+export async function emailScope(env, me) {
+  if (!me) return null;
+  if (me.admin) return 'all';
+  const perms = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/torq_my_perms`, { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}`, 'content-type': 'application/json' }, body: '{}' }).then(r => r.ok ? r.json() : null).catch(() => null) || {};
+  if (perms['email.send'] === true) return 'all';
+  if (perms['email.sponsors'] === true) return 'sponsors';
+  return null;
+}

@@ -51,7 +51,9 @@ export async function onRequest(ctx) {
     if (path === 'boot') {
       const open = await first(env, 'SELECT * FROM hub_punches WHERE user_id = ? AND clock_out IS NULL ORDER BY clock_in DESC LIMIT 1', me.id);
       const cf = request.cf || {};
-      return json({ me: { id: me.id, name: me.name, email: me.email, role: me.role, admin: me.admin }, team: await team(env, me), open, here: { country: cf.country || null, city: cf.city || null, timezone: cf.timezone || null } });
+      const roster = await team(env, me);
+      // The team directory is for admins. Everyone else only finds teammates by searching in Messages.
+      return json({ me: { id: me.id, name: me.name, email: me.email, role: me.role, admin: me.admin }, team: me.admin ? roster : roster.filter(p => p.id === me.id), open, here: { country: cf.country || null, city: cf.city || null, timezone: cf.timezone || null } });
     }
 
     // ── Everything shown on screen for a date range ──
@@ -63,8 +65,8 @@ export async function onRequest(ctx) {
         all(env, 'SELECT * FROM hub_events WHERE starts_at < ? AND COALESCE(ends_at, starts_at) >= ? ORDER BY starts_at', to, from),
         me.admin
           ? all(env, 'SELECT * FROM hub_shifts WHERE starts_at < ? AND ends_at >= ? ORDER BY starts_at', to, from)
-          : all(env, 'SELECT * FROM hub_shifts WHERE published = 1 AND starts_at < ? AND ends_at >= ? ORDER BY starts_at', to, from),
-        all(env, "SELECT * FROM hub_timeoff WHERE status != 'cancelled' AND (status = 'approved' OR user_id = ? OR ?) AND ends_on >= ? ORDER BY starts_on", me.id, me.admin ? 1 : 0, from.slice(0, 10)),
+          : all(env, 'SELECT * FROM hub_shifts WHERE published = 1 AND user_id = ? AND starts_at < ? AND ends_at >= ? ORDER BY starts_at', me.id, to, from),
+        all(env, "SELECT * FROM hub_timeoff WHERE status != 'cancelled' AND (user_id = ? OR ?) AND ends_on >= ? ORDER BY starts_on", me.id, me.admin ? 1 : 0, from.slice(0, 10)),
         me.admin
           ? all(env, 'SELECT * FROM hub_punches WHERE clock_in < ? AND COALESCE(clock_out, ?) >= ? ORDER BY clock_in DESC', to, now(), from)
           : all(env, 'SELECT * FROM hub_punches WHERE user_id = ? AND clock_in < ? AND COALESCE(clock_out, ?) >= ? ORDER BY clock_in DESC', me.id, to, now(), from),

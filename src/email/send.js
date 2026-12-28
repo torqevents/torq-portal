@@ -1,4 +1,4 @@
-import { json, requireTeam, EMAIL_RE, clean, suppressedSet, bouncedSet, undeliverable, buildMessage, sendBatch, logResults } from '../lib/server.js';
+import { json, requireTeam, emailScope, EMAIL_RE, clean, suppressedSet, bouncedSet, undeliverable, buildMessage, sendBatch, logResults } from '../lib/server.js';
 import { byId } from '../lib/templates.js';
 import { findPass, passBlock } from '../lib/pass.js';
 
@@ -7,11 +7,17 @@ import { findPass, passBlock } from '../lib/pass.js';
 export async function onRequestPost({ request, env }) {
   const me = await requireTeam(request, env);
   if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
-  if (!env.RESEND_API_KEY) return json({ error: 'Email sending is not set up yet (missing RESEND_API_KEY).' }, 500);
 
   let p;
   try { p = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const tpl = p.template ? byId(p.template) : null;
+  const scope = await emailScope(env, me);
+  if (!scope) return json({ error: 'You don’t have access to send emails. Ask an admin to turn it on in Team & permissions.' }, 403);
+  if (scope === 'sponsors') {
+    const testToSelf = p.template === 'test' && (p.recipients || []).every(r => clean(typeof r === 'string' ? r : r && r.email) === clean(me.email));
+    if (!testToSelf && !(tpl && tpl.group === 'Sponsors')) return json({ error: 'You can only send emails from the Sponsors templates.' }, 403);
+  }
+  if (!env.RESEND_API_KEY) return json({ error: 'Email sending is not set up yet (missing RESEND_API_KEY).' }, 500);
   const subject = String(p.subject || tpl?.subject || '').slice(0, 300);
   const body = String(p.body || tpl?.body || '').slice(0, 30000);
   const marketing = !!(p.marketing ?? tpl?.marketing);
