@@ -936,7 +936,7 @@ function personSheet(u) {
   const w = sheet(`<form id="pf"><h3>${isNew ? 'Add a team member' : esc(u.name)}</h3><p class="sub">${isNew ? 'They sign in at this portal with the email and password you set here. Share the password with them privately.' : esc(u.email || '')}</p>
 <div class="grid2"><label class="fld"><span>Full name</span><input class="inp" id="p-name" value="${esc(u?.name || '')}" required></label>
 ${isNew ? `<label class="fld"><span>Email</span><input class="inp" id="p-email" type="email" autocomplete="off" required></label>` : ''}</div>
-${isNew ? `<label class="fld"><span>Temporary password</span><input class="inp" id="p-pass" type="text" minlength="8" value="${esc(tempPass())}" required><small class="muted">They can change it from their account menu after signing in.</small></label>` : ''}
+${isNew ? `<p class="muted" style="margin:4px 0 0;font-size:13px">They get an email to set their own password and turn on two-step sign-in. If this email already has a TORQ login, it’s reused.</p>` : ''}
 ${lockedRole ? `<div class="supernote">${I.crown} Super admin: full access to everything. This account can't be removed or downgraded.</div>` : `
 <div class="grid2"><label class="fld"><span>Role</span><select class="inp" id="p-role"><option value="reviewer" ${roleSel === 'reviewer' ? 'selected' : ''}>Team member: can't add or remove people</option><option value="admin" ${roleSel === 'admin' ? 'selected' : ''}>Admin: can manage the team</option></select></label>
 <label class="fld"><span>Group</span><select class="inp" id="p-group">${groupOpts}</select></label></div>
@@ -960,15 +960,14 @@ ${lockedRole ? `<div class="supernote">${I.crown} Super admin: full access to ev
     if (!lockedRole) { row.role = $('#p-role', w).value; row.group_id = $('#p-group', w).value || null; row.perms = state; }
     if (!TEAM.ready) { delete row.group_id; delete row.perms; }
     if (isNew) {
-      const email = $('#p-email', w).value.trim().toLowerCase(), pass = $('#p-pass', w).value;
-      if (pass.length < 8) return fail('Use a password with at least 8 characters.');
-      const temp = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'torq-temp-signup' } });
-      const { data, error } = await temp.auth.signUp({ email, password: pass });
-      if (error) return fail(friendly(error));
-      if (!data.user || (data.user.identities && data.user.identities.length === 0)) return fail('That email already has an account. If they used to be on the team, ask them for their password or have them sign in once.');
-      const ins = await sb.from('team_profiles').insert({ id: data.user.id, email, ...row });
-      if (ins.error) return fail(friendly(ins.error));
-      w.remove(); toast(`${name} added to the team`, 'ok');
+      const email = $('#p-email', w).value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('Add a valid email.');
+      btn.textContent = 'Adding…';
+      const tok = (await sb.auth.getSession()).data.session?.access_token || '';
+      const r = await fetch('/api/onboard/team-add', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ email, name, role: row.role, group_id: row.group_id, perms: row.perms }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { btn.textContent = 'Add to team'; return fail(j.error || 'Couldn’t add them. Try again.'); }
+      w.remove(); toast(j.emailed ? `${name} added. They got an email to set their password.` : `${name} added, but the email didn’t send. Have them use “Forgot password”.`, 'ok');
     } else {
       const up = await sb.from('team_profiles').update(row).eq('id', u.id);
       if (up.error) return fail(friendly(up.error));

@@ -197,13 +197,23 @@ async function makeAccount(env, p, o) {
   const cr = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users`, { method: 'POST', headers: H, body: JSON.stringify({ email, email_confirm: true, password: rand(24), user_metadata: { name } }) });
   if (cr.ok) userId = (await cr.json()).id;
   else {
+    // They already have a login (for example, a half-finished earlier attempt). Find it and finish the job.
     const ex = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?email=eq.${encodeURIComponent(email)}&select=id`, { headers: H }).then(r => r.ok ? r.json() : []);
-    if (ex[0]) userId = ex[0].id; else return { error: 'That email already has a login but no team profile. Add them from Team & permissions instead.', status: 409 };
+    if (ex[0]) userId = ex[0].id;
+    else {
+      for (let page = 1; page <= 5 && !userId; page++) {
+        const lu = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users?page=${page}&per_page=200`, { headers: H }).then(r => r.ok ? r.json() : {});
+        const users = lu.users || []; const hit = users.find(u => String(u.email || '').toLowerCase() === email.toLowerCase());
+        if (hit) userId = hit.id; if (users.length < 200) break;
+      }
+      if (!userId) return { error: 'Couldn’t create their login: ' + (await cr.text()).slice(0, 160) };
+    }
   }
-  const row = { id: userId, email, name, role: o.role || 'member', group_id: o.group_id || null, perms: o.perms || {} };
+  // team_profiles roles are 'admin' or 'reviewer' (a regular team member).
+  const row = { id: userId, email, name, role: o.role === 'admin' ? 'admin' : 'reviewer', group_id: o.group_id || null, perms: o.perms || {} };
   const up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles`, { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
   if (!up.ok) return { error: 'Couldn’t save their team profile: ' + (await up.text()).slice(0, 160) };
-  await run(env, 'UPDATE hire_packets SET account_id = ? WHERE id = ?', userId, p.id);
+  if (p.id) await run(env, 'UPDATE hire_packets SET account_id = ? WHERE id = ?', userId, p.id);
   const gl = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'recovery', email, redirect_to: `${portal(env)}/?welcome=1` }) });
   const gj = gl.ok ? await gl.json() : {};
   return { id: userId, link: gj.action_link || (gj.properties && gj.properties.action_link) || '' };
@@ -305,6 +315,17 @@ export async function route(ctx, path) {
       return json({ views: rows });
     }
     // Create their Team Portal account with permissions, and email a branded link to set their password.
+    // Add anyone to the team from Team & permissions: makes (or reuses) their login and emails them a set-password link.
+    if (path === 'team-add' && method === 'POST') {
+      if (!rt.manageTeam) return json({ error: 'Only admins can add team members.' }, 403);
+      const email = str(body.email, 160).toLowerCase(), name = str(body.name, 100);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return json({ error: 'Add their name and a valid email.' }, 400);
+      const perms = {}; Object.entries(body.perms || {}).forEach(([k, v]) => { if (/^[a-z]+\.[a-z]+$/.test(k)) perms[k] = !!v; });
+      const r = await makeAccount(env, { id: null, email, name }, { name, role: body.role === 'admin' && rt.super ? 'admin' : 'reviewer', group_id: str(body.group_id, 60) || null, perms });
+      if (r.error) return json({ error: r.error }, r.status || 500);
+      const res = await mail(env, email, name, 'Your TorqEvents team account is ready', welcomeText(env, r.link), 'team:' + r.id, me);
+      return json({ ok: true, id: r.id, emailed: res.ok !== false && !res.error });
+    }
     if (path === 'account' && method === 'POST') {
       if (!rt.manageTeam) return json({ error: 'Only admins can create team accounts.' }, 403);
       if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);
