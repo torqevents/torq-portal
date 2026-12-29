@@ -159,8 +159,12 @@ async function inviteEmails(env, m, people, me, z, kind) {
       ? `Hi {{first_name}},\n\n**${m.title}** starts in 15 minutes (${when}).${local}\n\n[Join the meeting](${join})\n\nBest regards,\nThe TorqEvents Team`
       : kind === 'cancel'
         ? `Hi {{first_name}},\n\n**${m.title}** on ${when} has been cancelled by ${me.name}.\n\nBest regards,\nThe TorqEvents Team`
+      : kind === 'removed'
+        ? `Hi {{first_name}},\n\n${me.name} took you off **${m.title}** (${when}). You don’t need to join.\n\nBest regards,\nThe TorqEvents Team`
+      : kind === 'update'
+        ? `Hi {{first_name}},\n\n${me.name} changed a meeting you’re in. Here are the new details:\n\n**${m.title}**\n${when} · ${m.mins} minutes${local}\n\n[Join the meeting](${join})\n\nUpdate your calendar: ${cal}\n\nBest regards,\nThe TorqEvents Team`
         : `Hi {{first_name}},\n\n${me.name} invited you to a meeting in the TORQ Team Hub.\n\n**${m.title}**\n${when} · ${m.mins} minutes${local}\n\n[Join the meeting](${join})\n\nAdd it to your calendar: ${cal}\n\nYou'll also get a reminder 15 minutes before it starts.\n\nBest regards,\nThe TorqEvents Team`;
-    const subject = kind === 'reminder' ? `Starting in 15 minutes: ${m.title}` : kind === 'cancel' ? `Cancelled: ${m.title}` : `Meeting invite: ${m.title}`;
+    const subject = kind === 'reminder' ? `Starting in 15 minutes: ${m.title}` : kind === 'cancel' ? `Cancelled: ${m.title}` : kind === 'removed' ? `You’re off: ${m.title}` : kind === 'update' ? `Meeting changed: ${m.title}` : `Meeting invite: ${m.title}`;
     await mailTo(env, [p], subject, body, 'meeting:' + m.id, me);
   }
 }
@@ -333,6 +337,39 @@ export async function route(ctx, path) {
         ctx.ctx && ctx.ctx.waitUntil(zones(env).then(z => body.now ? mailTo(env, ppl, `${me.name} started a meeting: ${title}`, `Hi {{first_name}},\n\n${me.name} started a meeting and wants you in it.\n\n[Join now](${env.PORTAL_URL || 'https://portal.torqevents.com'}/hub#/meetings/${id})\n\nBest regards,\nThe TorqEvents Team`, 'meeting:' + id, me) : inviteEmails(env, m, ppl, me, z, 'invite')));
       }
       return json({ id, meeting: await meetingOut(env, m, me) });
+    }
+    // Change a scheduled meeting: title, time, length, who's invited, agenda.
+    // Emails only the people it affects: new invitees get an invite, removed people get a short note,
+    // and everyone else hears about it only if the time, length or title changed (and "email" is on).
+    if (path === 'meeting/update' && method === 'POST') {
+      const m = await first(env, 'SELECT * FROM hub_meetings WHERE id = ? AND cancelled = 0', String(body.id || ''));
+      if (!m) return json({ error: 'That meeting isn’t available.' }, 404);
+      if (!(me.admin || m.created_by === me.id)) return json({ error: 'Only the organizer or an admin can change it.' }, 403);
+      if (m.ended_at) return json({ error: 'This meeting already ended.' }, 400);
+      const title = String(body.title ?? m.title).trim().slice(0, 120);
+      if (!title) return json({ error: 'Give the meeting a title.' }, 400);
+      const starts = body.starts_at ? new Date(body.starts_at).toISOString() : m.starts_at;
+      if (starts !== m.starts_at && new Date(starts).getTime() < Date.now() - 5 * 60000) return json({ error: 'Pick a time in the future.' }, 400);
+      const mins = Math.min(240, Math.max(5, +body.mins || m.mins));
+      const known = new Set((await all(env, 'SELECT id FROM hub_people')).map(r => r.id));
+      const oldInv = J(m.invitees, []);
+      const invitees = Array.isArray(body.invitees) ? [...new Set(body.invitees.map(String).filter(x => known.has(x)).concat(m.created_by, oldInv.includes(me.id) ? [me.id] : []))] : oldInv;
+      if (invitees.length < 2) return json({ error: 'Invite at least one person.' }, 400);
+      const agenda = body.agenda === undefined ? null : (Array.isArray(body.agenda) ? body.agenda : String(body.agenda || '').split('\n')).map(x => String(x).trim()).filter(Boolean).slice(0, 20);
+      const moved = starts !== m.starts_at;
+      await run(env, `UPDATE hub_meetings SET title = ?, starts_at = ?, mins = ?, invitees = ?${agenda ? ', agenda = ?' : ''}${moved ? ', reminded = 0' : ''} WHERE id = ?`,
+        ...[title, starts, mins, JSON.stringify(invitees)], ...(agenda ? [await seal(env, JSON.stringify(agenda))] : []), m.id);
+      await run(env, 'UPDATE hub_channels SET name = ?, members = ? WHERE id = ?', title, JSON.stringify(invitees), 'meet:' + m.id);
+      const nm = await first(env, 'SELECT * FROM hub_meetings WHERE id = ?', m.id);
+      if (body.email !== false && new Date(starts) > new Date()) {
+        const added = invitees.filter(x => !oldInv.includes(x) && x !== me.id), gone = oldInv.filter(x => !invitees.includes(x) && x !== me.id);
+        const kept = invitees.filter(x => oldInv.includes(x) && x !== me.id);
+        const changed = moved || mins !== m.mins || title !== m.title;
+        const get = async ids => ids.length ? all(env, `SELECT id, name, email FROM hub_people WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids) : [];
+        const [pa, pg, pk] = await Promise.all([get(added), get(gone), changed ? get(kept) : []]);
+        ctx.ctx && ctx.ctx.waitUntil(zones(env).then(async z => { await inviteEmails(env, nm, pa, me, z, 'invite'); await inviteEmails(env, m, pg, me, z, 'removed'); await inviteEmails(env, nm, pk, me, z, 'update'); }));
+      }
+      return json({ ok: true, meeting: await meetingOut(env, nm, me) });
     }
     if (path === 'meeting/cancel' && method === 'POST') {
       const m = await first(env, 'SELECT * FROM hub_meetings WHERE id = ?', String(body.id || ''));

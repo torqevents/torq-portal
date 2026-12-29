@@ -38,6 +38,7 @@ h2{font:700 19px var(--display);margin:0;letter-spacing:-.01em}
 .btn:hover{border-color:var(--line2)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:#c91c25}.btn.sm{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:none}
 .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin-bottom:14px}.seg button{background:none;border:0;color:var(--dim);padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}.seg button.on{background:var(--text);color:#0a0908}
+.prow{flex-wrap:wrap}.prow .ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}.prow2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.seg3{display:flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg3 button{background:none;border:0;color:var(--muted);padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}.seg3 button.on{background:var(--line);color:var(--text);font-weight:700}@media(max-width:600px){.pside{align-items:flex-start;text-align:left;padding-left:54px;flex-basis:100%}.prow [data-perm]{margin-left:54px}.prow2{flex-direction:column;align-items:flex-start}}
 .row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
 .row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:700}.row .t span{color:var(--dim);font-size:12.5px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim2)}.dot.high{background:var(--red)}.dot.normal{background:var(--blue)}.dot.low{background:var(--dim2)}
@@ -252,7 +253,8 @@ async function api(path, body, method) {
   if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
   return j;
 }
-function toast(t, err) { const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+function toast(t, err) { const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = t; document.body.appendChild(d); d._t = setTimeout(() => d.remove(), 3200); return d; }
+function undoBtn(d, fn) { clearTimeout(d._t); d.style.pointerEvents = 'auto'; d.style.display = 'flex'; d.style.gap = '12px'; d.style.alignItems = 'center'; const b = document.createElement('button'); b.textContent = 'Undo'; b.style.cssText = 'background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer'; b.onclick = () => { d.remove(); fn(); }; d.appendChild(b); d._t = setTimeout(() => d.remove(), 8000); }
 
 /* ---------- time helpers (everything shown in Atlanta time) ---------- */
 const fmt = (iso, o, tz) => new Date(iso).toLocaleString('en-US', { timeZone: tz || ET, ...o });
@@ -644,13 +646,51 @@ function punchModal(p) {
 /* ---------- People ---------- */
 function people() {
   if (!S.me.admin) { location.hash = '#/'; return; } // the team directory is for admins only
-  const t = todayET();
-  $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Manage logins and permissions in Team &amp; permissions.', S.me.admin ? `<a class="btn" href="/">Team &amp; permissions</a>` : '') +
+  $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Tap someone to change what they can see and do.', '') +
     `<div class="card">${S.team.map(p => { const away = awayNow(p.id), on = S.data.punches.find(x => x.user_id === p.id && !x.clock_out), next = S.data.shifts.find(s => s.user_id === p.id && s.published && new Date(s.ends_at) > new Date());
-      return `<div class="row"><div class="person" style="flex:1;min-width:0"><span class="av">${esc(initials(p.name))}</span><div class="t"><b>${esc(p.name)}</b><span>${esc(p.email || '')}${p.title ? ' · ' + esc(p.title) : ''}</span></div></div>
-        <div style="text-align:right;min-width:150px">${away ? `<span class="tz away">${away.kind === 'travel' ? '✈ ' + esc(cname(away.country)) : 'Off until ' + away.ends_on}${away.timezone ? ` · <span data-tz="${esc(away.timezone)}"></span> local` : ''}</span>` : `<span class="tz">Atlanta · <span data-tz="${ET}"></span></span>`}
-        <div class="small muted">${on ? `<span class="pill doing">On the clock since ${tShort(on.clock_in)}</span>` : next ? `Next shift ${dShort(next.starts_at)} ${tShort(next.starts_at)}` : ''}</div></div></div>`; }).join('')}</div>`;
+      return `<div class="row prow"><div class="person" style="flex:1 1 220px;min-width:0"><span class="av">${esc(initials(p.name))}</span><div class="t" style="min-width:0"><b>${esc(p.name)}</b><span class="ell">${esc(p.email || '')}${p.title ? ' · ' + esc(p.title) : ''}</span></div></div>
+        <div class="pside">${away ? `<span class="tz away">${away.kind === 'travel' ? '✈ ' + esc(cname(away.country)) : 'Off until ' + away.ends_on}${away.timezone ? ` · <span data-tz="${esc(away.timezone)}"></span> local` : ''}</span>` : `<span class="tz">Atlanta · <span data-tz="${ET}"></span></span>`}
+        ${on ? `<span class="pill doing">On the clock since ${tShort(on.clock_in)}</span>` : next ? `<span class="small muted">Next shift ${dShort(next.starts_at)} ${tShort(next.starts_at)}</span>` : ''}</div>
+        ${p.id !== S.me.id ? `<button class="btn sm" data-perm="${esc(p.id)}">Permissions</button>` : ''}</div>`; }).join('')}</div>`;
+  $$('[data-perm]').forEach(b => b.onclick = () => permSheet(S.team.find(x => x.id === b.dataset.perm)));
   tick();
+}
+// Change someone's permissions right from the Team Hub (same switches as Team & permissions).
+const MEMBER_DEFAULT_PERMS = ['submissions.view', 'submissions.review', 'sponsors.view', 'sponsors.review', 'ambassadors.view', 'ambassadors.review', 'vote.view', 'checkin.scan', 'careers.view', 'careers.review'];
+async function permSheet(p) {
+  if (!p) return;
+  const [pr, gr] = await Promise.all([sb.from('team_profiles').select('id,name,email,role,is_super,perms,group_id').eq('id', p.id).maybeSingle(), sb.from('team_groups').select('id,name,perms').order('name')]);
+  const u = pr.data; if (!u) return toast('Couldn’t load their profile. Try Team & permissions.', true);
+  const groups = gr.data || []; const isAdm = u.role === 'admin' || u.is_super;
+  const perms = { ...(u.perms || {}) };
+  const groupVal = (gid, k) => { const g = groups.find(x => x.id === gid); const v = g && g.perms ? g.perms[k] : undefined; return typeof v === 'boolean' ? v : undefined; };
+  const baseFor = (gid, k) => { const gv = groupVal(gid, k); return gv !== undefined ? gv : isAdm || MEMBER_DEFAULT_PERMS.includes(k); };
+  const draw = m => {
+    const gid = $('#pgp', m).value || null;
+    $('#plist', m).innerHTML = HR_PERMS.map(([grp, items]) => `<div class="pgrp"><p class="note" style="margin:10px 0 4px;font-weight:700">${esc(grp)}</p>${items.map(([k, n]) => { const v = perms[k]; const b = baseFor(gid, k);
+      return `<div class="prow2"><span>${esc(n)}</span><div class="seg3" data-k="${k}"><button type="button" data-v="" class="${v === undefined ? 'on' : ''}">Default · ${b ? 'On' : 'Off'}</button><button type="button" data-v="1" class="${v === true ? 'on' : ''}">Allow</button><button type="button" data-v="0" class="${v === false ? 'on' : ''}">Block</button></div></div>`; }).join('')}</div>`).join('');
+  };
+  modal(`<h2>${esc(u.name || p.name)}</h2><p class="muted small" style="margin:-4px 0 12px">${esc(u.email || '')} · ${u.is_super ? 'Super admin' : isAdm ? 'Admin (has everything)' : 'Team member'}</p>
+    <label class="lbl">Group</label><select class="in" id="pgp"><option value="">No group</option>${groups.map(g => `<option value="${g.id}" ${g.id === u.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <p class="note" style="margin:8px 0 0">Default follows their group, or the standard team access. Allow or Block overrides it just for them.</p>
+    <div id="plist"></div>
+    <div class="mfoot"><span class="err" id="per"></span><span class="sp"></span>${u.is_super ? '' : `<button class="btn ghost" id="prm" style="color:var(--red)">Remove from team</button>`}<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="psv">Save</button></div>`, m => {
+    m.querySelector('.modal').style.maxWidth = '640px';
+    draw(m); $('#pgp', m).onchange = () => draw(m);
+    $('#plist', m).onclick = e => { const b = e.target.closest('.seg3 button'); if (!b) return; const k = b.parentNode.dataset.k; if (b.dataset.v === '') delete perms[k]; else perms[k] = b.dataset.v === '1'; draw(m); };
+    $('#psv', m).onclick = async () => {
+      const b = $('#psv', m); b.disabled = true; b.textContent = 'Saving…';
+      const { error } = await sb.from('team_profiles').update({ perms, group_id: $('#pgp', m).value || null }).eq('id', u.id);
+      if (error) { $('#per', m).textContent = error.message; b.disabled = false; b.textContent = 'Save'; return; }
+      close(m); toast(`Saved. ${(u.name || '').split(' ')[0]} sees the change next time a page loads.`);
+    };
+    const rm = $('#prm', m); if (rm) rm.onclick = async () => {
+      rm.disabled = true;
+      try { const r = await oapi('team-remove', { id: u.id }); close(m); S.team = S.team.filter(x => x.id !== u.id); people();
+        const t = toast(`${u.name} removed. They can’t sign in anymore.`); undoBtn(t, async () => { await oapi('team-restore', { row: r.removed }); toast(`${u.name} is back on the team`); location.reload(); }); }
+      catch (e) { $('#per', m).textContent = e.message; rm.disabled = false; }
+    };
+  });
 }
 
 
@@ -663,13 +703,29 @@ async function capi(path, body, method) {
   return j;
 }
 const visible = () => document.visibilityState === 'visible';
+// Message sounds: a soft "whoosh" when you send, a two-note chime when a new message comes in.
+// Made in the browser (no sound files, nothing to download). Turn off with the bell on the Messages page.
+const SND = { ctx: null, on: (() => { try { return localStorage.getItem('torq-msg-sound') !== 'off'; } catch (e) { return true; } })() };
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (!SND.ctx) { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } else if (SND.ctx.state === 'suspended') SND.ctx.resume(); }, { passive: true }));
+function tone(f1, f2, start, dur, vol) {
+  const a = SND.ctx, o = a.createOscillator(), g = a.createGain(), t = a.currentTime + start;
+  o.type = 'sine'; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function bindSnd() { const b = $('#msnd'); if (!b) return; b.onclick = () => { SND.on = !SND.on; try { localStorage.setItem('torq-msg-sound', SND.on ? 'on' : 'off'); } catch (e) {} b.textContent = SND.on ? '🔔 Sounds on' : '🔕 Sounds off'; if (SND.on) ding('in'); }; }
+function ding(kind) {
+  if (!SND.on || !SND.ctx) return;
+  try { if (SND.ctx.state === 'suspended') SND.ctx.resume(); if (kind === 'sent') tone(520, 880, 0, 0.16, 0.12); else { tone(880, 0, 0, 0.18, 0.16); tone(1320, 0, 0.12, 0.26, 0.14); } } catch (e) {}
+}
+
 async function chatBoot() {
   try { C.st = await capi('boot'); } catch (e) { C.st = null; return; }
   try { C.meetings = (await capi('meetings')).meetings; } catch (e) {}
   // Light polling to keep it free: state every 30s, only while the tab is open and visible.
   C.stateT = setInterval(async () => {
     if (!visible() || C.room) return;
-    try { C.st = await capi('state'); const id = curPage(); if (id !== 'messages' && id !== 'meetings') side(id); else badgeOnly(); } catch (e) {}
+    try { const before = unreadTotal(); C.st = await capi('state'); if (unreadTotal() > before) ding('in'); const id = curPage(); if (id !== 'messages' && id !== 'meetings') side(id); else badgeOnly(); } catch (e) {}
   }, 30000);
 }
 const curPage = () => (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
@@ -696,8 +752,8 @@ async function messages() {
     const recent = C.st.channels.filter(c => c.last).sort((a, b) => b.last.localeCompare(a.last))[0];
     C.cur = recent ? (recent.kind === 'dm' ? 'dm:' + recent.members.find(x => x !== S.me.id) : recent.id) : (people[0] ? 'dm:' + people[0].id : null);
   }
-  const head = header('Team', 'Messages', `Direct messages and group chats. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, `<button class="btn" id="newg">${I.plus} New group</button>`);
-  if (!C.cur) { $('#main').innerHTML = head + `<div class="card" style="max-width:520px"><h2 style="margin-top:0">Start a conversation</h2><p class="muted small" style="margin:-4px 0 12px">Type a teammate’s name to message them.</p>${findBox('dm', 'Search a teammate’s name')}</div>`; $('#newg').onclick = () => groupModal(); $('.fq').focus(); return; }
+  const head = header('Team', 'Messages', `Direct messages and group chats. Everything is encrypted, and you can unsend a message for ${C.st.unsend_minutes} minutes.`, `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="msnd" title="Message sounds">${SND.on ? '🔔 Sounds on' : '🔕 Sounds off'}</button><button class="btn" id="newg">${I.plus} New group</button></div>`);
+  if (!C.cur) { $('#main').innerHTML = head + `<div class="card" style="max-width:520px"><h2 style="margin-top:0">Start a conversation</h2><p class="muted small" style="margin:-4px 0 12px">Type a teammate’s name to message them.</p>${findBox('dm', 'Search a teammate’s name')}</div>`; $('#newg').onclick = () => groupModal(); bindSnd(); $('.fq').focus(); return; }
   const isDm = C.cur.startsWith('dm:');
   const other = isDm ? (C.cur.split(':').length === 2 ? C.cur.slice(3) : C.cur.split(':').slice(1).find(x => x !== S.me.id)) : null;
   const key = isDm ? dmKey(other) : C.cur;
@@ -722,7 +778,7 @@ async function messages() {
       <div id="compw"></div>
     </div>
   </div>`;
-  $('#newg').onclick = () => groupModal();
+  $('#newg').onclick = () => groupModal(); bindSnd();
   $('#mcall').onclick = () => isDm ? startNow(`Call with ${op.name.split(' ')[0]} and ${S.me.name.split(' ')[0]}`, [other], null) : startNow(gName(c) + ' call', c.members.filter(x => x !== S.me.id), c.id);
   const eg = $('#edg'); if (eg) eg.onclick = () => groupSettings(c);
   await loadMsgs(key, true);
@@ -735,6 +791,7 @@ async function loadMsgs(key, fresh) {
     const after = !fresh && C.after[key];
     const r = await capi(`msgs?c=${encodeURIComponent(key)}${after ? '&after=' + encodeURIComponent(after) : ''}`);
     const list = fresh ? [] : (C.msgs[key] || []);
+    if (!fresh && r.msgs.some(m => m.user_id !== S.me.id && !list.find(x => x.id === m.id))) ding('in');
     r.msgs.forEach(m => { const i = list.findIndex(x => x.id === m.id); i >= 0 ? (list[i] = m) : list.push(m); });
     C.msgs[key] = list; C.after[key] = r.at; C.can[key] = r.can_post;
     const ch = C.st.channels.find(x => x.id === key); if (ch && ch.unread) { ch.unread = 0; badgeOnly(); $$('.ch.on .u').forEach(x => x.remove()); }
@@ -803,7 +860,7 @@ function drawComposer(c, isDm, other) {
     const btn = $('#cf button.red'); btn.disabled = true;
     try {
       const r = await capi('send', { c: isDm && !C.st.channels.find(x => x.id === key) ? 'dm:' + other : key, text, file });
-      mi.value = ''; mi.style.height = ''; file = null; fp.hidden = true; $('#fi').value = '';
+      ding('sent'); mi.value = ''; mi.style.height = ''; file = null; fp.hidden = true; $('#fi').value = '';
       if (!C.st.channels.find(x => x.id === r.c)) { C.st = await capi('state'); }
       (C.msgs[r.c] = C.msgs[r.c] || []).push(r.msg); C.after[r.c] = C.after[r.c] || r.msg.created_at; drawMsgs(r.c);
     } catch (er) { toast(er.message, true); }
@@ -876,11 +933,12 @@ async function meetings() {
   $('#main').innerHTML = header('Team', 'Meetings', 'Video meetings inside the Team Hub. Calls go straight between your browsers, encrypted, and nothing is recorded. Invites go out by email with a calendar file.',
     `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mnow">${I.video} Start now</button><button class="btn red" id="msch">${I.plus} Schedule a meeting</button></div>`) + `
   <div class="grid2">
-    <div class="card"><div class="card-h"><h2>Coming up</h2></div>${up.length ? up.map(m => `<div class="row" style="align-items:flex-start"><span class="av" style="${m.live.length ? 'background:var(--red);color:#fff' : ''}">${I.video}</span><div class="t"><b>${esc(m.title)} ${m.live.length ? `<span class="pill doing">Live · ${m.live.length} in</span>` : ''}</b><span>${fmt(m.starts_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET · ${m.mins} min · ${names(m)}</span>${away(m) ? `<span style="display:block;color:var(--blue)">${away(m)}</span>` : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm ${m.live.length ? 'red' : ''}" href="#/meetings/${m.id}">Join</a>${m.can_manage && new Date(m.starts_at) > new Date() ? `<button class="btn sm ghost" data-cancel="${m.id}">Cancel</button>` : ''}</div></div>`).join('') : '<p class="empty">Nothing scheduled. Start one now or schedule it for later.</p>'}</div>
+    <div class="card"><div class="card-h"><h2>Coming up</h2></div>${up.length ? up.map(m => `<div class="row" style="align-items:flex-start"><span class="av" style="${m.live.length ? 'background:var(--red);color:#fff' : ''}">${I.video}</span><div class="t"><b>${esc(m.title)} ${m.live.length ? `<span class="pill doing">Live · ${m.live.length} in</span>` : ''}</b><span>${fmt(m.starts_at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET · ${m.mins} min · ${names(m)}</span>${away(m) ? `<span style="display:block;color:var(--blue)">${away(m)}</span>` : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm ${m.live.length ? 'red' : ''}" href="#/meetings/${m.id}">Join</a>${m.can_manage && new Date(m.starts_at) > new Date() ? `<button class="btn sm ghost" data-medit="${m.id}">Edit</button><button class="btn sm ghost" data-cancel="${m.id}">Cancel</button>` : ''}</div></div>`).join('') : '<p class="empty">Nothing scheduled. Start one now or schedule it for later.</p>'}</div>
     <div class="card"><div class="card-h"><h2>Past meetings</h2></div>${past.length ? past.map(m => `<div class="row" style="display:block"><b>${esc(m.title)}</b><div class="muted small">${fmt(m.starts_at, { month: 'short', day: 'numeric' })} · ${names(m)}</div>${m.notes ? `<p class="small" style="margin:8px 0 0;white-space:pre-wrap">${esc(m.notes.slice(0, 400))}${m.notes.length > 400 ? '…' : ''}</p>` : '<p class="muted small" style="margin:6px 0 0">No notes.</p>'}${m.items.map(i => `<div class="small" style="margin-top:5px"><span class="pill ${i.task_id ? 'done' : 'todo'}">${i.task_id ? 'Task' : 'Item'}</span> ${esc(i.title)}${i.assignee_name ? ' · ' + esc(i.assignee_name) : ''}</div>`).join('')}</div>`).join('') : '<p class="empty">Notes and action items from past meetings show up here.</p>'}</div>
   </div>`;
   $('#mnow').onclick = () => startNowModal();
   $('#msch').onclick = () => scheduleModal({});
+  $$('[data-medit]').forEach(b => b.onclick = () => scheduleModal({ edit: C.meetings.find(x => x.id === b.dataset.medit) }));
   $$('[data-cancel]').forEach(b => b.onclick = async () => { if (!confirmBox('Cancel this meeting? Everyone invited gets an email.')) return; try { await capi('meeting/cancel', { id: b.dataset.cancel }); toast('Meeting cancelled'); meetings(); } catch (e) { toast(e.message, true); } });
 }
 function invitePicker(pre) {
@@ -896,19 +954,29 @@ async function startNow(title, invitees, channel) {
   try { const r = await capi('meeting', { now: true, title, invitees, channel_id: channel }); C.meetings.unshift(r.meeting); location.hash = '#/meetings/' + r.id; }
   catch (e) { toast(e.message, true); }
 }
-function scheduleModal({ channel }) {
-  const pre = channel ? (channel.everyone ? C.st.people.map(p => p.id) : channel.members) : [];
+function scheduleModal({ channel, edit }) {
+  const pre = edit ? edit.invitees.filter(i => i !== edit.created_by) : channel ? (channel.everyone ? C.st.people.map(p => p.id) : channel.members) : [];
   const chans = C.st.channels.filter(c => c.kind === 'group');
-  const d = addDays(todayET(), 1);
-  modal(`<h2>Schedule a meeting</h2>
-    <div class="fgrid"><div class="full"><label class="lbl">Title</label><input class="in" id="st" placeholder="Show-day planning"></div>
-    <div><label class="lbl">Date</label><input class="in" type="date" id="sd" value="${d}"></div><div><label class="lbl">Time (ET)</label><input class="in" type="time" id="sh" value="14:00"></div>
-    <div><label class="lbl">Length</label><select class="in" id="sl"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
-    <div><label class="lbl">Post it in</label><select class="in" id="sc"><option value="">Don’t post</option>${chans.map(c => `<option value="${c.id}" ${channel && channel.id === c.id ? 'selected' : ''}>${esc(gName(c))}</option>`).join('')}</select></div></div>
+  const etParts = iso => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return [`${o.year}-${o.month}-${o.day}`, `${o.hour}:${o.minute}`]; };
+  const [d, h] = edit ? etParts(edit.starts_at) : [addDays(todayET(), 1), '14:00'];
+  const lens = [15, 30, 45, 60, 90, 120]; if (edit && !lens.includes(edit.mins)) lens.push(edit.mins);
+  const curLen = edit ? edit.mins : 30;
+  modal(`<h2>${edit ? 'Change meeting' : 'Schedule a meeting'}</h2>
+    <div class="fgrid"><div class="full"><label class="lbl">Title</label><input class="in" id="st" placeholder="Show-day planning" value="${edit ? esc(edit.title) : ''}"></div>
+    <div><label class="lbl">Date</label><input class="in" type="date" id="sd" value="${d}"></div><div><label class="lbl">Time (ET)</label><input class="in" type="time" id="sh" value="${h}"></div>
+    <div><label class="lbl">Length</label><select class="in" id="sl">${lens.sort((a, b) => a - b).map(n => `<option value="${n}" ${n === curLen ? 'selected' : ''}>${n < 60 ? n + ' min' : n === 60 ? '1 hour' : (n / 60) + ' hours'}</option>`).join('')}</select></div>
+    ${edit ? '<div></div>' : `<div><label class="lbl">Post it in</label><select class="in" id="sc"><option value="">Don’t post</option>${chans.map(c => `<option value="${c.id}" ${channel && channel.id === c.id ? 'selected' : ''}>${esc(gName(c))}</option>`).join('')}</select></div>`}</div>
     <label class="lbl" style="margin-top:12px">Invite</label><div id="si">${invitePicker(pre)}</div>
-    <label class="lbl" style="margin-top:12px">Agenda (one item per line)</label><textarea class="in" id="sa" rows="3"></textarea>
-    <label class="chk"><input type="checkbox" id="se" checked> Email invites with a calendar file, plus a reminder 15 minutes before</label>
-    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sg">Schedule</button></div>`, m => {
+    <label class="lbl" style="margin-top:12px">Agenda (one item per line)</label><textarea class="in" id="sa" rows="3">${edit ? esc(edit.agenda.join('\n')) : ''}</textarea>
+    <label class="chk"><input type="checkbox" id="se" checked> ${edit ? 'Email people about the change (new invitees always get an invite)' : 'Email invites with a calendar file, plus a reminder 15 minutes before'}</label>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sg">${edit ? 'Save changes' : 'Schedule'}</button></div>`, m => {
+    if (edit) { $('#sg', m).onclick = async () => {
+      const b = $('#sg', m); b.disabled = true;
+      try {
+        await capi('meeting/update', { id: edit.id, title: $('#st', m).value, starts_at: etToISO($('#sd', m).value, $('#sh', m).value), mins: +$('#sl', m).value, invitees: $$('#si input:checked', m).map(x => x.value), agenda: $('#sa', m).value, email: $('#se', m).checked });
+        close(m); toast('Meeting updated'); meetings();
+      } catch (e) { toast(e.message, true); b.disabled = false; }
+    }; return; }
     const lt = () => { const iso = etToISO($('#sd', m).value, $('#sh', m).value); $$('[data-ltz]', m).forEach(s => s.textContent = fmt(iso, { weekday: 'short', hour: 'numeric', minute: '2-digit' }, s.dataset.ltz)); };
     $('#sd', m).oninput = lt; $('#sh', m).oninput = lt; lt();
     $('#sg', m).onclick = async () => {
@@ -1077,7 +1145,7 @@ function drawPane() {
   } else {
     p.innerHTML = `<div class="mlist" id="rml" style="max-height:340px;padding:0"></div><form class="comp" id="rcf" style="padding:10px 0 0;border:0"><input class="in" id="rci" placeholder="Message everyone" autocomplete="off"><button class="ib red" aria-label="Send">${I.send}</button></form>`;
     drawRoomChat();
-    $('#rcf').onsubmit = async e => { e.preventDefault(); const v = $('#rci').value.trim(); if (!v) return; $('#rci').value = ''; try { const r = await capi('send', { c: 'meet:' + R.id, text: v }); (C.msgs['meet:' + R.id] = C.msgs['meet:' + R.id] || []).push(r.msg); drawRoomChat(); } catch (er) { toast(er.message, true); } };
+    $('#rcf').onsubmit = async e => { e.preventDefault(); const v = $('#rci').value.trim(); if (!v) return; $('#rci').value = ''; try { const r = await capi('send', { c: 'meet:' + R.id, text: v }); ding('sent'); (C.msgs['meet:' + R.id] = C.msgs['meet:' + R.id] || []).push(r.msg); drawRoomChat(); } catch (er) { toast(er.message, true); } };
   }
 }
 async function saveNotes() { const R = C.room; if (!R) return; clearTimeout(R.saveT); try { const r = await capi('meeting/notes', { id: R.id, notes: R.mt.notes || '' }); R.notesAt = r.notes_at; const s = $('#nsv'); if (s) s.textContent = 'Saved'; } catch (e) { const s = $('#nsv'); if (s) s.textContent = 'Not saved, retrying…'; } }
