@@ -48,7 +48,7 @@ export async function route(ctx, path) {
   try {
     if (path === 'boot') {
       const f = await first(env, "SELECT uploaded_at, uploaded_by FROM sales_files WHERE name = 'pricing'");
-      return json({ me: { id: me.id, name: me.name, boss }, sellers, statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
+      return json({ me: { id: me.id, name: me.name, boss, can_assign: boss || !!me.admin }, sellers, statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
     }
     if (path === 'leads') {
       const rows = await all(env, 'SELECT * FROM sales_leads WHERE archived = 0 ORDER BY CASE status WHEN \'onboarded\' THEN 2 WHEN \'not_interested\' THEN 3 ELSE 1 END, COALESCE(next_date, \'9999\'), updated_at DESC LIMIT 2000');
@@ -119,6 +119,27 @@ export async function route(ctx, path) {
       }
       for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
       return json({ added, skipped });
+    }
+    // Hand out leads: pick several leads and give them to one person, or split them evenly between several people.
+    // Admins and Wali only. An empty owners list makes them unassigned.
+    if (path === 'assign' && method === 'POST') {
+      if (!(boss || me.admin)) return json({ error: 'Only admins can hand out leads.' }, 403);
+      const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(x => str(x, 60)).filter(Boolean))].slice(0, 1000);
+      const owners = [...new Set((Array.isArray(body.owners) ? body.owners : []).map(x => str(x, 60)).filter(Boolean))];
+      if (!ids.length) return json({ error: 'Pick at least one lead.' }, 400);
+      if (owners.some(o => !sellers.some(x => x.id === o))) return json({ error: 'Everyone you assign to needs Sponsor sales access.' }, 400);
+      const rows = await all(env, `SELECT id, owner_id, owner_name FROM sales_leads WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids);
+      const order = ids.filter(id => rows.some(r => r.id === id)); // keep the order they were picked in
+      const stmts = [], counts = {};
+      order.forEach((id, i) => {
+        const old = rows.find(r => r.id === id), own = owners.length ? owners[i % owners.length] : null;
+        counts[own || ''] = (counts[own || ''] || 0) + 1;
+        if ((old.owner_id || null) === own) return;
+        stmts.push(env.DB.prepare('UPDATE sales_leads SET owner_id = ?, owner_name = ?, updated_at = ? WHERE id = ?').bind(own, ownerName(own), T, id));
+        stmts.push(env.DB.prepare("INSERT INTO sales_activity (lead_id, at, user_id, user_name, kind, note) VALUES (?, ?, ?, ?, 'change', ?)").bind(id, T, me.id, me.name, `Owner: ${old.owner_name || 'nobody'} → ${ownerName(own) || 'nobody'}`));
+      });
+      for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+      return json({ ok: true, moved: stmts.length / 2, counts: Object.entries(counts).map(([id, n]) => ({ id, name: ownerName(id) || 'Unassigned', n })) });
     }
     if (path === 'archive' && method === 'POST') {
       const l = await first(env, 'SELECT id FROM sales_leads WHERE id = ?', str(body.id, 60));

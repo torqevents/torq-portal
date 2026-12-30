@@ -91,6 +91,7 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{text-align:lef
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:700;z-index:60}
 .toast.err{border-color:var(--red);color:var(--red2)}
 .topbar{display:none}
+.slpickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2)}.slrow.picked{background:var(--redbg)}.slchk{flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;margin-right:10px}.slrow.picked .slchk{background:var(--red);border-color:var(--red)}
 .spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}
 .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:12px 16px;background:rgba(7,6,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.topbar img{height:20px}.topbar button{background:none;border:0;cursor:pointer}
@@ -1170,7 +1171,7 @@ function drawRoomChat() {
 
 
 /* ================= SPONSOR SALES: tools for the Sponsorship Account Manager (see src/sales.js) ================= */
-const SL = { access: false, boot: null, leads: [], sel: null, tab: 'leads', scope: 'mine', st: '', q: '', detail: null };
+const SL = { access: false, boot: null, leads: [], sel: null, tab: 'leads', scope: 'mine', st: '', q: '', detail: null, pick: null };
 const SL_ST = { new: ['Not contacted', 'todo'], contacted: ['Contacted', 'doing'], follow_up: ['Follow up', 'doing'], interested: ['Interested', 'warn'], onboarded: ['Onboarded', 'done'], not_interested: ['Not interested', 'muted'] };
 const SL_KIND = { call: 'Call', voicemail: 'Voicemail', text: 'Text', instagram: 'Instagram DM', in_person: 'In person', note: 'Note', change: 'Update' };
 const SL_OUT = [['No answer', 'contacted'], ['Left a voicemail', 'contacted'], ['Talked, call back', 'follow_up'], ['Wants the pricing', 'interested'], ['Interested', 'interested'], ['Said yes', 'onboarded'], ['Not interested', 'not_interested']];
@@ -1196,8 +1197,9 @@ function drawSales() {
   if (SL.tab === 'playbook') { $('#main').innerHTML = head + tabs + playbook(); bindSalesTop(); return; }
   $('#main').innerHTML = head + tabs + `
   <div class="slstats">${[['due', 'Follow-ups due', due]].concat(Object.keys(SL_ST).map(k => [k, SL_ST[k][0], count(k)])).map(([k, n, c]) => `<button class="slst ${SL.st === k ? 'on' : ''} ${k === 'due' && c ? 'hot' : ''}" data-st="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
-  <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div><input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}</div>
-  <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(l => `<button class="slrow ${l.id === SL.sel ? 'on' : ''}" data-l="${l.id}"><div style="min-width:0;flex:1"><b>${esc(l.business)}</b><span>${esc([l.category, l.city].filter(Boolean).join(' · ') || '—')}${SL.scope === 'all' ? ' · ' + esc(l.owner_name || 'Unassigned') : ''}</span></div><div style="text-align:right;flex:none"><span class="pill ${SL_ST[l.status][1]}">${SL_ST[l.status][0]}</span><span class="sld ${slDue(l) ? 'due' : ''}">${l.next_date ? (slDue(l) ? 'Due ' : 'Next ') + fmt(l.next_date + 'T12:00:00', { month: 'short', day: 'numeric' }) : l.last_contact_at ? 'Last ' + fmt(l.last_contact_at, { month: 'short', day: 'numeric' }) : ''}</span></div></button>`).join('')
+  <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div><input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}${me.can_assign ? `<button class="btn sm ${SL.pick ? 'red' : ''}" id="slpick">${SL.pick ? 'Done selecting' : 'Select leads'}</button>` : ''}</div>
+  ${SL.pick ? `<div class="slpickbar"><b>${SL.pick.size} selected</b><button class="btn sm ghost" id="slall">${list.length && list.every(l => SL.pick.has(l.id)) ? 'Unselect all' : `Select all ${list.length} shown`}</button><span class="sp"></span><button class="btn sm red" id="slassign" ${SL.pick.size ? '' : 'disabled'}>Assign ${SL.pick.size || ''} to…</button></div>` : ''}
+  <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(l => `<button class="slrow ${!SL.pick && l.id === SL.sel ? 'on' : ''} ${SL.pick && SL.pick.has(l.id) ? 'picked' : ''}" data-l="${l.id}">${SL.pick ? `<span class="slchk">${SL.pick.has(l.id) ? '✓' : ''}</span>` : ''}<div style="min-width:0;flex:1"><b>${esc(l.business)}</b><span>${esc([l.category, l.city].filter(Boolean).join(' · ') || '—')}${SL.scope === 'all' ? ' · ' + esc(l.owner_name || 'Unassigned') : ''}</span></div><div style="text-align:right;flex:none"><span class="pill ${SL_ST[l.status][1]}">${SL_ST[l.status][0]}</span><span class="sld ${slDue(l) ? 'due' : ''}">${l.next_date ? (slDue(l) ? 'Due ' : 'Next ') + fmt(l.next_date + 'T12:00:00', { month: 'short', day: 'numeric' }) : l.last_contact_at ? 'Last ' + fmt(l.last_contact_at, { month: 'short', day: 'numeric' }) : ''}</span></div></button>`).join('')
       : `<p class="empty" style="padding:30px 20px">${SL.leads.length ? 'No leads match. Try “Everyone’s” or clear the filter.' : 'No leads yet. Upload a prospect list or add one by hand.'}</p>`}</div></div>
     <div id="sldet">${SL.sel ? '<div class="card" style="margin:0"><span class="spin"></span></div>' : '<div class="card" style="margin:0"><p class="empty">Pick a lead to see their details and log a call.</p></div>'}</div></div>`;
   bindSalesTop();
@@ -1205,8 +1207,44 @@ function drawSales() {
   $$('[data-scope]').forEach(b => b.onclick = () => { SL.scope = b.dataset.scope; drawSales(); });
   const q = $('#slq'); q.oninput = () => { SL.q = q.value; clearTimeout(SL.qt); SL.qt = setTimeout(() => { drawSales(); const n = $('#slq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   const clr = $('#slclr'); if (clr) clr.onclick = () => { SL.st = ''; drawSales(); };
+  const pk = $('#slpick'); if (pk) pk.onclick = () => { SL.pick = SL.pick ? null : new Set(); if (SL.pick && SL.scope === 'mine') SL.scope = 'all'; drawSales(); };
+  if (SL.pick) {
+    const keep = () => { const y = $('.sllist') && $('.sllist').scrollTop; drawSales(); if ($('.sllist')) $('.sllist').scrollTop = y; };
+    $('#slall').onclick = () => { const allOn = list.every(l => SL.pick.has(l.id)); list.forEach(l => allOn ? SL.pick.delete(l.id) : SL.pick.add(l.id)); keep(); };
+    $('#slassign').onclick = () => assignLeads();
+    $$('[data-l]').forEach(b => b.onclick = () => { const id = b.dataset.l; SL.pick.has(id) ? SL.pick.delete(id) : SL.pick.add(id); keep(); });
+    $('#sldet').innerHTML = `<div class="card" style="margin:0"><h3 style="margin-top:0">Hand out leads</h3><p class="muted">Tap leads on the left to pick them, or use the filters and “Select all”. Then tap <b>Assign</b> to give them to one person or split them evenly between several.</p></div>`;
+    return;
+  }
   $$('[data-l]').forEach(b => b.onclick = () => { SL.sel = b.dataset.l; $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); leadDetail(); if (innerWidth < 960) $('#sldet').scrollIntoView({ behavior: 'smooth' }); });
   if (SL.sel) leadDetail();
+}
+function assignLeads() {
+  const ids = SL.leads.filter(l => SL.pick.has(l.id)).map(l => l.id); // keep the list order
+  const ppl = SL.boot.sellers;
+  modal(`<h2>Assign ${ids.length} lead${ids.length === 1 ? '' : 's'}</h2><p class="muted small" style="margin-top:-4px">Pick one person to give them all, or several to split them evenly.</p>
+    <div id="aspl">${ppl.map(p => `<label class="chk" style="margin:8px 0"><input type="checkbox" value="${p.id}"> ${esc(p.name)} <span class="muted small" data-cnt="${p.id}"></span></label>`).join('')}</div>
+    <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="asun"> Make them unassigned instead</label>
+    <p class="note" id="asinfo" style="margin-top:12px"></p>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="asgo" disabled>Assign</button></div>`, m => {
+    const boxes = $$('#aspl input', m), un = $('#asun', m), go = $('#asgo', m), info = $('#asinfo', m);
+    const upd = () => {
+      const on = boxes.filter(b => b.checked).map(b => b.value);
+      boxes.forEach(b => { const i = on.indexOf(b.value); const n = i < 0 ? 0 : Math.floor(ids.length / on.length) + (i < ids.length % on.length ? 1 : 0); $(`[data-cnt="${b.value}"]`, m).textContent = i < 0 ? '' : `· ${n} lead${n === 1 ? '' : 's'}`; b.disabled = un.checked; });
+      go.disabled = !un.checked && !on.length;
+      info.textContent = un.checked ? `${ids.length} leads will have no owner.` : on.length > 1 ? `Split evenly between ${on.length} people, in the order they show in the list.` : on.length ? `All ${ids.length} go to ${ppl.find(p => p.id === on[0]).name}.` : '';
+      go.textContent = un.checked ? 'Make unassigned' : on.length > 1 ? 'Split them' : 'Assign';
+    };
+    boxes.forEach(b => b.onchange = upd); un.onchange = upd; upd();
+    go.onclick = async () => {
+      go.disabled = true;
+      try {
+        const r = await sapi('assign', { ids, owners: un.checked ? [] : boxes.filter(b => b.checked).map(b => b.value) });
+        close(m); toast(r.counts.map(c => `${c.n} → ${c.name.split(' ')[0]}`).join(' · '));
+        SL.pick = null; SL.leads = (await sapi('leads')).leads; drawSales();
+      } catch (e) { toast(e.message, true); go.disabled = false; }
+    };
+  });
 }
 function bindSalesTop() {
   $$('[data-stab]').forEach(b => b.onclick = () => { SL.tab = b.dataset.stab; drawSales(); });
