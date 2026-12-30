@@ -48,15 +48,18 @@ export async function route(ctx, path) {
   try {
     if (path === 'boot') {
       const f = await first(env, "SELECT uploaded_at, uploaded_by FROM sales_files WHERE name = 'pricing'");
-      return json({ me: { id: me.id, name: me.name, boss, can_assign: boss || !!me.admin }, sellers, statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
+      return json({ me: { id: me.id, name: me.name, boss, can_assign: boss || !!me.admin }, sellers: (boss || me.admin) ? sellers : sellers.filter(x => x.id === me.id), statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
     }
+    // Team members only see the leads an admin gave them (or ones they added themselves). Admins see everything.
+    const seesAll = boss || !!me.admin;
+    const mayTouch = l => seesAll || l.owner_id === me.id;
     if (path === 'leads') {
-      const rows = await all(env, 'SELECT * FROM sales_leads WHERE archived = 0 ORDER BY CASE status WHEN \'onboarded\' THEN 2 WHEN \'not_interested\' THEN 3 ELSE 1 END, COALESCE(next_date, \'9999\'), updated_at DESC LIMIT 2000');
+      const rows = await all(env, `SELECT * FROM sales_leads WHERE archived = 0 ${seesAll ? '' : 'AND owner_id = ?'} ORDER BY CASE status WHEN \'onboarded\' THEN 2 WHEN \'not_interested\' THEN 3 ELSE 1 END, COALESCE(next_date, '9999'), updated_at DESC LIMIT 2000`, ...(seesAll ? [] : [me.id]));
       return json({ leads: rows });
     }
     if (path === 'lead' && method === 'GET') {
       const l = await first(env, 'SELECT * FROM sales_leads WHERE id = ?', url.searchParams.get('id') || '');
-      if (!l) return json({ error: 'Lead not found.' }, 404);
+      if (!l || !mayTouch(l)) return json({ error: 'Lead not found.' }, 404);
       const act = await all(env, 'SELECT * FROM sales_activity WHERE lead_id = ? ORDER BY id DESC LIMIT 200', l.id);
       return json({ lead: l, activity: act });
     }
@@ -68,10 +71,12 @@ export async function route(ctx, path) {
         status: STATUSES.includes(body.status) ? body.status : 'new', owner_id: str(body.owner_id, 60) || null, next_step: str(body.next_step, 200), next_date: str(body.next_date, 10) || null, notes: str(body.notes, 4000),
       };
       if (!v.business) return json({ error: 'Add the business name.' }, 400);
+      if (!seesAll && !body.id) v.owner_id = me.id; // a lead a team member adds is theirs
       if (v.owner_id && !sellers.some(s => s.id === v.owner_id)) return json({ error: 'That person doesn’t have Sponsor sales access.' }, 400);
       if (body.id) {
         const old = await first(env, 'SELECT * FROM sales_leads WHERE id = ?', str(body.id, 60));
-        if (!old) return json({ error: 'Lead not found.' }, 404);
+        if (!old || !mayTouch(old)) return json({ error: 'Lead not found.' }, 404);
+        if (!seesAll && v.owner_id !== me.id) return json({ error: 'Only admins can move leads to someone else.' }, 403);
         await run(env, 'UPDATE sales_leads SET business=?, category=?, city=?, phone=?, email=?, instagram=?, website=?, contact_name=?, package=?, status=?, owner_id=?, owner_name=?, next_step=?, next_date=?, notes=?, updated_at=? WHERE id=?',
           v.business, v.category, v.city, v.phone, v.email, v.instagram, v.website, v.contact_name, v.package, v.status, v.owner_id, ownerName(v.owner_id), v.next_step, v.next_date, v.notes, T, old.id);
         const ch = [];
@@ -81,7 +86,7 @@ export async function route(ctx, path) {
         return json({ id: old.id });
       }
       const dup = (await all(env, 'SELECT id, business, phone FROM sales_leads WHERE archived = 0')).find(x => norm(x.business) === norm(v.business) || (v.phone && norm(x.phone) && norm(x.phone) === norm(v.phone)));
-      if (dup && !body.force) return json({ error: `${dup.business} is already in the tracker.`, duplicate: dup.id }, 409);
+      if (dup && !body.force) return json({ error: `${dup.business} is already in the tracker.`, duplicate: seesAll ? dup.id : null }, 409);
       const id = uid();
       await run(env, 'INSERT INTO sales_leads (id, business, category, city, phone, email, instagram, website, contact_name, package, status, owner_id, owner_name, next_step, next_date, notes, source, created_by, created_by_name, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         id, v.business, v.category, v.city, v.phone, v.email, v.instagram, v.website, v.contact_name, v.package, v.status, v.owner_id, ownerName(v.owner_id), v.next_step, v.next_date, v.notes, 'Added by hand', me.id, me.name, T, T);
@@ -91,7 +96,7 @@ export async function route(ctx, path) {
     // Log a call / text / visit, with what happened and the next follow-up.
     if (path === 'log' && method === 'POST') {
       const l = await first(env, 'SELECT * FROM sales_leads WHERE id = ?', str(body.id, 60));
-      if (!l) return json({ error: 'Lead not found.' }, 404);
+      if (!l || !mayTouch(l)) return json({ error: 'Lead not found.' }, 404);
       const kind = KINDS.includes(body.kind) ? body.kind : 'note';
       const status = STATUSES.includes(body.status) ? body.status : (l.status === 'new' && kind !== 'note' ? 'contacted' : l.status);
       await run(env, 'INSERT INTO sales_activity (lead_id, at, user_id, user_name, kind, outcome, note) VALUES (?, ?, ?, ?, ?, ?, ?)', l.id, T, me.id, me.name, kind, str(body.outcome, 60), str(body.note, 2000));
@@ -104,6 +109,7 @@ export async function route(ctx, path) {
       const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 1000);
       const owners = body.owner === 'split' ? sellers.filter(s => !team.find(t => t.id === s.id && t.super)).map(s => s.id) : body.owner ? [str(body.owner, 60)] : [];
       if (owners.some(o => !sellers.some(s => s.id === o))) return json({ error: 'Pick someone with Sponsor sales access.' }, 400);
+      if (!seesAll) return json({ error: 'Only admins can upload lead lists. Ask an admin to assign you leads.' }, 403);
       const existing = await all(env, 'SELECT business, phone FROM sales_leads WHERE archived = 0');
       const seenB = new Set(existing.map(x => norm(x.business))), seenP = new Set(existing.map(x => norm(x.phone)).filter(Boolean));
       const stmts = []; let added = 0, skipped = 0;
@@ -155,8 +161,8 @@ export async function route(ctx, path) {
       return json({ by, week: act, last });
     }
     if (path === 'archive' && method === 'POST') {
-      const l = await first(env, 'SELECT id FROM sales_leads WHERE id = ?', str(body.id, 60));
-      if (!l) return json({ error: 'Lead not found.' }, 404);
+      const l = await first(env, 'SELECT id, owner_id FROM sales_leads WHERE id = ?', str(body.id, 60));
+      if (!l || !mayTouch(l)) return json({ error: 'Lead not found.' }, 404);
       if (body.delete) {
         if (!boss) return json({ error: 'Only Wali can delete leads. You can archive it instead.' }, 403);
         await run(env, 'DELETE FROM sales_activity WHERE lead_id = ?', l.id); await run(env, 'DELETE FROM sales_leads WHERE id = ?', l.id);
