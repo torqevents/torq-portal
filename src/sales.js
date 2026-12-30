@@ -128,8 +128,11 @@ export async function route(ctx, path) {
       const owners = [...new Set((Array.isArray(body.owners) ? body.owners : []).map(x => str(x, 60)).filter(Boolean))];
       if (!ids.length) return json({ error: 'Pick at least one lead.' }, 400);
       if (owners.some(o => !sellers.some(x => x.id === o))) return json({ error: 'Everyone you assign to needs Sponsor sales access.' }, 400);
-      const rows = await all(env, `SELECT id, owner_id, owner_name FROM sales_leads WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids);
-      const order = ids.filter(id => rows.some(r => r.id === id)); // keep the order they were picked in
+      // D1 allows at most 100 values per query, so look the leads up in chunks.
+      const rows = [];
+      for (let i = 0; i < ids.length; i += 90) { const c = ids.slice(i, i + 90); rows.push(...await all(env, `SELECT id, owner_id, owner_name FROM sales_leads WHERE id IN (${c.map(() => '?').join(',')})`, ...c)); }
+      // keep_owned: leave any lead that already belongs to someone with that person.
+      const order = ids.filter(id => rows.some(r => r.id === id && !(body.keep_owned && r.owner_id))); // keep the order they were picked in
       const stmts = [], counts = {};
       order.forEach((id, i) => {
         const old = rows.find(r => r.id === id), own = owners.length ? owners[i % owners.length] : null;
@@ -139,7 +142,7 @@ export async function route(ctx, path) {
         stmts.push(env.DB.prepare("INSERT INTO sales_activity (lead_id, at, user_id, user_name, kind, note) VALUES (?, ?, ?, ?, 'change', ?)").bind(id, T, me.id, me.name, `Owner: ${old.owner_name || 'nobody'} → ${ownerName(own) || 'nobody'}`));
       });
       for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
-      return json({ ok: true, moved: stmts.length / 2, counts: Object.entries(counts).map(([id, n]) => ({ id, name: ownerName(id) || 'Unassigned', n })) });
+      return json({ ok: true, moved: stmts.length / 2, kept: ids.length - order.length, counts: Object.entries(counts).map(([id, n]) => ({ id, name: ownerName(id) || 'Unassigned', n })) });
     }
     if (path === 'archive' && method === 'POST') {
       const l = await first(env, 'SELECT id FROM sales_leads WHERE id = ?', str(body.id, 60));

@@ -393,6 +393,46 @@ export async function route(ctx, path) {
       await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'PUT', headers: H, body: JSON.stringify({ ban_duration: 'none' }) }).catch(() => {});
       return json({ ok: true });
     }
+    // Edit someone's name, sign-in email or job title. Changing the email changes how they sign in, right away.
+    // Everything the Team Hub shows on someone's profile: their hiring paperwork status and trainings.
+    // No sensitive details (tax forms, ID, SSN) — those stay behind the 8-second viewer in Hiring.
+    if (path === 'team-profile' && method === 'GET') {
+      if (!rt.manageTeam) return json({ error: 'Only admins can open team profiles.' }, 403);
+      const id = str(url.searchParams.get('id'), 60), email = str(url.searchParams.get('email'), 160).toLowerCase();
+      const pk = email ? await first(env, 'SELECT id, role, hire_type, status, created_at, completed_at, created_by_name FROM hire_packets WHERE lower(email) = ? AND voided_at IS NULL ORDER BY created_at DESC LIMIT 1', email) : null;
+      const docs = pk ? await all(env, 'SELECT title, kind, status, done_at FROM hire_docs WHERE packet_id = ? ORDER BY sort', pk.id) : [];
+      const train = await all(env, 'SELECT training_id, assigned_at, assigned_by_name, due, done_at FROM hub_training WHERE user_id = ?', id).catch(() => []);
+      const seen = await first(env, 'SELECT seen_at FROM hub_people WHERE id = ?', id).catch(() => null);
+      return json({ hire: pk ? { ...pk, docs } : null, trainings: train, seen_at: seen && seen.seen_at });
+    }
+    if (path === 'team-edit' && method === 'POST') {
+      if (!rt.manageTeam) return json({ error: 'Only admins can edit team members.' }, 403);
+      if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);
+      const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'content-type': 'application/json' };
+      const id = str(body.id, 60);
+      const pr = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}&select=*`, { headers: H }).then(r => r.ok ? r.json() : []);
+      const t = pr[0]; if (!t) return json({ error: 'Couldn’t find that team member.' }, 404);
+      if (t.is_super && !rt.super) return json({ error: 'Only Wali can edit the super admin account.' }, 403);
+      if (t.role === 'admin' && !rt.super && id !== me.id) return json({ error: 'Only Wali can edit another admin.' }, 403);
+      const name = str(body.name ?? t.name, 100), email = str(body.email ?? t.email, 160).toLowerCase();
+      if (!name) return json({ error: 'Add their name.' }, 400);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'That email doesn’t look right.' }, 400);
+      const emailChanged = email !== String(t.email || '').toLowerCase();
+      if (emailChanged) {
+        const taken = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?email=eq.${encodeURIComponent(email)}&select=id`, { headers: H }).then(r => r.ok ? r.json() : []);
+        if (taken.some(x => x.id !== id)) return json({ error: 'Someone on the team already uses that email.' }, 409);
+        const au = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'PUT', headers: H, body: JSON.stringify({ email, email_confirm: true }) });
+        if (!au.ok) { const j = await au.json().catch(() => ({})); return json({ error: 'Couldn’t change their sign-in email: ' + (j.msg || j.message || j.error_description || au.status) }, 400); }
+      }
+      const patch = { name, email };
+      if (body.title !== undefined) patch.title = str(body.title, 80);
+      let up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: H, body: JSON.stringify(patch) });
+      if (!up.ok && patch.title !== undefined) { delete patch.title; up = await fetch(`${env.SUPABASE_URL}/rest/v1/team_profiles?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: H, body: JSON.stringify(patch) }); }
+      if (!up.ok) return json({ error: 'Couldn’t save: ' + (await up.text()).slice(0, 160) }, 500);
+      await run(env, 'UPDATE hub_people SET name = ?, email = ? WHERE id = ?', name, email, id).catch(() => {});
+      await run(env, 'UPDATE sales_leads SET owner_name = ? WHERE owner_id = ?', name, id).catch(() => {});
+      return json({ ok: true, name, email, title: patch.title, email_changed: emailChanged });
+    }
     if (path === 'account' && method === 'POST') {
       if (!rt.manageTeam) return json({ error: 'Only admins can create team accounts.' }, 403);
       if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'The portal’s Supabase service key is missing.' }, 500);

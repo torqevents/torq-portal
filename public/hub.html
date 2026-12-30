@@ -92,6 +92,7 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{text-align:lef
 .toast.err{border-color:var(--red);color:var(--red2)}
 .topbar{display:none}
 .slpickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2)}.slrow.picked{background:var(--redbg)}.slchk{flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;margin-right:10px}.slrow.picked .slchk{background:var(--red);border-color:var(--red)}
+.prow.tap{cursor:pointer}.prow.tap:hover{background:var(--panel2)}.prow .chev{font-size:22px;color:var(--dim2);flex:none;padding-left:4px}.modal .mfoot{flex-wrap:wrap}.psec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.psec summary{cursor:pointer;font-weight:700}.psec[open] summary{margin-bottom:8px}.pkv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.pkv span{color:var(--dim)}.pkv b{font-weight:600;text-align:right}
 .spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}
 .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:12px 16px;background:rgba(7,6,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.topbar img{height:20px}.topbar button{background:none;border:0;cursor:pointer}
@@ -647,20 +648,50 @@ function punchModal(p) {
 /* ---------- People ---------- */
 function people() {
   if (!S.me.admin) { location.hash = '#/'; return; } // the team directory is for admins only
-  $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Tap someone to change what they can see and do.', '') +
+  $('#main').innerHTML = header('Team', 'People', 'Everyone on the TORQ team, their local time right now, and who\'s on the clock. Tap someone to see and edit their whole profile.', '') +
     `<div class="card">${S.team.map(p => { const away = awayNow(p.id), on = S.data.punches.find(x => x.user_id === p.id && !x.clock_out), next = S.data.shifts.find(s => s.user_id === p.id && s.published && new Date(s.ends_at) > new Date());
-      return `<div class="row prow"><div class="person" style="flex:1 1 220px;min-width:0"><span class="av">${esc(initials(p.name))}</span><div class="t" style="min-width:0"><b>${esc(p.name)}</b><span class="ell">${esc(p.email || '')}${p.title ? ' · ' + esc(p.title) : ''}</span></div></div>
+      return `<div class="row prow ${p.id !== S.me.id ? 'tap' : ''}" ${p.id !== S.me.id ? `data-perm="${esc(p.id)}" role="button" tabindex="0"` : ''}><div class="person" style="flex:1 1 220px;min-width:0"><span class="av">${esc(initials(p.name))}</span><div class="t" style="min-width:0"><b>${esc(p.name)}</b><span class="ell">${esc(p.email || '')}${p.title ? ' · ' + esc(p.title) : ''}</span></div></div>
         <div class="pside">${away ? `<span class="tz away">${away.kind === 'travel' ? '✈ ' + esc(cname(away.country)) : 'Off until ' + away.ends_on}${away.timezone ? ` · <span data-tz="${esc(away.timezone)}"></span> local` : ''}</span>` : `<span class="tz">Atlanta · <span data-tz="${ET}"></span></span>`}
         ${on ? `<span class="pill doing">On the clock since ${tShort(on.clock_in)}</span>` : next ? `<span class="small muted">Next shift ${dShort(next.starts_at)} ${tShort(next.starts_at)}</span>` : ''}</div>
-        ${p.id !== S.me.id ? `<button class="btn sm" data-perm="${esc(p.id)}">Permissions</button>` : ''}</div>`; }).join('')}</div>`;
-  $$('[data-perm]').forEach(b => b.onclick = () => permSheet(S.team.find(x => x.id === b.dataset.perm)));
+        ${p.id !== S.me.id ? `<span class="chev">›</span>` : ''}</div>`; }).join('')}</div>`;
+  $$('[data-perm]').forEach(b => { b.onclick = () => permSheet(S.team.find(x => x.id === b.dataset.perm)); b.onkeydown = e => { if (e.key === 'Enter') b.onclick(); }; });
   tick();
 }
 // Change someone's permissions right from the Team Hub (same switches as Team & permissions).
 const MEMBER_DEFAULT_PERMS = ['submissions.view', 'submissions.review', 'sponsors.view', 'sponsors.review', 'ambassadors.view', 'ambassadors.review', 'vote.view', 'checkin.scan', 'careers.view', 'careers.review'];
+// The rest of someone's profile: status, schedule, time off, trainings and hiring paperwork.
+function profileInfo(p, ex) {
+  const t = todayET(), on = S.data.punches.find(x => x.user_id === p.id && !x.clock_out), away = awayNow(p.id);
+  const shifts = S.data.shifts.filter(x => x.user_id === p.id && x.published && new Date(x.ends_at) > new Date()).sort((a, b) => a.starts_at < b.starts_at ? -1 : 1).slice(0, 3);
+  const off = S.data.timeoff.filter(x => x.user_id === p.id && x.ends_on >= t).slice(0, 3);
+  const tn = id => (TRAININGS.find(x => x.id === id) || {}).name || id;
+  const tr = ex.trainings || [], done = tr.filter(x => x.done_at).length;
+  const h = ex.hire;
+  const row = (k, v) => `<div class="pkv"><span>${k}</span><b>${v}</b></div>`;
+  return `<details class="psec" open><summary>Right now</summary>
+      ${row('Status', on ? `On the clock since ${tShort(on.clock_in)}` : away ? (away.kind === 'travel' ? 'Traveling' : 'Off') + ` until ${away.ends_on}` : 'Off the clock')}
+      ${row('Local time', `<span data-tz="${esc((away && away.timezone) || ET)}"></span>`)}
+      ${row('Last active', ex.seen_at ? `${dShort(ex.seen_at)} ${tShort(ex.seen_at)}` : '—')}
+    </details>
+    <details class="psec"><summary>Schedule & time off</summary>
+      ${shifts.length ? shifts.map(x => row(dShort(x.starts_at), `${tShort(x.starts_at)}–${tShort(x.ends_at)}`)).join('') : '<p class="muted small">No upcoming shifts.</p>'}
+      ${off.length ? off.map(x => row(x.status === 'approved' ? 'Time off' : 'Time off (' + x.status + ')', `${x.starts_on} → ${x.ends_on}`)).join('') : '<p class="muted small" style="margin-top:6px">No time off coming up.</p>'}
+      <a class="btn sm ghost" href="#/schedule" style="margin-top:8px">Open the schedule</a>
+    </details>
+    <details class="psec"><summary>Trainings · ${done} of ${tr.length} done</summary>
+      ${tr.length ? tr.map(x => row(esc(tn(x.training_id)), x.done_at ? `✓ Done ${dShort(x.done_at)}` : x.due ? `Due ${x.due}` : 'Not started')).join('') : '<p class="muted small">No trainings assigned yet.</p>'}
+      <a class="btn sm ghost" href="#/trainings" style="margin-top:8px">Assign trainings</a>
+    </details>
+    <details class="psec"><summary>Hiring & documents</summary>
+      ${h ? row('Position', esc(h.role || '—')) + row('Type', esc(h.hire_type || '—')) + row('Onboarding', h.completed_at ? `Finished ${dShort(h.completed_at)}` : `Sent ${dShort(h.created_at)} · ${esc(h.status)}`)
+        + (h.docs || []).map(d => row(esc(d.title || d.kind), d.done_at ? `✓ ${dShort(d.done_at)}` : esc(d.status))).join('')
+        + '<p class="note" style="margin-top:6px">Sensitive details (ID, tax forms) open only in Hiring, for 8 seconds.</p>' : '<p class="muted small">No onboarding paperwork on file for this email.</p>'}
+      <a class="btn sm ghost" href="#/hiring" style="margin-top:8px">Open Hiring</a>
+    </details>`;
+}
 async function permSheet(p) {
   if (!p) return;
-  const [pr, gr] = await Promise.all([sb.from('team_profiles').select('id,name,email,role,is_super,perms,group_id').eq('id', p.id).maybeSingle(), sb.from('team_groups').select('id,name,perms').order('name')]);
+  const [pr, gr, ex] = await Promise.all([sb.from('team_profiles').select('*').eq('id', p.id).maybeSingle(), sb.from('team_groups').select('id,name,perms').order('name'), oapi('team-profile?id=' + encodeURIComponent(p.id) + '&email=' + encodeURIComponent(p.email || '')).catch(() => ({}))]);
   const u = pr.data; if (!u) return toast('Couldn’t load their profile. Try Team & permissions.', true);
   const groups = gr.data || []; const isAdm = u.role === 'admin' || u.is_super;
   const perms = { ...(u.perms || {}) };
@@ -671,19 +702,37 @@ async function permSheet(p) {
     $('#plist', m).innerHTML = HR_PERMS.map(([grp, items]) => `<div class="pgrp"><p class="note" style="margin:10px 0 4px;font-weight:700">${esc(grp)}</p>${items.map(([k, n]) => { const v = perms[k]; const b = baseFor(gid, k);
       return `<div class="prow2"><span>${esc(n)}</span><div class="seg3" data-k="${k}"><button type="button" data-v="" class="${v === undefined ? 'on' : ''}">Default · ${b ? 'On' : 'Off'}</button><button type="button" data-v="1" class="${v === true ? 'on' : ''}">Allow</button><button type="button" data-v="0" class="${v === false ? 'on' : ''}">Block</button></div></div>`; }).join('')}</div>`).join('');
   };
-  modal(`<h2>${esc(u.name || p.name)}</h2><p class="muted small" style="margin:-4px 0 12px">${esc(u.email || '')} · ${u.is_super ? 'Super admin' : isAdm ? 'Admin (has everything)' : 'Team member'}</p>
+  const canEdit = !u.is_super || u.id === S.me.id; // the server also checks who can edit whom
+  modal(`<h2>${esc(u.name || p.name)}</h2><p class="muted small" style="margin:-4px 0 12px">${u.is_super ? 'Super admin' : isAdm ? 'Admin (has everything)' : 'Team member'}</p>
+    ${canEdit ? `<div class="fgrid" style="margin-bottom:10px"><div><label class="lbl">Name</label><input class="in" id="pnm" value="${esc(u.name || '')}"></div><div><label class="lbl">Job title</label><input class="in" id="pti" value="${esc(u.title || u.job_title || p.title || '')}" placeholder="Sponsorship Account Manager"></div><div class="full"><label class="lbl">Sign-in email</label><input class="in" type="email" id="pem" value="${esc(u.email || '')}"><p class="note" id="pemn" style="margin:4px 0 0;display:none">They’ll sign in with the new email from now on. Their password and two-step sign-in stay the same.</p></div></div>` : `<p class="muted small">${esc(u.email || '')}</p>`}
+    ${profileInfo(p, ex || {})}
+    <details class="psec"><summary>Access & permissions</summary>
     <label class="lbl">Group</label><select class="in" id="pgp"><option value="">No group</option>${groups.map(g => `<option value="${g.id}" ${g.id === u.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
     <p class="note" style="margin:8px 0 0">Default follows their group, or the standard team access. Allow or Block overrides it just for them.</p>
-    <div id="plist"></div>
-    <div class="mfoot"><span class="err" id="per"></span><span class="sp"></span>${u.is_super ? '' : `<button class="btn ghost" id="prm" style="color:var(--red)">Remove from team</button>`}<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="psv">Save</button></div>`, m => {
+    <div id="plist"></div></details>
+    <div class="mfoot"><span class="err" id="per"></span><button class="btn ghost" id="pcl">Copy setup link</button><span class="sp"></span>${u.is_super ? '' : `<button class="btn ghost" id="prm" style="color:var(--red)">Remove from team</button>`}<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="psv">Save</button></div>`, m => {
     m.querySelector('.modal').style.maxWidth = '640px';
-    draw(m); $('#pgp', m).onchange = () => draw(m);
+    draw(m); tick(); $('#pgp', m).onchange = () => draw(m);
     $('#plist', m).onclick = e => { const b = e.target.closest('.seg3 button'); if (!b) return; const k = b.parentNode.dataset.k; if (b.dataset.v === '') delete perms[k]; else perms[k] = b.dataset.v === '1'; draw(m); };
+    const em = $('#pem', m); if (em) em.oninput = () => { $('#pemn', m).style.display = em.value.trim().toLowerCase() !== String(u.email || '').toLowerCase() ? 'block' : 'none'; };
     $('#psv', m).onclick = async () => {
       const b = $('#psv', m); b.disabled = true; b.textContent = 'Saving…';
+      if ($('#pnm', m)) {
+        const nm = $('#pnm', m).value.trim(), e2 = $('#pem', m).value.trim(), ti = $('#pti', m).value.trim();
+        if (nm !== (u.name || '') || e2.toLowerCase() !== String(u.email || '').toLowerCase() || ti !== (u.title || u.job_title || '')) {
+          try { const r = await oapi('team-edit', { id: u.id, name: nm, email: e2, title: ti }); const t = S.team.find(x => x.id === u.id); if (t) { t.name = r.name; t.email = r.email; t.title = r.title ?? t.title; } }
+          catch (e) { $('#per', m).textContent = e.message; b.disabled = false; b.textContent = 'Save'; return; }
+        }
+      }
       const { error } = await sb.from('team_profiles').update({ perms, group_id: $('#pgp', m).value || null }).eq('id', u.id);
       if (error) { $('#per', m).textContent = error.message; b.disabled = false; b.textContent = 'Save'; return; }
-      close(m); toast(`Saved. ${(u.name || '').split(' ')[0]} sees the change next time a page loads.`);
+      close(m); toast(`Saved. ${(u.name || '').split(' ')[0]} sees the change next time a page loads.`); if (curPage() === 'people') people();
+    };
+    $('#pcl', m).onclick = async () => {
+      const b = $('#pcl', m); b.disabled = true;
+      try { const r = await oapi('setup-link', { id: u.id }); const msg = `Hi ${(u.name || '').split(' ')[0]}, here’s your link to set your TorqEvents Team Hub password: ${r.link}\nIt works once. After you set your password, turn on two-step sign-in when it asks.`;
+        try { await navigator.clipboard.writeText(msg); toast('Setup link copied. Paste it in a text to them.'); } catch (e) { prompt('Copy this and text it to them:', msg); } }
+      catch (e) { toast(e.message, true); } b.disabled = false;
     };
     const rm = $('#prm', m); if (rm) rm.onclick = async () => {
       rm.disabled = true;
@@ -1198,7 +1247,7 @@ function drawSales() {
   $('#main').innerHTML = head + tabs + `
   <div class="slstats">${[['due', 'Follow-ups due', due]].concat(Object.keys(SL_ST).map(k => [k, SL_ST[k][0], count(k)])).map(([k, n, c]) => `<button class="slst ${SL.st === k ? 'on' : ''} ${k === 'due' && c ? 'hot' : ''}" data-st="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
   <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div><input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}${me.can_assign ? `<button class="btn sm ${SL.pick ? 'red' : ''}" id="slpick">${SL.pick ? 'Done selecting' : 'Select leads'}</button>` : ''}</div>
-  ${SL.pick ? `<div class="slpickbar"><b>${SL.pick.size} selected</b><button class="btn sm ghost" id="slall">${list.length && list.every(l => SL.pick.has(l.id)) ? 'Unselect all' : `Select all ${list.length} shown`}</button><span class="sp"></span><button class="btn sm red" id="slassign" ${SL.pick.size ? '' : 'disabled'}>Assign ${SL.pick.size || ''} to…</button></div>` : ''}
+  ${SL.pick ? `<div class="slpickbar"><b>${SL.pick.size} selected</b>${(() => { const free = list.filter(l => !l.owner_id && l.status === 'new' && !SL.pick.has(l.id)).length; return free ? `<span class="muted small">Pick the next unworked leads:</span>${[25, 50, 100].map(n => `<button class="btn sm" data-next="${n}">+${Math.min(n, free)}</button>`).join('')}` : '<span class="muted small">No unworked, unassigned leads left in this view.</span>'; })()}<button class="btn sm ghost" id="slall">${list.length && list.every(l => SL.pick.has(l.id)) ? 'Unselect all' : `Select all ${list.length} shown`}</button><span class="sp"></span><button class="btn sm red" id="slassign" ${SL.pick.size ? '' : 'disabled'}>Assign ${SL.pick.size || ''} to…</button></div>` : ''}
   <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(l => `<button class="slrow ${!SL.pick && l.id === SL.sel ? 'on' : ''} ${SL.pick && SL.pick.has(l.id) ? 'picked' : ''}" data-l="${l.id}">${SL.pick ? `<span class="slchk">${SL.pick.has(l.id) ? '✓' : ''}</span>` : ''}<div style="min-width:0;flex:1"><b>${esc(l.business)}</b><span>${esc([l.category, l.city].filter(Boolean).join(' · ') || '—')}${SL.scope === 'all' ? ' · ' + esc(l.owner_name || 'Unassigned') : ''}</span></div><div style="text-align:right;flex:none"><span class="pill ${SL_ST[l.status][1]}">${SL_ST[l.status][0]}</span><span class="sld ${slDue(l) ? 'due' : ''}">${l.next_date ? (slDue(l) ? 'Due ' : 'Next ') + fmt(l.next_date + 'T12:00:00', { month: 'short', day: 'numeric' }) : l.last_contact_at ? 'Last ' + fmt(l.last_contact_at, { month: 'short', day: 'numeric' }) : ''}</span></div></button>`).join('')
       : `<p class="empty" style="padding:30px 20px">${SL.leads.length ? 'No leads match. Try “Everyone’s” or clear the filter.' : 'No leads yet. Upload a prospect list or add one by hand.'}</p>`}</div></div>
     <div id="sldet">${SL.sel ? '<div class="card" style="margin:0"><span class="spin"></span></div>' : '<div class="card" style="margin:0"><p class="empty">Pick a lead to see their details and log a call.</p></div>'}</div></div>`;
@@ -1212,6 +1261,8 @@ function drawSales() {
     const keep = () => { const y = $('.sllist') && $('.sllist').scrollTop; drawSales(); if ($('.sllist')) $('.sllist').scrollTop = y; };
     $('#slall').onclick = () => { const allOn = list.every(l => SL.pick.has(l.id)); list.forEach(l => allOn ? SL.pick.delete(l.id) : SL.pick.add(l.id)); keep(); };
     $('#slassign').onclick = () => assignLeads();
+    // "+25 / +50 / +100": grab the next unworked leads that nobody owns yet, so handing out more never takes leads someone already has.
+    $$('[data-next]').forEach(b => b.onclick = () => { list.filter(l => !l.owner_id && l.status === 'new' && !SL.pick.has(l.id)).slice(0, +b.dataset.next).forEach(l => SL.pick.add(l.id)); keep(); });
     $$('[data-l]').forEach(b => b.onclick = () => { const id = b.dataset.l; SL.pick.has(id) ? SL.pick.delete(id) : SL.pick.add(id); keep(); });
     $('#sldet').innerHTML = `<div class="card" style="margin:0"><h3 style="margin-top:0">Hand out leads</h3><p class="muted">Tap leads on the left to pick them, or use the filters and “Select all”. Then tap <b>Assign</b> to give them to one person or split them evenly between several.</p></div>`;
     return;
@@ -1225,22 +1276,25 @@ function assignLeads() {
   modal(`<h2>Assign ${ids.length} lead${ids.length === 1 ? '' : 's'}</h2><p class="muted small" style="margin-top:-4px">Pick one person to give them all, or several to split them evenly.</p>
     <div id="aspl">${ppl.map(p => `<label class="chk" style="margin:8px 0"><input type="checkbox" value="${p.id}"> ${esc(p.name)} <span class="muted small" data-cnt="${p.id}"></span></label>`).join('')}</div>
     <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="asun"> Make them unassigned instead</label>
+    ${(() => { const n = SL.leads.filter(l => SL.pick.has(l.id) && l.owner_id).length; return n ? `<label class="chk" style="margin:8px 0 0"><input type="checkbox" id="askeep" checked> Leave the ${n} that already have someone with that person</label>` : ''; })()}
     <p class="note" id="asinfo" style="margin-top:12px"></p>
     <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="asgo" disabled>Assign</button></div>`, m => {
     const boxes = $$('#aspl input', m), un = $('#asun', m), go = $('#asgo', m), info = $('#asinfo', m);
     const upd = () => {
+      const kp = $('#askeep', m); const ids2 = kp && kp.checked ? ids.filter(id => !(SL.leads.find(l => l.id === id) || {}).owner_id) : ids;
       const on = boxes.filter(b => b.checked).map(b => b.value);
-      boxes.forEach(b => { const i = on.indexOf(b.value); const n = i < 0 ? 0 : Math.floor(ids.length / on.length) + (i < ids.length % on.length ? 1 : 0); $(`[data-cnt="${b.value}"]`, m).textContent = i < 0 ? '' : `· ${n} lead${n === 1 ? '' : 's'}`; b.disabled = un.checked; });
+      boxes.forEach(b => { const i = on.indexOf(b.value); const n = i < 0 ? 0 : Math.floor(ids2.length / on.length) + (i < ids2.length % on.length ? 1 : 0); $(`[data-cnt="${b.value}"]`, m).textContent = i < 0 ? '' : `· ${n} lead${n === 1 ? '' : 's'}`; b.disabled = un.checked; });
       go.disabled = !un.checked && !on.length;
-      info.textContent = un.checked ? `${ids.length} leads will have no owner.` : on.length > 1 ? `Split evenly between ${on.length} people, in the order they show in the list.` : on.length ? `All ${ids.length} go to ${ppl.find(p => p.id === on[0]).name}.` : '';
+      info.textContent = un.checked ? `${ids2.length} leads will have no owner.` : on.length > 1 ? `Split evenly between ${on.length} people, in the order they show in the list.` : on.length ? `${ids2.length === ids.length ? 'All ' : ''}${ids2.length} go to ${ppl.find(p => p.id === on[0]).name}.` : '';
       go.textContent = un.checked ? 'Make unassigned' : on.length > 1 ? 'Split them' : 'Assign';
     };
-    boxes.forEach(b => b.onchange = upd); un.onchange = upd; upd();
+    boxes.forEach(b => b.onchange = upd); un.onchange = upd; const kp0 = $('#askeep', m); if (kp0) kp0.onchange = upd; upd();
     go.onclick = async () => {
       go.disabled = true;
       try {
-        const r = await sapi('assign', { ids, owners: un.checked ? [] : boxes.filter(b => b.checked).map(b => b.value) });
-        close(m); toast(r.counts.map(c => `${c.n} → ${c.name.split(' ')[0]}`).join(' · '));
+        const kp = $('#askeep', m);
+        const r = await sapi('assign', { ids, owners: un.checked ? [] : boxes.filter(b => b.checked).map(b => b.value), keep_owned: !!(kp && kp.checked) });
+        close(m); toast(r.counts.map(c => `${c.n} → ${c.name.split(' ')[0]}`).join(' · ') + (r.kept ? ` · ${r.kept} kept with their owner` : ''));
         SL.pick = null; SL.leads = (await sapi('leads')).leads; drawSales();
       } catch (e) { toast(e.message, true); go.disabled = false; }
     };
