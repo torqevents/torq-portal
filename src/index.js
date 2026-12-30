@@ -17,6 +17,8 @@ import * as trainings from './trainings.js';
 import * as onboard from './onboard.js';
 import * as qr from './qr.js';
 import * as media from './media.js';
+import * as live from './live.js';
+export { ChatLive } from './live.js';
 import * as audience from './audience.js';
 import { runDueJobs } from './jobs.js';
 import * as tix from './tickets.js';
@@ -81,6 +83,7 @@ export default {
       return hub(c);
     }
     // Team Hub Messages and Meetings (encrypted)
+    if (p === '/api/chat/live') return live.connect(request, env);
     if (p.startsWith('/api/chat/')) return chat.route(c, p.slice(10).replace(/\/$/, ''));
     if (p === '/api/meet-ics') return chat.ics(c);
     // Sponsorship agreements (made in Business Manager, signed online by both sides)
@@ -100,6 +103,7 @@ export default {
     if (p === '/api/shows/all') return shows.all(c);
     if (p === '/api/shows/save' && request.method === 'POST') return shows.save(c);
     if (p === '/api/shows/archive' && request.method === 'POST') return shows.archive(c);
+    if (p === '/api/shows/delete' && request.method === 'POST') return shows.remove(c);
     if (p === '/api/shows/announce' && request.method === 'POST') return shows.announce(c);
 
     // TORQ Business Manager (sponsor logins, leads, results) and its team controls

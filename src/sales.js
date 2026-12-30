@@ -144,6 +144,16 @@ export async function route(ctx, path) {
       for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
       return json({ ok: true, moved: stmts.length / 2, kept: ids.length - order.length, counts: Object.entries(counts).map(([id, n]) => ({ id, name: ownerName(id) || 'Unassigned', n })) });
     }
+    // Team progress (admins): for each person, how many leads they have at each stage, what's overdue,
+    // how many calls/texts/visits they logged in the last 7 days, and when they last worked a lead.
+    if (path === 'progress') {
+      if (!(boss || me.admin)) return json({ error: 'Only admins can see the whole team’s progress.' }, 403);
+      const by = await all(env, "SELECT COALESCE(owner_id, '') AS owner, status, COUNT(*) AS n, SUM(CASE WHEN next_date IS NOT NULL AND next_date <= ? AND status NOT IN ('onboarded','not_interested') THEN 1 ELSE 0 END) AS due, SUM(CASE WHEN last_contact_at IS NULL AND status = 'new' THEN 1 ELSE 0 END) AS untouched FROM sales_leads WHERE archived = 0 GROUP BY owner, status", T.slice(0, 10));
+      const week = new Date(Date.now() - 7 * 864e5).toISOString();
+      const act = await all(env, "SELECT user_id, COUNT(*) AS n, MAX(at) AS last FROM sales_activity WHERE kind != 'change' AND at > ? GROUP BY user_id", week);
+      const last = await all(env, "SELECT user_id, MAX(at) AS last FROM sales_activity WHERE kind != 'change' GROUP BY user_id");
+      return json({ by, week: act, last });
+    }
     if (path === 'archive' && method === 'POST') {
       const l = await first(env, 'SELECT id FROM sales_leads WHERE id = ?', str(body.id, 60));
       if (!l) return json({ error: 'Lead not found.' }, 404);

@@ -117,6 +117,7 @@ function list() {
   $$('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; list(); });
   $$('[data-imp]').forEach(b => b.onclick = () => { location.hash = 'import/' + b.dataset.imp; });
   $$('[data-arch]').forEach(b => b.onclick = () => archive(SHOWS.find(s => s.id === b.dataset.arch), !!b.dataset.restore));
+  $$('[data-del]').forEach(b => b.onclick = () => delShow(SHOWS.find(s => s.id === b.dataset.del)));
   $$('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Ticket link copied'); } catch (e) { prompt('Copy this link:', b.dataset.copy); } });
 }
 function showCard(s) {
@@ -128,8 +129,20 @@ function showCard(s) {
       <div class="meta">${esc(fWhen(s))}${s.venue ? ' · ' + esc(s.venue) : ''}${s.city ? ', ' + esc(s.city) : ''}</div>
       <div class="chips"><span class="pill ${sec.tickets ? 'on' : ''}">${sec.tickets ? '●' : '○'} VIP tickets</span><span class="pill ${sec.vehicles ? 'on' : ''}">${sec.vehicles ? '●' : '○'} Car submissions</span><span class="pill ${sec.media ? 'on' : ''}">${sec.media ? '●' : '○'} Media passes</span>${s.supa_id ? '<span class="pill on">● Check-in &amp; voting</span>' : ''}</div>
       <div class="nums">${vip ? `<span><b>${vip.sold || 0}</b>${vip.capacity ? ' / ' + vip.capacity : ''} VIP sold</span><span><b>${money(s.sales.gross)}</b> revenue</span><span>VIP ${money(vip.price_cents)}</span>` : '<span>No VIP ticket yet</span>'}</div>
-      <div class="row">${ADMIN ? `<a class="btn sm red" href="#edit/${esc(s.id)}">Edit</a>` : ''}<a class="btn sm" href="/tickets-admin">Sales</a>${sec.tickets ? `<button class="btn sm" data-copy="${esc(link)}">Copy ticket link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">View ticket page</a>` : ''}<span class="sp"></span>${ADMIN ? (s.archived ? `<button class="btn sm" data-arch="${esc(s.id)}" data-restore="1">Restore</button>` : `<button class="btn sm warn" data-arch="${esc(s.id)}">Archive</button>`) : ''}</div>
+      <div class="row">${ADMIN ? `<a class="btn sm red" href="#edit/${esc(s.id)}">Edit</a>` : ''}<a class="btn sm" href="/tickets-admin">Sales</a>${sec.tickets ? `<button class="btn sm" data-copy="${esc(link)}">Copy ticket link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">View ticket page</a>` : ''}<span class="sp"></span>${ADMIN ? (s.archived ? `<button class="btn sm" data-arch="${esc(s.id)}" data-restore="1">Restore</button><button class="btn sm warn" data-del="${esc(s.id)}">Delete forever</button>` : `<button class="btn sm warn" data-arch="${esc(s.id)}">Archive</button>`) : ''}</div>
     </div></article>`;
+}
+// Delete forever: for test shows. Removes the show, its tickets, orders and check-ins. Can't be undone.
+async function delShow(s) {
+  if (!s) return;
+  const paid = (s.sales && s.sales.tickets) || 0;
+  const typed = prompt(`Delete "${s.name}" forever?\n\nThis removes the show, its ticket types, ${paid ? paid + ' sold ticket(s), ' : ''}orders and check-ins. It can't be undone.${paid ? '\n\nDeleting does NOT refund anyone. Refund real payments in Stripe first.' : ''}\n\nType the show's name to confirm:`);
+  if (typed == null) return;
+  try {
+    const r = await api('/api/shows/delete', { id: s.id, confirm: typed });
+    if (r.supa_id) { const { error } = await sb.from('events').delete().eq('id', r.supa_id); if (error) await sb.from('events').update({ active: false }).eq('id', r.supa_id); }
+    toast('Deleted'); await load(); list();
+  } catch (e) { toast(e.message); }
 }
 async function archive(s, restore) {
   if (!s) return;

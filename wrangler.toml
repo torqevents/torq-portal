@@ -42,3 +42,12 @@ database_id = "07770d14-70b1-464a-8e5d-4547096efc8f"
 type = "Data"
 globs = ["**/*.pdf"]
 fallthrough = true
+
+# Instant message alerts (one Durable Object holding the Team Hub's open WebSockets; hibernates when idle)
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "ChatLive"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatLive"]

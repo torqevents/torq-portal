@@ -11,6 +11,7 @@
 //   Unsending wipes the text and file from the database, not just hides them.
 // - Direct messages and group chats are private to the people in them, admins included. Admins can see every meeting.
 import { json, requireTeam, buildMessage, sendBatch, logResults } from './lib/server.js';
+import * as live from './live.js';
 
 const now = () => new Date().toISOString();
 const uid = () => crypto.randomUUID();
@@ -102,7 +103,7 @@ async function msgOut(env, m, me) {
     id: m.id, channel_id: m.channel_id, user_id: m.user_id, user_name: m.user_name, created_at: m.created_at, meeting_id: m.meeting_id,
     text: unsent ? null : await open(env, m.body), unsent, unsent_by_admin: unsent && m.unsent_by !== m.user_id,
     file: !unsent && m.file_name ? { name: await open(env, m.file_name), type: m.file_type, size: m.file_size } : (!unsent && m.file_type === 'expired' ? { expired: true } : null),
-    can_unsend: !unsent && (me.admin || (m.user_id === me.id && Date.now() - new Date(m.created_at).getTime() < UNSEND_MS)),
+    can_unsend: !unsent && m.user_id === me.id && (me.admin || Date.now() - new Date(m.created_at).getTime() < UNSEND_MS),
     unsend_until: m.user_id === me.id && !me.admin ? new Date(new Date(m.created_at).getTime() + UNSEND_MS).toISOString() : null,
   };
 }
@@ -128,7 +129,7 @@ export async function ics(ctx) {
 
 /* ---------------- meetings helpers ---------------- */
 async function meetingOut(env, m, me) {
-  const live = await all(env, 'SELECT user_id, user_name FROM hub_rtc_peers WHERE meeting_id = ? AND seen_at > ?', m.id, new Date(Date.now() - 20000).toISOString());
+  const live = await all(env, 'SELECT user_id, user_name FROM hub_rtc_peers WHERE meeting_id = ? AND seen_at > ?', m.id, new Date(Date.now() - 45000).toISOString());
   return {
     id: m.id, title: m.title, starts_at: m.starts_at, mins: m.mins, invitees: J(m.invitees, []), channel_id: m.channel_id, created_by: m.created_by, created_by_name: m.created_by_name,
     agenda: J(await open(env, m.agenda), []), notes: await open(env, m.notes) || '', notes_at: m.notes_at, items: J(await open(env, m.items), []),
@@ -214,9 +215,30 @@ export async function route(ctx, path) {
         : (await all(env, 'SELECT * FROM hub_msgs WHERE channel_id = ? ORDER BY created_at DESC LIMIT 80', cid)).reverse();
       // Recently unsent messages, so other open windows clear them too.
       const unsent = after ? [] : [];
-      await run(env, 'INSERT INTO hub_reads (user_id, channel_id, read_at) VALUES (?, ?, ?) ON CONFLICT(user_id, channel_id) DO UPDATE SET read_at = excluded.read_at', me.id, cid, T);
+      const members = await membersOf(env, c);
+      const isMember = members.includes(me.id);
+      // Only conversation members leave a read receipt (an admin looking in from outside doesn't).
+      if (isMember) {
+        const prev = await first(env, 'SELECT read_at FROM hub_reads WHERE user_id = ? AND channel_id = ?', me.id, cid);
+        const lastIn = await first(env, 'SELECT MAX(created_at) AS t FROM hub_msgs WHERE channel_id = ? AND user_id != ?', cid, me.id);
+        await run(env, 'INSERT INTO hub_reads (user_id, channel_id, read_at) VALUES (?, ?, ?) ON CONFLICT(user_id, channel_id) DO UPDATE SET read_at = excluded.read_at', me.id, cid, T);
+        // Tell the senders right away that it's been read. An admin's read is only shown to other admins.
+        if (lastIn && lastIn.t && (!prev || prev.read_at < lastIn.t) && !c.everyone) {
+          const others = members.filter(x => x !== me.id);
+          const ppl = others.length ? await all(env, `SELECT id, admin FROM hub_people WHERE id IN (${others.map(() => '?').join(',')})`, ...others) : [];
+          const to = ppl.filter(p => !me.admin || p.admin).map(p => p.id);
+          ctx.ctx && ctx.ctx.waitUntil(live.notify(env, to, { t: 'read', c: cid }));
+        }
+      }
+      // Read receipts: who in this conversation has read up to when. Not for big everyone-channels.
+      // Non-admins never see when an admin read something.
+      let reads = [];
+      if (!c.everyone) {
+        const rr = await all(env, `SELECT r.user_id, r.read_at, p.name, p.admin FROM hub_reads r JOIN hub_people p ON p.id = r.user_id WHERE r.channel_id = ? AND r.user_id != ?`, cid, me.id);
+        reads = rr.filter(r => members.includes(r.user_id) && (me.admin || !r.admin)).map(r => ({ id: r.user_id, name: r.name, at: r.read_at }));
+      }
       const out = []; for (const m of rows) out.push(await msgOut(env, m, me));
-      return json({ msgs: out.concat(unsent), at: T, can_post: canPost(c, me) });
+      return json({ msgs: out.concat(unsent), at: T, can_post: canPost(c, me), reads });
     }
 
     // ── Send ──
@@ -249,6 +271,7 @@ export async function route(ctx, path) {
         const ppl = await all(env, 'SELECT id, name, email FROM hub_people WHERE id != ?', me.id);
         ctx.ctx && ctx.ctx.waitUntil(mailTo(env, ppl, `New announcement from ${me.name}`, `Hi {{first_name}},\n\n${me.name} posted a new announcement for the team.\n\n[Read it in the Team Hub](${env.PORTAL_URL || 'https://portal.torqevents.com'}/hub#/messages/announcements)\n\nBest regards,\nThe TorqEvents Team`, 'chat:' + cid, me));
       }
+      ctx.ctx && ctx.ctx.waitUntil(membersOf(env, c).then(to => live.notify(env, to.filter(x => x !== me.id), { t: 'msg', c: cid, from: me.id })));
       return json({ msg: await msgOut(env, { ...m, body: await seal(env, text), file_name: f ? await seal(env, f.name) : null, file_type: f && f.type, file_size: f && f.size }, me), c: cid });
     }
 
@@ -259,7 +282,9 @@ export async function route(ctx, path) {
       const c = await first(env, 'SELECT * FROM hub_channels WHERE id = ?', m.channel_id);
       if (!canSee(c, me)) return json({ error: 'Not allowed.' }, 403);
       const mine = m.user_id === me.id, fresh = Date.now() - new Date(m.created_at).getTime() < UNSEND_MS;
-      if (!(me.admin || (mine && fresh))) return json({ error: mine ? 'Messages can only be unsent in the first 5 minutes. Ask an admin to remove it.' : 'Only admins can remove other people’s messages.' }, 403);
+      // Nobody can remove someone else's message. You can unsend your own for 5 minutes (admins: any time).
+      if (!mine) return json({ error: 'You can only unsend your own messages.' }, 403);
+      if (!(me.admin || fresh)) return json({ error: 'Messages can only be unsent in the first 5 minutes.' }, 403);
       await run(env, 'UPDATE hub_msgs SET body = NULL, file_name = NULL, file_data = NULL, file_type = NULL, file_size = NULL, unsent_at = ?, unsent_by = ? WHERE id = ?', T, me.id, m.id);
       return json({ ok: true });
     }
@@ -417,7 +442,7 @@ export async function route(ctx, path) {
     if (path === 'rtc/join' && method === 'POST') {
       const m = await first(env, 'SELECT * FROM hub_meetings WHERE id = ?', String(body.m || ''));
       if (!canMeet(m, me) || m.cancelled) return json({ error: 'You’re not invited to this meeting.' }, 403);
-      const peer = uid(), cutoff = new Date(Date.now() - 20000).toISOString();
+      const peer = uid(), cutoff = new Date(Date.now() - 45000).toISOString();
       await run(env, 'DELETE FROM hub_rtc_peers WHERE meeting_id = ? AND seen_at < ?', m.id, cutoff);
       const peers = await all(env, 'SELECT peer_id, user_id, user_name FROM hub_rtc_peers WHERE meeting_id = ?', m.id);
       await run(env, 'INSERT INTO hub_rtc_peers (peer_id, meeting_id, user_id, user_name, joined_at, seen_at) VALUES (?, ?, ?, ?, ?, ?)', peer, m.id, me.id, me.name, T, T);
@@ -440,7 +465,7 @@ export async function route(ctx, path) {
       const since = +url.searchParams.get('since') || 0;
       const sig = await all(env, 'SELECT id, from_peer, payload FROM hub_rtc_sig WHERE to_peer = ? AND id > ? ORDER BY id LIMIT 100', p.peer_id, since);
       if (sig.length) await run(env, 'DELETE FROM hub_rtc_sig WHERE to_peer = ? AND id <= ?', p.peer_id, sig[sig.length - 1].id);
-      const peers = await all(env, 'SELECT peer_id, user_id, user_name FROM hub_rtc_peers WHERE meeting_id = ? AND seen_at > ? AND peer_id != ?', p.meeting_id, new Date(Date.now() - 20000).toISOString(), p.peer_id);
+      const peers = await all(env, 'SELECT peer_id, user_id, user_name FROM hub_rtc_peers WHERE meeting_id = ? AND seen_at > ? AND peer_id != ?', p.meeting_id, new Date(Date.now() - 45000).toISOString(), p.peer_id);
       const m = await first(env, 'SELECT notes_at, ended_at FROM hub_meetings WHERE id = ?', p.meeting_id);
       return json({ signals: sig.map(s => ({ id: s.id, from: s.from_peer, payload: J(s.payload, {}) })), peers, notes_at: m && m.notes_at, ended: !!(m && m.ended_at) });
     }
@@ -477,7 +502,7 @@ async function state(env, me, roster) {
   const seen = {}; (await all(env, 'SELECT id, seen_at FROM hub_people')).forEach(r => seen[r.id] = r.seen_at);
   const onClock = new Set((await all(env, 'SELECT user_id FROM hub_punches WHERE clock_out IS NULL')).map(r => r.user_id));
   const z = await zones(env);
-  const live = await all(env, 'SELECT DISTINCT p.meeting_id AS id FROM hub_rtc_peers p JOIN hub_meetings m ON m.id = p.meeting_id WHERE p.seen_at > ? AND m.ended_at IS NULL', new Date(Date.now() - 20000).toISOString());
+  const live = await all(env, 'SELECT DISTINCT p.meeting_id AS id FROM hub_rtc_peers p JOIN hub_meetings m ON m.id = p.meeting_id WHERE p.seen_at > ? AND m.ended_at IS NULL', new Date(Date.now() - 45000).toISOString());
   return {
     me: { id: me.id, name: me.name, admin: me.admin },
     channels: out,

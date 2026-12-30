@@ -91,8 +91,12 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{text-align:lef
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:700;z-index:60}
 .toast.err{border-color:var(--red);color:var(--red2)}
 .topbar{display:none}
+#callbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;background:#1a1614;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}#callbar .cbdot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;animation:cbp 1.6s infinite}@keyframes cbp{50%{opacity:.35}}#callbar .cbt{display:flex;flex-direction:column;min-width:0}#callbar .cbt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}#callbar .cbt span{font-size:12px;color:var(--muted)}@media(max-width:560px){#callbar{left:12px;right:12px;transform:none;flex-wrap:wrap}#callbar .cbt{flex:1 1 calc(100% - 24px)}#callbar .cbt b{max-width:none}.tile:not(:fullscreen) .fs .t1{display:none}.tile .fs{padding:6px 7px}}
+.msg .seen{display:block;margin-top:4px;font-size:11.5px;color:var(--blue);font-weight:600}
+.sltab{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px}.sltab th{text-align:left;font-size:11.5px;color:var(--dim);font-weight:700;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}.sltab td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}.sltab tbody tr{cursor:pointer}.sltab tbody tr:hover{background:var(--panel2)}.sltab td.hot{color:var(--red2);font-weight:800}.slbarw{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.slbarw i{display:block;height:100%;background:var(--ok)}
 .slpickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2)}.slrow.picked{background:var(--redbg)}.slchk{flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;margin-right:10px}.slrow.picked .slchk{background:var(--red);border-color:var(--red)}
 .prow.tap{cursor:pointer}.prow.tap:hover{background:var(--panel2)}.prow .chev{font-size:22px;color:var(--dim2);flex:none;padding-left:4px}.modal .mfoot{flex-wrap:wrap}.psec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.psec summary{cursor:pointer;font-weight:700}.psec[open] summary{margin-bottom:8px}.pkv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.pkv span{color:var(--dim)}.pkv b{font-weight:600;text-align:right}
+.mirror{transform:scaleX(-1)}
 .spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}
 .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;padding:12px 16px;background:rgba(7,6,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}.topbar img{height:20px}.topbar button{background:none;border:0;cursor:pointer}
@@ -128,6 +132,8 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 .tile{position:relative;aspect-ratio:16/10;border-radius:10px;background:radial-gradient(circle at 50% 40%,#211d1a,#100e0d);display:grid;place-items:center;overflow:hidden}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.tile.hasv video{opacity:1}.tile.hasv .av{opacity:0}
 .tile .av{width:64px;height:64px;font-size:20px}
+.tile .fs{position:absolute;right:8px;bottom:8px;display:none;align-items:center;gap:5px;border:0;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font:700 12px Manrope,system-ui,sans-serif;padding:6px 9px;cursor:pointer}.tile.hasv .fs{display:flex}.tile.hasv{cursor:zoom-in}
+.tile:fullscreen,.tile:-webkit-full-screen{aspect-ratio:auto;border-radius:0;background:#000;cursor:zoom-out}.tile:fullscreen video,.tile:-webkit-full-screen video{object-fit:contain}.tile:fullscreen .fs .t1,.tile:-webkit-full-screen .fs .t1{display:none}.tile .fs .t2{display:none}.tile:fullscreen .fs .t2,.tile:-webkit-full-screen .fs .t2{display:inline}
 .tile .nm,.tile .lt,.tile .cst{position:absolute;font:700 12px Manrope,system-ui,sans-serif;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px}
 .tile .nm{left:8px;bottom:8px}.tile .lt{right:8px;top:8px;color:var(--dim);font-weight:600}.tile .cst{left:50%;top:8px;transform:translateX(-50%);color:var(--warn)}.tile .cst:empty{display:none}
 .ctl{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
@@ -325,9 +331,9 @@ function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
   const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, hiring, trainings }[id] || home;
   if (id !== 'messages') clearInterval(C.pollT);
-  if (C.room && !(id === 'meetings' && sub() === C.room.id)) leaveRoom(true);
+  // A meeting keeps running while you look at other pages; a bar at the bottom takes you back.
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
-  side(id); pg(); window.scrollTo(0, 0);
+  side(id); pg(); window.scrollTo(0, 0); callBar();
 }
 const header = (eb, title, lede, actions = '') => `<div class="ph"><div><div class="eyebrow">${eb}</div><h1>${title}</h1><p class="lede">${lede}</p></div>${actions}</div>`;
 
@@ -771,12 +777,32 @@ function ding(kind) {
 
 async function chatBoot() {
   try { C.st = await capi('boot'); } catch (e) { C.st = null; return; }
+  liveConnect();
   try { C.meetings = (await capi('meetings')).meetings; } catch (e) {}
   // Light polling to keep it free: state every 30s, only while the tab is open and visible.
   C.stateT = setInterval(async () => {
-    if (!visible() || C.room) return;
+    if (!visible() || (C.room && curPage() === 'meetings')) return;
     try { const before = unreadTotal(); C.st = await capi('state'); if (unreadTotal() > before) ding('in'); const id = curPage(); if (id !== 'messages' && id !== 'meetings') side(id); else badgeOnly(); } catch (e) {}
   }, 30000);
+}
+// Instant updates: one WebSocket to the server. It only says "something new in conversation X";
+// the message itself is then fetched (and decrypted) the usual way. Polling stays on as a backup.
+const LIVE = { ws: null, tries: 0, timer: null };
+function liveConnect() {
+  if (LIVE.ws && LIVE.ws.readyState <= 1) return;
+  const t = token(); if (!t) return;
+  let ws; try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/chat/live?t=' + encodeURIComponent(t)); } catch (e) { return; }
+  LIVE.ws = ws;
+  ws.onopen = () => { LIVE.tries = 0; clearInterval(LIVE.ping); LIVE.ping = setInterval(() => { try { ws.send('ping'); } catch (e) {} }, 45000); };
+  ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (er) { return; } if (d.t === 'msg') liveMsg(d); else if (d.t === 'read' && curPage() === 'messages' && C.msgs && C.msgs[d.c]) loadMsgs(d.c); };
+  ws.onclose = () => { clearInterval(LIVE.ping); LIVE.ws = null; if (!visible()) return; clearTimeout(LIVE.timer); LIVE.timer = setTimeout(liveConnect, Math.min(30000, 1000 * 2 ** LIVE.tries++)); };
+}
+document.addEventListener('visibilitychange', () => { if (visible() && C.st) liveConnect(); });
+async function liveMsg(d) {
+  const key = d.c; const open = curPage() === 'messages' && C.msgs && C.msgs[key] && (C.cur === key || (key.startsWith('dm:') && C.cur === 'dm:' + key.split(':').slice(1).find(x => x !== S.me.id)));
+  if (open) return loadMsgs(key); // loadMsgs plays the chime for new messages
+  ding('in');
+  try { C.st = await capi('state'); const id = curPage(); if (id === 'messages') { const mi = $('#mi'); (!mi || !mi.value.trim()) && !$('.modal') ? messages() : badgeOnly(); } else if (id !== 'meetings') side(id); else badgeOnly(); } catch (e) {}
 }
 const curPage = () => (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
 const sub = () => location.hash.replace(/^#\/?/, '').split('/').slice(1).join('/');
@@ -843,9 +869,10 @@ async function loadMsgs(key, fresh) {
     const list = fresh ? [] : (C.msgs[key] || []);
     if (!fresh && r.msgs.some(m => m.user_id !== S.me.id && !list.find(x => x.id === m.id))) ding('in');
     r.msgs.forEach(m => { const i = list.findIndex(x => x.id === m.id); i >= 0 ? (list[i] = m) : list.push(m); });
+    const rk = JSON.stringify(r.reads || []); const readsChanged = rk !== (C.readsK || {})[key]; (C.readsK = C.readsK || {})[key] = rk; (C.reads = C.reads || {})[key] = r.reads || [];
     C.msgs[key] = list; C.after[key] = r.at; C.can[key] = r.can_post;
     const ch = C.st.channels.find(x => x.id === key); if (ch && ch.unread) { ch.unread = 0; badgeOnly(); $$('.ch.on .u').forEach(x => x.remove()); }
-    if (fresh || r.msgs.length) drawMsgs(key);
+    if (fresh || r.msgs.length || readsChanged) drawMsgs(key);
   } catch (e) {
     if (fresh) { C.msgs[key] = []; C.can[key] = true; drawMsgs(key); }
   }
@@ -855,6 +882,12 @@ function drawMsgs(key) {
   const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   const list = C.msgs[key] || [];
   let day = '';
+  // Read receipt goes under your most recent message: "Seen 2:14 PM" in a DM, "Seen by Jordan, Chris" in a group.
+  const rd = (C.reads && C.reads[key]) || [];
+  const myLast = [...list].reverse().find(m => m.user_id === S.me.id && !m.unsent);
+  const seenBy = myLast ? rd.filter(r => r.at >= myLast.created_at) : [];
+  const ch = C.st.channels.find(x => x.id === key);
+  const receipt = !myLast || !seenBy.length ? '' : ch && ch.kind === 'dm' ? `Seen ${tShort(seenBy[0].at)}` : `Seen by ${seenBy.map(r => esc(r.name.split(' ')[0])).join(', ')}`;
   el.innerHTML = list.length ? list.map(m => {
     const d = ymdET(new Date(m.created_at)), sep = d !== day ? `<div class="daysep">${d === todayET() ? 'Today' : fmt(m.created_at, { weekday: 'long', month: 'short', day: 'numeric' })}</div>` : ''; day = d;
     const mine = m.user_id === S.me.id;
@@ -862,7 +895,7 @@ function drawMsgs(key) {
     const act = m.can_unsend ? `<button class="mact" data-uns="${m.id}">${mine ? (left != null ? `Unsend · ${left}m left` : 'Unsend') : 'Remove'}</button>` : '';
     const body = m.unsent ? `<p class="unsent">${m.unsent_by_admin ? 'Removed by an admin' : 'Message unsent'}</p>`
       : `${m.text ? `<p>${linkify(m.text)}</p>` : ''}${m.file ? (m.file.expired ? '<p class="unsent">File expired (files are kept for 30 days)</p>' : `<div><button class="mfile" data-file="${m.id}">${I.clip}<span>${esc(m.file.name || 'File')}</span><small>${kb(m.file.size || 0)}</small></button></div>`) : ''}${m.meeting_id ? meetChip(m.meeting_id) : ''}`;
-    return `${sep}<div class="msg"><span class="av">${initials(m.user_name)}</span><div style="min-width:0;flex:1"><b>${esc(m.user_name)}</b><span class="tm">${tShort(m.created_at)}</span>${act}${body}</div></div>`;
+    return `${sep}<div class="msg"><span class="av">${initials(m.user_name)}</span><div style="min-width:0;flex:1"><b>${esc(m.user_name)}</b><span class="tm">${tShort(m.created_at)}</span>${act}${body}${m === myLast && receipt ? `<span class="seen">✓✓ ${receipt}</span>` : ''}</div></div>`;
   }).join('') : `<p class="empty" style="text-align:center;padding:40px 0">No messages yet. Say hi 👋</p>`;
   if (atBottom || !el.dataset.init) el.scrollTop = el.scrollHeight;
   el.dataset.init = 1;
@@ -970,7 +1003,7 @@ function groupSettings(c) {
 
 /* ---------- Meetings ---------- */
 async function meetings() {
-  if (C.room && sub() !== C.room.id) await leaveRoom(true);
+  if (C.room && sub() && sub() !== C.room.id) await leaveRoom(true);
   const id = sub();
   if (id) return roomView(id);
   if (!C.st) await chatBoot();
@@ -1041,12 +1074,13 @@ function scheduleModal({ channel, edit }) {
 
 /* ---------- The meeting room: peer-to-peer WebRTC, encrypted by the browser (DTLS-SRTP) ---------- */
 async function roomView(id) {
+  if (C.room && C.room.id === id && !C.room.stop) { drawRoom(); drawTiles(); callBar(); return; }
   let mt;
   try { mt = (await capi('meeting?id=' + encodeURIComponent(id))).meeting; } catch (e) { $('#main').innerHTML = header('Team', 'Meeting', esc(e.message)) + '<a class="btn" href="#/meetings">Back to Meetings</a>'; return; }
   if (mt.ended_at) { $('#main').innerHTML = header('Team', esc(mt.title), 'This meeting has ended. Its notes are under Past meetings.') + '<a class="btn" href="#/meetings">Back to Meetings</a>'; return; }
   if (!C.st) await chatBoot();
   const R = C.room = { id, mt, peer: null, pcs: new Map(), local: new MediaStream(), mic: false, cam: false, share: null, since: 0, ice: [], tab: 'notes', chatN: 0, notesAt: mt.notes_at, saveT: null, polls: 0, stop: false };
-  try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); a.getTracks().forEach(t => R.local.addTrack(t)); R.mic = true; }
+  try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); R.mic = true; useMic(a.getAudioTracks()[0]); }
   catch (e) { toast('Microphone blocked. You can still listen and use chat.', true); }
   drawRoom();
   try {
@@ -1076,6 +1110,28 @@ function connect(p, offer) {
   if (offer) (async () => { const o = await pc.createOffer(); await pc.setLocalDescription(o); sig(p.peer_id, { sdp: pc.localDescription }); })();
   drawTiles();
   return e;
+}
+// Mic helpers: get a working mic track and put it on every connection (also fixes a mic that the phone cut off).
+const liveMic = () => { const R = C.room; return R && R.local.getAudioTracks().find(t => t.readyState === 'live'); };
+function useMic(t) {
+  const R = C.room; if (!R) return;
+  R.local.getAudioTracks().forEach(o => { if (o !== t) { o.stop(); R.local.removeTrack(o); } });
+  if (!R.local.getAudioTracks().includes(t)) R.local.addTrack(t);
+  t.enabled = R.mic;
+  for (const [, e] of R.pcs) if (e.at) e.at.sender.replaceTrack(t).catch(() => {});
+  t.onended = () => { const RR = C.room; if (RR && !RR.stop && RR.mic) ensureMic(); }; // e.g. a phone call or Bluetooth switch took the mic
+}
+async function ensureMic() {
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); const t = s.getAudioTracks()[0]; const R = C.room; if (!R) { t.stop(); return false; } if (!R.local.getAudioTracks().length) R.mic = true; useMic(t); return true; }
+  catch (e) { return false; }
+}
+// If the browser blocks sound from playing (common on iPhone), show one tap to turn it on.
+function needTap() {
+  if ($('#taphear')) return;
+  const b = document.createElement('button'); b.id = 'taphear'; b.className = 'btn red'; b.textContent = '🔊 Tap to hear the meeting';
+  b.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90';
+  b.onclick = () => { $$('#rtcAudio audio').forEach(a => a.play().catch(() => {})); b.remove(); };
+  document.body.appendChild(b);
 }
 function bindLocal(e) {
   const R = C.room;
@@ -1107,7 +1163,7 @@ async function rtcLoop() {
     const j = await capi(`rtc/poll?p=${R.peer}&since=${R.since}`);
     if (j.ended) { await leaveRoom(true); toast('The organizer ended the meeting.'); location.hash = '#/meetings'; return; }
     const ids = new Set(j.peers.map(p => p.peer_id));
-    for (const [pid, e] of R.pcs) if (!ids.has(pid)) { e.pc.close(); R.pcs.delete(pid); drawTiles(); }
+    for (const [pid, e] of R.pcs) if (!ids.has(pid)) { e.pc.close(); R.pcs.delete(pid); const au = $(`[data-aud="${pid}"]`); if (au) au.remove(); drawTiles(); callBar(); }
     for (const s of j.signals) { R.since = Math.max(R.since, s.id); await onSignal(s.from, s.payload, j.peers); }
     if (j.notes_at && j.notes_at !== R.notesAt) { R.notesAt = j.notes_at; refreshNotes(); }
     if (R.tab === 'chat' || R.polls % 3 === 0) pollRoomChat();
@@ -1122,10 +1178,28 @@ async function leaveRoom(silent) {
   window.removeEventListener('beforeunload', unloadLeave);
   clearTimeout(R.saveT);
   for (const [, e] of R.pcs) e.pc.close();
+  const ab = $('#rtcAudio'); if (ab) ab.remove(); const cb = $('#callbar'); if (cb) cb.remove();
   R.local.getTracks().forEach(t => t.stop()); if (R.share) R.share.stop();
   if (R.peer) await capi('rtc/leave', { p: R.peer }).catch(() => {});
 }
-function attach(pid) { const v = $(`[data-vid="${pid}"]`); const R = C.room; const e = R && R.pcs.get(pid); if (v && e && v.srcObject !== e.stream) { v.srcObject = e.stream; v.play().catch(() => {}); } }
+function attach(pid) {
+  const R = C.room; const e = R && R.pcs.get(pid); if (!e) return;
+  let box = $('#rtcAudio'); if (!box) { box = document.createElement('div'); box.id = 'rtcAudio'; box.hidden = true; document.body.appendChild(box); }
+  let a = box.querySelector(`[data-aud="${pid}"]`); if (!a) { a = document.createElement('audio'); a.autoplay = true; a.dataset.aud = pid; box.appendChild(a); }
+  if (a.srcObject !== e.stream || a._n !== e.stream.getTracks().length) { a.srcObject = null; a.srcObject = e.stream; a._n = e.stream.getTracks().length; }
+  a.play().catch(() => needTap());
+  const v = $(`[data-vid="${pid}"]`); if (v && v.srcObject !== e.stream) { v.muted = true; v.srcObject = e.stream; v.play().catch(() => {}); }
+}
+// Floating bar while you're in a meeting but looking at another page.
+function callBar() {
+  let b = $('#callbar'); const R = C.room;
+  const inRoom = R && curPage() === 'meetings' && sub() === R.id;
+  if (!R || R.stop || inRoom) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'callbar'; document.body.appendChild(b); }
+  b.innerHTML = `<span class="cbdot"></span><span class="cbt"><b>${esc(R.mt.title)}</b><span>${R.pcs.size + 1} in the call · ${R.mic ? 'mic on' : 'muted'}</span></span><button class="btn sm" id="cbmic">${R.mic ? 'Mute' : 'Unmute'}</button><a class="btn sm red" href="#/meetings/${R.id}">Back to call</a><button class="btn sm ghost" id="cbl">Leave</button>`;
+  $('#cbl', b).onclick = async () => { await leaveRoom(); b.remove(); toast('You left the meeting'); };
+  $('#cbmic', b).onclick = async () => { if (!liveMic() && !(await ensureMic())) return toast('Your microphone is blocked. Allow it in your browser settings.', true); R.mic = !R.mic; R.local.getAudioTracks().forEach(t => t.enabled = R.mic); callBar(); };
+}
 function tileState(pid) {
   const R = C.room; const e = R && R.pcs.get(pid); const t = $(`[data-tile="${pid}"]`); if (!t || !e) return;
   t.classList.toggle('hasv', e.video);
@@ -1134,12 +1208,26 @@ function tileState(pid) {
 function drawTiles() {
   const R = C.room, w = $('#tiles'); if (!R || !w) return;
   const meV = R.share || R.local.getVideoTracks()[0];
-  w.innerHTML = `<div class="tile ${meV ? 'hasv' : ''}" data-tile="me"><video muted playsinline autoplay data-vid="me"></video><span class="av">${initials(S.me.name)}</span><span class="nm">You${R.mic ? '' : ' · muted'}</span></div>` +
-    [...R.pcs.entries()].map(([pid, e]) => `<div class="tile ${e.video ? 'hasv' : ''}" data-tile="${pid}"><video playsinline autoplay data-vid="${pid}"></video><span class="av">${initials(e.name)}</span><span class="nm">${esc(e.name)}</span><span class="cst"></span>${(() => { const p = cperson(e.user_id); return p.tz && p.tz !== ET ? `<span class="lt">${esc(city(p.tz))} · ${localTime(p.tz)}</span>` : ''; })()}</div>`).join('');
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe && w.contains(fe)) { for (const pid of R.pcs.keys()) { attach(pid); tileState(pid); } R.redraw = true; return; } // don't knock someone out of full screen
+  w.innerHTML = `<div class="tile ${meV ? 'hasv' : ''}" data-tile="me"><video muted playsinline autoplay data-vid="me" class="${meV && !R.share ? 'mirror' : ''}"></video><span class="av">${initials(S.me.name)}</span><span class="nm">You${R.mic ? '' : ' · muted'}</span><button type="button" class="fs" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t1">Full screen</span><span class="t2">Exit</span></button></div>` +
+    [...R.pcs.entries()].map(([pid, e]) => `<div class="tile ${e.video ? 'hasv' : ''}" data-tile="${pid}"><video playsinline autoplay muted data-vid="${pid}"></video><span class="av">${initials(e.name)}</span><span class="nm">${esc(e.name)}</span><span class="cst"></span><button type="button" class="fs" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t1">Full screen</span><span class="t2">Exit</span></button>${(() => { const p = cperson(e.user_id); return p.tz && p.tz !== ET ? `<span class="lt">${esc(city(p.tz))} · ${localTime(p.tz)}</span>` : ''; })()}</div>`).join('');
   w.className = 'tiles n' + Math.min(6, R.pcs.size + 1);
+  // Full screen: tap the button or double-tap a video (great for someone sharing their screen).
+  w.onclick = e => { const b = e.target.closest('.fs'); if (b) tileFull(b.closest('.tile')); };
+  w.ondblclick = e => { const t = e.target.closest('.tile.hasv'); if (t) tileFull(t); };
   const mv = $('[data-vid="me"]'); if (meV) { mv.srcObject = new MediaStream([meV]); mv.play().catch(() => {}); }
   for (const pid of R.pcs.keys()) { attach(pid); tileState(pid); }
   const c = $('#pcount'); if (c) c.textContent = `${R.pcs.size + 1} in the meeting`;
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { const R = C.room; if (R && R.redraw && !(document.fullscreenElement || document.webkitFullscreenElement)) { R.redraw = false; drawTiles(); } }));
+function tileFull(t) {
+  if (!t) return;
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  const go = t.requestFullscreen || t.webkitRequestFullscreen;
+  if (go) return go.call(t).catch(() => { const v = $('video', t); v && v.webkitEnterFullscreen && v.webkitEnterFullscreen(); });
+  const v = $('video', t); if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone: the video's own full-screen player
 }
 function setVideoTrack(track) { const R = C.room; for (const [, e] of R.pcs) if (e.vt) e.vt.sender.replaceTrack(track || null).catch(() => {}); }
 function drawRoom() {
@@ -1157,10 +1245,13 @@ function drawRoom() {
     <div class="card" style="margin:0"><div class="seg"><button class="${R.tab === 'notes' ? 'on' : ''}" data-tab="notes">Agenda & notes</button><button class="${R.tab === 'chat' ? 'on' : ''}" data-tab="chat">Chat <span id="chn"></span></button></div><div id="pane"></div></div>
   </div>`;
   drawTiles(); drawPane();
-  $('#bm').onclick = () => { const a = R.local.getAudioTracks()[0]; if (!a) return toast('Allow microphone access in your browser to talk.', true); R.mic = !R.mic; a.enabled = R.mic; $('#bm').innerHTML = R.mic ? I.mic : I.micoff; $('#bm').setAttribute('aria-pressed', !R.mic); drawTiles(); };
+  $('#bm').onclick = async () => { let a = liveMic(); if (!a) { if (!(await ensureMic())) return toast('Your microphone is blocked. Allow it for portal.torqevents.com in your browser settings, then tap the mic again.', true); a = liveMic(); R.mic = false; } R.mic = !R.mic; a.enabled = R.mic; $('#bm').innerHTML = R.mic ? I.mic : I.micoff; $('#bm').setAttribute('aria-pressed', !R.mic); drawTiles(); };
   $('#bc').onclick = async () => {
     if (!R.cam) {
-      try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }); const t = s.getVideoTracks()[0]; R.local.addTrack(t); R.cam = true; if (!R.share) setVideoTrack(t); }
+      // Ask for camera and mic together: on iPhones, a second camera request can silently cut off the mic that's already running.
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }).catch(() => navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }));
+        const t = s.getVideoTracks()[0]; R.local.addTrack(t); R.cam = true; if (!R.share) setVideoTrack(t);
+        const na = s.getAudioTracks()[0]; if (na) useMic(na); else if (!liveMic()) await ensureMic(); }
       catch (e) { return toast('Camera blocked. Allow it in your browser settings.', true); }
     } else { R.local.getVideoTracks().forEach(t => { t.stop(); R.local.removeTrack(t); }); R.cam = false; if (!R.share) setVideoTrack(null); }
     $('#bc').innerHTML = R.cam ? I.video : I.videooff; $('#bc').setAttribute('aria-pressed', R.cam); drawTiles();
@@ -1220,7 +1311,7 @@ function drawRoomChat() {
 
 
 /* ================= SPONSOR SALES: tools for the Sponsorship Account Manager (see src/sales.js) ================= */
-const SL = { access: false, boot: null, leads: [], sel: null, tab: 'leads', scope: 'mine', st: '', q: '', detail: null, pick: null };
+const SL = { access: false, boot: null, leads: [], sel: null, tab: 'leads', scope: 'mine', st: '', q: '', detail: null, pick: null, who: '' };
 const SL_ST = { new: ['Not contacted', 'todo'], contacted: ['Contacted', 'doing'], follow_up: ['Follow up', 'doing'], interested: ['Interested', 'warn'], onboarded: ['Onboarded', 'done'], not_interested: ['Not interested', 'muted'] };
 const SL_KIND = { call: 'Call', voicemail: 'Voicemail', text: 'Text', instagram: 'Instagram DM', in_person: 'In person', note: 'Note', change: 'Update' };
 const SL_OUT = [['No answer', 'contacted'], ['Left a voicemail', 'contacted'], ['Talked, call back', 'follow_up'], ['Wants the pricing', 'interested'], ['Interested', 'interested'], ['Said yes', 'onboarded'], ['Not interested', 'not_interested']];
@@ -1236,17 +1327,18 @@ async function sales() {
   drawSales();
 }
 function drawSales() {
-  const me = SL.boot.me, scoped = SL.leads.filter(l => SL.scope === 'all' || l.owner_id === me.id || (SL.scope === 'mine' && !l.owner_id && false));
+  const me = SL.boot.me, scoped = SL.leads.filter(l => SL.scope === 'all' ? (!SL.who || (SL.who === '-' ? !l.owner_id : l.owner_id === SL.who)) : l.owner_id === me.id);
   const count = k => scoped.filter(l => l.status === k).length, due = scoped.filter(slDue).length;
   const list = scoped.filter(l => (!SL.st || (SL.st === 'due' ? slDue(l) : l.status === SL.st)) && (!SL.q || [l.business, l.city, l.category, l.contact_name, l.phone].join(' ').toLowerCase().includes(SL.q.toLowerCase())));
   if (!list.find(l => l.id === SL.sel)) SL.sel = list[0] ? list[0].id : null;
-  const tabs = `<div class="seg" style="margin-bottom:14px"><button class="${SL.tab === 'leads' ? 'on' : ''}" data-stab="leads">Leads</button><button class="${SL.tab === 'playbook' ? 'on' : ''}" data-stab="playbook">Playbook & pricing</button></div>`;
+  const tabs = `<div class="seg" style="margin-bottom:14px"><button class="${SL.tab === 'leads' ? 'on' : ''}" data-stab="leads">Leads</button><button class="${SL.tab === 'playbook' ? 'on' : ''}" data-stab="playbook">Playbook & pricing</button>${SL.boot.me.can_assign ? `<button class="${SL.tab === 'team' ? 'on' : ''}" data-stab="team">Team progress</button>` : ''}</div>`;
   const head = header('Team', 'Sponsor sales', 'Track every business you reach out to, log each call, and set the next follow-up so the whole team can see where things stand. Emails to sponsors go out from the Email Center, not here.',
     `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="slpdf">${I.doc || ''} Pricing PDF</button><button class="btn" id="slup">Upload prospects</button><button class="btn red" id="sladd">${I.plus} Add a lead</button></div>`);
   if (SL.tab === 'playbook') { $('#main').innerHTML = head + tabs + playbook(); bindSalesTop(); return; }
+  if (SL.tab === 'team') { $('#main').innerHTML = head + tabs + '<div id="slprog"><div class="card"><span class="spin"></span></div></div>'; bindSalesTop(); teamProgress(); return; }
   $('#main').innerHTML = head + tabs + `
   <div class="slstats">${[['due', 'Follow-ups due', due]].concat(Object.keys(SL_ST).map(k => [k, SL_ST[k][0], count(k)])).map(([k, n, c]) => `<button class="slst ${SL.st === k ? 'on' : ''} ${k === 'due' && c ? 'hot' : ''}" data-st="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
-  <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div><input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}${me.can_assign ? `<button class="btn sm ${SL.pick ? 'red' : ''}" id="slpick">${SL.pick ? 'Done selecting' : 'Select leads'}</button>` : ''}</div>
+  <div class="slbar"><div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div>${SL.scope === 'all' && me.can_assign ? `<select class="in" id="slwho" style="width:auto"><option value="">Everyone</option><option value="-" ${SL.who === '-' ? 'selected' : ''}>Unassigned</option>${SL.boot.sellers.map(p => `<option value="${p.id}" ${SL.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : ''}<input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}${me.can_assign ? `<button class="btn sm ${SL.pick ? 'red' : ''}" id="slpick">${SL.pick ? 'Done selecting' : 'Select leads'}</button>` : ''}</div>
   ${SL.pick ? `<div class="slpickbar"><b>${SL.pick.size} selected</b>${(() => { const free = list.filter(l => !l.owner_id && l.status === 'new' && !SL.pick.has(l.id)).length; return free ? `<span class="muted small">Pick the next unworked leads:</span>${[25, 50, 100].map(n => `<button class="btn sm" data-next="${n}">+${Math.min(n, free)}</button>`).join('')}` : '<span class="muted small">No unworked, unassigned leads left in this view.</span>'; })()}<button class="btn sm ghost" id="slall">${list.length && list.every(l => SL.pick.has(l.id)) ? 'Unselect all' : `Select all ${list.length} shown`}</button><span class="sp"></span><button class="btn sm red" id="slassign" ${SL.pick.size ? '' : 'disabled'}>Assign ${SL.pick.size || ''} to…</button></div>` : ''}
   <div class="slgrid"><div class="card" style="margin:0;padding:0;overflow:hidden"><div class="sllist">${list.length ? list.map(l => `<button class="slrow ${!SL.pick && l.id === SL.sel ? 'on' : ''} ${SL.pick && SL.pick.has(l.id) ? 'picked' : ''}" data-l="${l.id}">${SL.pick ? `<span class="slchk">${SL.pick.has(l.id) ? '✓' : ''}</span>` : ''}<div style="min-width:0;flex:1"><b>${esc(l.business)}</b><span>${esc([l.category, l.city].filter(Boolean).join(' · ') || '—')}${SL.scope === 'all' ? ' · ' + esc(l.owner_name || 'Unassigned') : ''}</span></div><div style="text-align:right;flex:none"><span class="pill ${SL_ST[l.status][1]}">${SL_ST[l.status][0]}</span><span class="sld ${slDue(l) ? 'due' : ''}">${l.next_date ? (slDue(l) ? 'Due ' : 'Next ') + fmt(l.next_date + 'T12:00:00', { month: 'short', day: 'numeric' }) : l.last_contact_at ? 'Last ' + fmt(l.last_contact_at, { month: 'short', day: 'numeric' }) : ''}</span></div></button>`).join('')
       : `<p class="empty" style="padding:30px 20px">${SL.leads.length ? 'No leads match. Try “Everyone’s” or clear the filter.' : 'No leads yet. Upload a prospect list or add one by hand.'}</p>`}</div></div>
@@ -1254,6 +1346,7 @@ function drawSales() {
   bindSalesTop();
   $$('[data-st]').forEach(b => b.onclick = () => { SL.st = SL.st === b.dataset.st ? '' : b.dataset.st; drawSales(); });
   $$('[data-scope]').forEach(b => b.onclick = () => { SL.scope = b.dataset.scope; drawSales(); });
+  const wh = $('#slwho'); if (wh) wh.onchange = () => { SL.who = wh.value; drawSales(); };
   const q = $('#slq'); q.oninput = () => { SL.q = q.value; clearTimeout(SL.qt); SL.qt = setTimeout(() => { drawSales(); const n = $('#slq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   const clr = $('#slclr'); if (clr) clr.onclick = () => { SL.st = ''; drawSales(); };
   const pk = $('#slpick'); if (pk) pk.onclick = () => { SL.pick = SL.pick ? null : new Set(); if (SL.pick && SL.scope === 'mine') SL.scope = 'all'; drawSales(); };
@@ -1269,6 +1362,23 @@ function drawSales() {
   }
   $$('[data-l]').forEach(b => b.onclick = () => { SL.sel = b.dataset.l; $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); leadDetail(); if (innerWidth < 960) $('#sldet').scrollIntoView({ behavior: 'smooth' }); });
   if (SL.sel) leadDetail();
+}
+// Team progress: who has how many leads, what's moving, what's going stale.
+async function teamProgress() {
+  let d; try { d = await sapi('progress'); } catch (e) { $('#slprog').innerHTML = `<div class="card"><p class="empty">${esc(e.message)}</p></div>`; return; }
+  const ppl = [...SL.boot.sellers.map(p => ({ id: p.id, name: p.name })), { id: '', name: 'Unassigned' }];
+  const rows = ppl.map(p => {
+    const mine = d.by.filter(x => x.owner === p.id), n = k => mine.filter(x => x.status === k).reduce((a, x) => a + x.n, 0);
+    const total = mine.reduce((a, x) => a + x.n, 0), due = mine.reduce((a, x) => a + (x.due || 0), 0), untouched = mine.reduce((a, x) => a + (x.untouched || 0), 0);
+    const wk = (d.week.find(x => x.user_id === p.id) || {}).n || 0, last = (d.last.find(x => x.user_id === p.id) || {}).last;
+    const worked = total ? Math.round(100 * (total - untouched) / total) : 0;
+    const stale = p.id && total && (!last || Date.now() - new Date(last) > 3 * 864e5);
+    return { ...p, total, untouched, contacted: n('contacted') + n('follow_up'), interested: n('interested'), onboarded: n('onboarded'), lost: n('not_interested'), due, wk, last, worked, stale };
+  }).filter(r => r.total || r.id);
+  $('#slprog').innerHTML = `<div class="card" style="padding:0;overflow:auto"><table class="sltab"><thead><tr><th>Person</th><th>Leads</th><th>Worked on</th><th>Not contacted</th><th>Contacted / follow up</th><th>Interested</th><th>Onboarded</th><th>Follow-ups overdue</th><th>Calls & texts (7 days)</th><th>Last worked a lead</th></tr></thead><tbody>
+    ${rows.map(r => `<tr data-who="${r.id || '-'}" title="See ${esc(r.name)}'s leads"><td><b>${esc(r.name)}</b>${r.stale ? ' <span class="pill warn">Quiet 3+ days</span>' : ''}</td><td>${r.total}</td><td><div class="slbarw"><i style="width:${r.worked}%"></i></div><span class="small muted">${r.worked}%</span></td><td>${r.untouched}</td><td>${r.contacted}</td><td>${r.interested}</td><td>${r.onboarded}</td><td class="${r.due ? 'hot' : ''}">${r.due}</td><td>${r.id ? r.wk : '—'}</td><td>${r.id ? (r.last ? `${dShort(r.last)} ${tShort(r.last)}` : 'Never') : '—'}</td></tr>`).join('')}
+    </tbody></table></div><p class="note">“Worked on” = leads they’ve called, texted or visited at least once. Tap a person to see their leads.</p>`;
+  $$('[data-who]').forEach(tr => tr.onclick = () => { SL.tab = 'leads'; SL.scope = 'all'; SL.who = tr.dataset.who; SL.st = ''; drawSales(); });
 }
 function assignLeads() {
   const ids = SL.leads.filter(l => SL.pick.has(l.id)).map(l => l.id); // keep the list order

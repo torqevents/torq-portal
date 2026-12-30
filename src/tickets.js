@@ -142,7 +142,7 @@ export async function checkout({ request, env }) {
     const params = {
       mode: 'payment', success_url: done, cancel_url: `${storeUrl(origin)}?back=1`, customer_email: email, client_reference_id: order.id,
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60 + 30, line_items,
-      metadata: { order_id: order.id, event: e.name }, payment_intent_data: { description: `${e.name} tickets (${qty})`, metadata: { order_id: order.id } },
+      metadata: { order_id: order.id, event: e.name }, payment_intent_data: { description: `${e.name} tickets (${qty})`, metadata: { order_id: order.id }, statement_descriptor_suffix: 'TICKETS' }, // card statements read like “TORQEVENTS* TICKETS”, so buyers recognize the charge
       custom_text: { submit: { message: 'Your QR tickets are emailed the moment payment goes through.' } },
       adaptive_pricing: { enabled: false }, // always charge in US dollars
       branding_settings: { background_color: '#0b0a09', button_color: '#e2222c', border_style: 'rounded', display_name: 'TorqEvents' }, // dark, on-brand payment form
@@ -157,7 +157,7 @@ export async function checkout({ request, env }) {
     let sess;
     try { sess = await stripe(env, 'checkout/sessions', params); }
     catch (x) {
-      if (/adaptive_pricing|branding_settings/i.test(x.message)) { delete params.adaptive_pricing; delete params.branding_settings; sess = await stripe(env, 'checkout/sessions', params); }
+      if (/adaptive_pricing|branding_settings|statement_descriptor/i.test(x.message)) { delete params.adaptive_pricing; delete params.branding_settings; delete params.payment_intent_data.statement_descriptor_suffix; sess = await stripe(env, 'checkout/sessions', params); }
       else if (embedded && /ui_mode/i.test(x.message)) { params.ui_mode = 'embedded'; sess = await stripe(env, 'checkout/sessions', params); }
       else throw x;
     }

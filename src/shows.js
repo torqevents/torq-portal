@@ -71,6 +71,35 @@ export async function archive({ request, env }) {
   return json({ ok: true });
 }
 
+// Permanently delete a show and everything tied to it: ticket types, orders, tickets, check-ins and sent-email records.
+// Admins only, the show must be archived first, and the name must be typed to confirm. Refunds are NOT made here:
+// refund any real payments in Stripe first.
+export async function remove({ request, env }) {
+  const me = await requireTeam(request, env);
+  if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
+  if (!me.admin) return json({ error: 'Only admins can delete shows.' }, 403);
+  const p = await request.json().catch(() => ({}));
+  const e = await env.DB.prepare('SELECT * FROM tix_events WHERE id = ?').bind(s(p.id, 80)).first();
+  if (!e) return json({ error: 'That show is already gone.' }, 404);
+  if (!e.archived) return json({ error: 'Archive the show first, then delete it.' }, 400);
+  if (s(p.confirm, 120).toLowerCase().replace(/\s+/g, ' ') !== String(e.name || '').toLowerCase().replace(/\s+/g, ' ').trim()) return json({ error: 'Type the show’s name exactly to confirm.' }, 400);
+  const orders = ((await env.DB.prepare('SELECT id FROM tix_orders WHERE event_id = ?').bind(e.id).all()).results || []).map(r => r.id);
+  const tickets = ((await env.DB.prepare('SELECT id, token FROM tix_tickets WHERE event_id = ?').bind(e.id).all()).results || []);
+  const st = [];
+  const inList = (sql, ids) => { for (let i = 0; i < ids.length; i += 90) { const c = ids.slice(i, i + 90); st.push(env.DB.prepare(sql.replace('(?)', '(' + c.map(() => '?').join(',') + ')')).bind(...c)); } };
+  inList('DELETE FROM tix_scans WHERE ticket_id IN (?)', tickets.map(t => t.id));
+  inList('DELETE FROM tix_offer_claims WHERE order_id IN (?)', orders);
+  inList('DELETE FROM tix_mail WHERE ref IN (?)', orders);
+  st.push(env.DB.prepare('DELETE FROM tix_mail WHERE ref = ?').bind(e.id));
+  st.push(env.DB.prepare('DELETE FROM tix_tickets WHERE event_id = ?').bind(e.id));
+  st.push(env.DB.prepare('DELETE FROM tix_orders WHERE event_id = ?').bind(e.id));
+  st.push(env.DB.prepare('DELETE FROM tix_types WHERE event_id = ?').bind(e.id));
+  st.push(env.DB.prepare('DELETE FROM tix_offers WHERE event_id = ?').bind(e.id));
+  st.push(env.DB.prepare('DELETE FROM tix_events WHERE id = ?').bind(e.id));
+  for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
+  return json({ ok: true, supa_id: e.supa_id, orders: orders.length, tickets: tickets.length });
+}
+
 // "Notify subscribers": emails the show announcement to the Customers list (once per show).
 // Unsubscribed and bounced people are skipped; anything over today's sending room goes out tomorrow.
 export async function announce({ request, env, ctx }) {
