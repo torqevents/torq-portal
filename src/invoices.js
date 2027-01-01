@@ -199,6 +199,39 @@ async function invPerms(env, me) {
   return P;
 }
 
+/* ---------------- sponsorships coming to an end ---------------- */
+const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const daysTo = d => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(todayET() + 'T00:00:00Z')) / 864e5);
+// Sponsorships ending in the next 30 days, or that ended in the last 30 days and weren't renewed.
+export async function endings(env) {
+  const rows = await all(env, "SELECT id, name, package, price_cents, ends_on, status, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a WHERE package != 'house' AND status != 'ended' AND ends_on IS NOT NULL AND ends_on BETWEEN date(?, '-30 days') AND date(?, '+30 days') ORDER BY ends_on", todayET(), todayET()).catch(() => []);
+  return rows.map(a => ({ ...a, days: daysTo(a.ends_on) }));
+}
+// Once a day (8 AM Eastern, from the cron): one email to the team about sponsorships that end in 30 days, 7 days, or ended.
+export async function sponsorEndAlerts(env) {
+  const list = (await endings(env)).filter(a => a.days <= 30);
+  const due = [];
+  for (const a of list) {
+    const stage = a.days <= 0 ? 'ended' : a.days <= 7 ? '7' : '30';
+    const seen = await first(env, 'SELECT 1 AS x FROM biz_end_alerts WHERE account_id = ? AND ends_on = ? AND stage = ?', a.id, a.ends_on, stage).catch(() => null);
+    if (!seen) due.push({ ...a, stage });
+  }
+  if (!due.length || !env.TEAM_ALERT_TO) return;
+  const line = a => `- **${a.name}** (${(PKGS[a.package] || { name: a.package || 'Custom' }).name}) ${a.days < 0 ? `ended ${day(a.ends_on)}` : a.days === 0 ? 'ends **today**' : `ends ${day(a.ends_on)}, in ${a.days} day${a.days === 1 ? '' : 's'}`}`;
+  const r = await mail(env, env.TEAM_ALERT_TO, '', due.length === 1 ? `Sponsorship ${due[0].days <= 0 ? 'ended' : 'ending soon'}: ${due[0].name}` : `${due.length} sponsorships ending soon`, `Hi,
+
+${due.length === 1 ? 'This sponsorship is' : 'These sponsorships are'} coming to an end:
+
+${due.map(line).join('\n')}
+
+Send a renewal invoice from the Team Hub: Invoices, then “Ending soon”.
+
+[Open Invoices](${portal(env)}/hub#/invoices)
+
+The TorqEvents Team`, 'sponsor-endings', null);
+  if (r.ok) for (const a of due) await run(env, 'INSERT OR IGNORE INTO biz_end_alerts (account_id, ends_on, stage, sent_at) VALUES (?, ?, ?, ?)', a.id, a.ends_on, a.stage, now());
+}
+
 /* ---------------- team routes: /api/inv/... ---------------- */
 export async function route(ctx, path) {
   const { request, env } = ctx;
@@ -249,13 +282,14 @@ export async function route(ctx, path) {
         if (!P.seller && !P.all) delete o.sold_by_name;
         return o;
       });
-      return json({ invoices, can: P, mode: payMode(env, request) });
+      return json({ invoices, can: P, mode: payMode(env, request), endings: P.booked ? await endings(env) : [] });
     }
     // Who a new invoice can be for. Booked sponsors (Business Manager) only for Wali.
     // Leads from Sponsor sales: search as you type. Team members only find their own leads; Wali and admins find all.
     if (path === 'accounts') {
       if (!canSend) return json({ error: 'You can see invoices but not send them.' }, 403);
-      const rows = P.booked ? await all(env, "SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a WHERE a.package != 'house' ORDER BY (a.status = 'active') DESC, a.name") : [];
+      // Booked sponsors: everyone with "See booked sponsors". Others only see the sponsors they worked on (their leads, or invoices counted toward them).
+      const rows = await all(env, `SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a WHERE a.package != 'house' ${P.booked ? '' : "AND (lower(trim(a.name)) IN (SELECT lower(trim(business)) FROM sales_leads WHERE owner_id = ? OR created_by = ?) OR a.id IN (SELECT account_id FROM biz_invoices WHERE sold_by = ? OR created_by = ?))"} ORDER BY (a.status = 'active') DESC, a.name`, ...(P.booked ? [] : [me.id, me.id, me.id, me.id]));
       const q = str(url.searchParams.get('q'), 80).toLowerCase();
       const mine = me.super ? '' : 'AND (owner_id = ? OR created_by = ?)';
       const args = me.super ? [] : [me.id, me.id];
@@ -273,10 +307,8 @@ export async function route(ctx, path) {
       const mx = await first(env, "INSERT INTO biz_invoice_seq (year, n) VALUES (?, (SELECT COALESCE(MAX(CAST(substr(number, 10) AS INTEGER)), 0) + 1 FROM biz_invoices WHERE number LIKE ?)) ON CONFLICT(year) DO UPDATE SET n = n + 1 RETURNING n", yr, `INV-${yr}-%`);
       const number = `INV-${yr}-${String(mx.n).padStart(4, '0')}`;
       const id = uid(), T = now();
-      // People with "Choose who sold it" pick the seller. Anyone else sending an invoice is credited themselves.
-      let seller = null;
-      if (P.seller) { if (body.sold_by) { seller = (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)); if (!seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400); } }
-      else seller = { id: me.id, name: me.name };
+      // A new invoice always counts toward whoever makes it. "Change who sold it" lets someone change that later when editing.
+      const seller = { id: me.id, name: me.name };
       const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at, sold_by, sold_by_name, business, package, subtotal_cents, tax_cents, fee_cents, to_phone, to_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(id, number, acc.id, str(body.agreement_id, 80) || null, f.title, f.note, f.total, f.to_name, f.to_email, 'open', me.id, me.name, T, seller ? seller.id : null, seller ? seller.name : null, acc.name, f.package, f.sub, f.tax, f.fee, f.to_phone || null, JSON.stringify(f.address))];
       f.pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), id, i + 1, p.amount_cents, p.due, 'due')));

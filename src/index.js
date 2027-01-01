@@ -65,6 +65,8 @@ export default {
     ctx.waitUntil(runDueJobs(env)); ctx.waitUntil(runTicketJobs(env)); ctx.waitUntil(chat.runChatJobs(env, new Date(event.scheduledTime || Date.now())));
     // Once a day: touch the Brevo key so it never expires from 90 days of no use (it is only a backup).
     const t = new Date(event.scheduledTime || Date.now());
+    // Once a day at 8:05 AM Eastern: tell the team about sponsorships that are ending (30 days, 7 days, ended).
+    if (t.getUTCHours() === 13 && t.getUTCMinutes() === 5) ctx.waitUntil(invoices.sponsorEndAlerts(env).catch(() => {}));
     if (env.BREVO_API_KEY && t.getUTCHours() === 0 && t.getUTCMinutes() === 7) {
       ctx.waitUntil(fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1', { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' } }).catch(() => {}));
     }

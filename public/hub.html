@@ -151,6 +151,8 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 .ivacts{display:flex;gap:6px;flex-wrap:wrap}
 .pslist{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}.psrow{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--text)}.psrow:hover{border-color:var(--red)}
 .ivov .err{color:var(--red2);font-size:13px}
+.ivsold{display:flex;flex-direction:column;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ivend{margin-bottom:14px;border-color:rgba(245,176,65,.35)}.ivendh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.ivendr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ivendr>div{flex:1;display:flex;flex-direction:column}
 .pkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pkg{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;color:var(--text)}.pkg b{font:800 15px var(--display)}.pkg span{font-weight:800}.pkg small{color:var(--dim);font-size:11.5px;line-height:1.35}.pkg.on{border-color:var(--red);background:var(--redbg)}.pkg:disabled{cursor:default;opacity:.7}
 .ivcharges{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:4px 12px;background:var(--panel)}.ivcharges div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}.ivcharges .sub{color:var(--dim);font-size:13px}.ivcharges .tot{border-top:1px solid var(--line2);font-weight:800}
 @media(max-width:560px){.pkgs{grid-template-columns:1fr}}
@@ -1419,7 +1421,7 @@ function ivLine(v) {
 async function invoices() {
   if (!IV.access) { $('#main').innerHTML = header('Sponsors', 'Invoices', 'You don’t have access to invoices. Ask an admin to switch on “See invoices” for you.'); return; }
   $('#main').innerHTML = header('Sponsors', 'Invoices', 'Send sponsors an invoice they pay online by card, Apple Pay or Google Pay. Paid invoices are marked automatically.') + '<div class="card"><span class="spin"></span></div>';
-  try { const r = await iapi('all'); IV.list = r.invoices; IV.can = { ...IV.can, ...r.can }; IV.mode = r.mode; } catch (e) { $('#main').innerHTML = header('Sponsors', 'Invoices', esc(e.message)); return; }
+  try { const r = await iapi('all'); IV.list = r.invoices; IV.can = { ...IV.can, ...r.can }; IV.mode = r.mode; IV.endings = r.endings || []; } catch (e) { $('#main').innerHTML = header('Sponsors', 'Invoices', esc(e.message)); return; }
   drawInvoices();
 }
 function drawInvoices() {
@@ -1431,6 +1433,7 @@ function drawInvoices() {
   const q = IV.q.toLowerCase(), list = F[IV.f][1].filter(v => !q || [v.business, v.title, v.number, v.to_name, v.to_email].join(' ').toLowerCase().includes(q));
   $('#main').innerHTML = header('Sponsors', 'Invoices', 'Send sponsors an invoice they pay online by card, Apple Pay or Google Pay. Paid invoices are marked automatically.', C.send ? `<button class="btn red" id="ivnew">${I.plus} New invoice</button>` : '')
   + (IV.mode === 'off' ? '<p class="note" style="color:var(--warn)">Online payments are off: Stripe isn’t connected, so the Pay button won’t work yet.</p>' : IV.mode === 'test' ? '<p class="note" style="color:var(--warn)">Stripe is in test mode: no real money is charged.</p>' : '')
+  + (IV.endings && IV.endings.length ? `<div class="card ivend"><div class="ivendh"><b>Ending soon</b><span class="muted small">Sponsorships that end in the next 30 days or just ended. The team gets an email at 30 days, 7 days and when it ends.</span></div>${IV.endings.map(a => `<div class="ivendr"><div><b>${esc(a.name)}</b><span class="muted small">${esc(((IV_PKG[a.package] || [a.package || 'Custom'])[0]))}${a.user_name ? ' · ' + esc(a.user_name) : ''}</span></div><span class="pill ${a.days <= 7 ? 'denied' : 'pending'}">${a.days < 0 ? 'Ended ' + ivDay(a.ends_on) : a.days === 0 ? 'Ends today' : `Ends ${ivDay(a.ends_on)} · ${a.days} day${a.days === 1 ? '' : 's'}`}</span>${C.send ? `<button class="btn sm" data-renew="${esc(a.id)}">Renewal invoice</button>` : ''}</div>`).join('')}</div>` : '')
   + `<div class="ivstats"><div class="card"><span class="muted small">Waiting to be paid</span><b>${ivUsd(sum(open))}</b><span class="small muted">${open.length} open invoice${open.length === 1 ? '' : 's'}</span></div>
      <div class="card ${late.length ? 'hot' : ''}"><span class="muted small">Overdue</span><b>${ivUsd(sum(late))}</b><span class="small muted">${late.length ? late.length + ' past the due date' : 'Nothing late'}</span></div>
      <div class="card"><span class="muted small">Paid this month</span><b style="color:var(--ok)">${ivUsd(paidMonth)}</b><span class="small muted">Card, Apple Pay, Google Pay and other ways</span></div></div>
@@ -1444,6 +1447,7 @@ function drawInvoices() {
   $$('[data-if]').forEach(b => b.onclick = () => { IV.f = b.dataset.if; drawInvoices(); });
   const qi = $('#ivq'); qi.oninput = () => { IV.q = qi.value; clearTimeout(IV.qt); IV.qt = setTimeout(() => { drawInvoices(); const n = $('#ivq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   const nb = $('#ivnew'); if (nb) nb.onclick = () => pickSponsor();
+  $$('[data-renew]').forEach(b => b.onclick = async () => { const a = IV.endings.find(x => x.id === b.dataset.renew); let R = {}; try { R = await iapi('list?account=' + encodeURIComponent(a.id)); } catch (e) {} invoiceEditor({ id: a.id, name: a.name, package: a.package, users: a.user_email ? [{ name: a.user_name, email: a.user_email }] : [] }, R.prefill || null, () => invoices(), R); });
   $$('[data-v]').forEach(row => row.onclick = async e => {
     const act = e.target.dataset.ia; if (!act) return; const v = L.find(x => x.id === row.dataset.v);
     try {
@@ -1483,7 +1487,7 @@ async function pickSponsor() {
   let tab = 'lead', LD = D.leads || [];
   const open = async (a, sold) => { let R = {}; try { R = await iapi('list?account=' + encodeURIComponent(a.id || '')); } catch (e) {} if (sold && R.sellers && R.sellers.some(x => x.id === sold)) R.sold_by = sold; invoiceEditor(a, R.prefill || null, () => invoices(), R); };
   modal(`<h2>New invoice</h2><p class="muted small" style="margin-top:-4px">Who is it for?</p>
-    <div class="seg" id="pst"><button data-t="lead">From your leads</button>${D.booked ? `<button data-t="acc">Booked sponsors <span class="muted">${A.length}</span></button>` : ''}<button data-t="new">Someone new</button></div><div id="psb"></div>`, m => {
+    <div class="seg" id="pst"><button data-t="lead">From your leads</button>${D.booked || A.length ? `<button data-t="acc">${D.booked ? 'Booked sponsors' : 'Your sponsors'} <span class="muted">${A.length}</span></button>` : ''}<button data-t="new">Someone new</button></div><div id="psb"></div>`, m => {
     const draw = () => {
       $$('#pst button', m).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
       const box = $('#psb', m);
@@ -1495,9 +1499,9 @@ async function pickSponsor() {
         $('#ngo', m).onclick = () => { const bn = $('#nbn', m).value.trim(); if (!bn) return ($('#ner', m).textContent = 'Add the business name.'); close(m); open({ id: '', name: bn, isNew: true, users: [] }); };
         return;
       }
-      box.innerHTML = `<input class="in" id="psq" placeholder="${tab === 'lead' ? 'Type the business, contact or email' : 'Search booked sponsors'}">${tab === 'lead' ? `<p class="muted small" style="margin:8px 0 0">${D.booked && IV.can.all ? 'Searches the leads in Sponsor sales.' : 'Searches your leads in Sponsor sales.'} Their details fill in, and you can change anything before you send it.</p>` : ''}<div class="pslist" id="psl"></div>`;
+      box.innerHTML = `<input class="in" id="psq" placeholder="${tab === 'lead' ? 'Type the business, contact or email' : D.booked ? 'Search booked sponsors' : 'Search your sponsors'}">${tab === 'lead' ? `<p class="muted small" style="margin:8px 0 0">${D.booked && IV.can.all ? 'Searches the leads in Sponsor sales.' : 'Searches your leads in Sponsor sales.'} Their details fill in, and you can change anything before you send it.</p>` : ''}<div class="pslist" id="psl"></div>`;
       const paint = (rows, q) => {
-        $('#psl', m).innerHTML = rows.map(r => `<button class="psrow" data-r="${esc(r.id)}"><b>${esc(r.name)}</b><span class="muted small">${esc(r.sub)}</span></button>`).join('') || `<p class="empty">${q ? 'No lead matches “' + esc(q) + '”.' : tab === 'acc' ? 'No booked sponsors yet.' : 'No leads yet.'} <a href="#" id="psnew">Type it in instead</a></p>`;
+        $('#psl', m).innerHTML = rows.map(r => `<button class="psrow" data-r="${esc(r.id)}"><b>${esc(r.name)}</b><span class="muted small">${esc(r.sub)}</span></button>`).join('') || `<p class="empty">${q ? 'No lead matches “' + esc(q) + '”.' : tab === 'acc' ? (D.booked ? 'No booked sponsors yet.' : 'No sponsors you’ve worked on yet.') : 'No leads yet.'} <a href="#" id="psnew">Type it in instead</a></p>`;
         const pn = $('#psnew', m); if (pn) pn.onclick = e => { e.preventDefault(); tab = 'new'; draw(); };
         $$('[data-r]', m).forEach(b => b.onclick = () => { const [k, id] = b.dataset.r.split(/:(.*)/); close(m);
           if (k === 'a') { const a = A.find(x => x.id === id); open({ id: a.id, name: a.name, package: a.package, price_cents: a.price_cents, users: a.user_email ? [{ name: a.user_name, email: a.user_email }] : [] }); }
@@ -1516,6 +1520,7 @@ async function pickSponsor() {
   });
 }
 // The invoice form, used for new invoices and for editing one (v). a = the sponsor { id, name, isNew, users, price_cents, package }.
+const S_ME = () => (S && S.me && S.me.name) || 'You';
 const IV_PKG = { ignition: ['Ignition', 63500, '1 show · booth'], turbo: ['Turbo', 120000, '2 shows · booth, ticket offer, social, results'], redline: ['Redline', 520000, '8 shows · everything, plus customer leads'] };
 const ivSeasons = () => { const y = new Date().getFullYear(); return [y, y + 1].flatMap(yr => ['Spring', 'Summer', 'Fall', 'Winter'].map(n => `${n} ${yr}`)); };
 function invoiceEditor(a, pre, done, R = {}, v = null) {
@@ -1529,7 +1534,7 @@ function invoiceEditor(a, pre, done, R = {}, v = null) {
   const S = { pkg: pk0, season: (title0.split(' — ')[1] || ''), price: v ? (v.subtotal_cents / 100) : null,
     tax: v ? !!v.tax_cents : true, fee: v ? !!v.fee_cents : true, split: v ? v.payments.length : 1, pays: v ? v.payments.map(p => ({ id: p.id, amount: String(p.amount_cents / 100), due: p.due || '', paid: p.status === 'paid' })) : [],
     business: v ? v.business : a.name, name: v ? v.to_name || '' : (pre && pre.to_name) || u0.name || '', email: v ? v.to_email || '' : (pre && pre.to_email) || u0.email || '', phone: v ? v.to_phone || '' : u0.phone || '',
-    line1: ad.line1 || '', line2: ad.line2 || '', city: ad.city || a.city || '', state: ad.state || '', zip: ad.zip || '', note: v ? v.note || '' : '', send: true, sold_by: v ? (v.sold_by || '') : (R.sold_by || '') };
+    line1: ad.line1 || '', line2: ad.line2 || '', city: ad.city || a.city || '', state: ad.state || '', zip: ad.zip || '', note: v ? v.note || '' : '', send: true, me: S_ME(), sold_by: v ? (v.sold_by || '') : (R.sold_by || '') };
   const subC = () => S.price != null && C.price ? Math.round(Number(String(S.price).replace(/[$,]/g, '')) * 100) || 0 : IV_PKG[S.pkg][1];
   const taxC = () => S.tax ? Math.round(subC() * 0.05) : 0, feeC = () => S.fee ? Math.round(subC() * 0.03) : 0;
   const totC = () => part ? v.total_cents : subC() + taxC() + feeC();
@@ -1557,7 +1562,7 @@ function invoiceEditor(a, pre, done, R = {}, v = null) {
       <div class="full"><input class="in" id="ia2" maxlength="120" placeholder="Suite, unit (optional)"></div>
       <div><input class="in" id="ict" maxlength="80" placeholder="City"></div><div class="ivform" style="grid-template-columns:1fr 1fr;gap:10px"><input class="in" id="ist" maxlength="40" placeholder="State"><input class="in" id="izp" maxlength="20" placeholder="ZIP" inputmode="numeric"></div>
       <div class="full"><label class="lbl">Note on the invoice (optional)</label><input class="in" id="ino" maxlength="600" placeholder="Thanks for sponsoring TorqEvents!"></div></div>
-    <h3>4. Who sold it</h3>${C.seller ? `<select class="in" id="isb" ${part ? 'disabled' : ''}><option value="">Nobody: don’t count it toward anyone’s sales</option>${(R.sellers || []).map(p => `<option value="${esc(p.id)}" ${p.id === S.sold_by ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">It only adds to their sales when the sponsor actually pays. They can’t change it.</p>` : `<p class="note" style="margin:0">${v ? (v.sold_by_name ? 'Counts toward ' + esc(v.sold_by_name) + '.' : 'Not counted toward anyone.') : 'This counts toward your sales once the sponsor pays.'}</p>`}
+    <h3>4. Who sold it</h3>${!v ? `<div class="ivsold"><b>${esc(S.me)}</b><span class="muted small">A new invoice always counts toward whoever makes it, once the sponsor pays.</span></div>` : C.seller ? `<select class="in" id="isb" ${part ? 'disabled' : ''}><option value="">Nobody: don’t count it toward anyone’s sales</option>${(R.sellers || []).map(p => `<option value="${esc(p.id)}" ${p.id === S.sold_by ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">It only adds to their sales when the sponsor actually pays. They can’t change it.</p>` : `<p class="note" style="margin:0">${v ? (v.sold_by_name ? 'Counts toward ' + esc(v.sold_by_name) + '.' : 'Not counted toward anyone.') : 'This counts toward your sales once the sponsor pays.'}</p>`}
     <label class="chk" style="margin:16px 0 0"><input type="checkbox" id="isd" checked> ${v ? 'Email them the updated invoice' : 'Email it to them now'}</label>
     <div class="ivsticky"><button class="btn red" id="igo">Send</button><span class="err" id="ier"></span></div>
   </div><div class="agprev"><p class="note" style="margin:0 0 10px">What they’ll get</p><div class="ivprev"><div class="ivmail" id="ipv"></div></div></div></div>`;
@@ -1610,7 +1615,7 @@ function invoiceEditor(a, pre, done, R = {}, v = null) {
     if (sum !== tot) return er.textContent = `The payments add up to ${ivUsd(sum)}, not ${ivUsd(tot)}.`;
     const body = { package: S.pkg, season: S.season, price: C.price && S.price != null ? S.price : undefined, tax: S.tax, fee: S.fee, business: S.business, to_name: S.name, to_email: S.email, to_phone: S.phone,
       to_address: { line1: S.line1, line2: S.line2, city: S.city, state: S.state, zip: S.zip }, note: S.note, payments: S.pays.map(p => ({ amount: Number(p.amount), due: p.due })) };
-    if (C.seller) body.sold_by = S.sold_by || null;
+    if (v && C.seller) body.sold_by = S.sold_by || null;
     b.disabled = true;
     try {
       if (v) {
@@ -1811,7 +1816,7 @@ const HR = { boot: null, access: false, apps: [], sel: null, tab: 'applicants', 
 const HR_STAGE = { new: 'New', review: 'Reviewing', interview: 'Interview', accepted: 'Accepted', declined: 'Declined' };
 const HR_PAY = [['unpaid', 'Not paid (volunteer)', '', ''], ['hourly', 'Hourly', '$', 'per hour'], ['show', 'Flat rate per show', '$', 'per show'], ['stipend', 'Flat stipend', '$', 'per month'], ['commission', 'Commission on each lead they convert to a sponsor', '', '%'], ['lead', 'Per qualified lead they bring in', '$', 'per lead'], ['bonus', 'Bonus per sponsor signed', '$', 'per sponsor']];
 const HR_SCHED = ['every two weeks', 'weekly', 'monthly', 'after each show', 'after each sponsor pays'];
-const HR_PERMS = [['Email Center', [['email.send', 'Send any email from the Email Center'], ['email.sponsors', 'Send sponsorship emails only']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Invoices', [['invoices.view', 'See invoices'], ['invoices.all', 'See everyone’s invoices (not just their own)'], ['invoices.send', 'Create & send invoices'], ['invoices.edit', 'Edit invoices'], ['invoices.remind', 'Send reminders & copy pay links'], ['invoices.mark', 'Mark paid another way (cash, check, Zelle)'], ['invoices.cancel', 'Cancel invoices'], ['invoices.delete', 'Delete unpaid invoices'], ['invoices.price', 'Change the price'], ['invoices.seller', 'Choose who sold it'], ['invoices.booked', 'See booked sponsors when making an invoice']]], ['Media Passes', [['media.view', 'See media pass requests'], ['media.review', 'Approve & decline media passes']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]]];
+const HR_PERMS = [['Email Center', [['email.send', 'Send any email from the Email Center'], ['email.sponsors', 'Send sponsorship emails only']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Invoices', [['invoices.view', 'See invoices'], ['invoices.all', 'See everyone’s invoices (not just their own)'], ['invoices.send', 'Create & send invoices'], ['invoices.edit', 'Edit invoices'], ['invoices.remind', 'Send reminders & copy pay links'], ['invoices.mark', 'Mark paid another way (cash, check, Zelle)'], ['invoices.cancel', 'Cancel invoices'], ['invoices.delete', 'Delete unpaid invoices'], ['invoices.price', 'Change the price'], ['invoices.seller', 'Change who sold it (when editing)'], ['invoices.booked', 'See booked sponsors when making an invoice']]], ['Media Passes', [['media.view', 'See media pass requests'], ['media.review', 'Approve & decline media passes']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]]];
 // Wali's switch for who can see the company's money (kept on the server, separate from the normal permissions).
 async function moneySwitch(btn, u) {
   const call = body => fetch('/api/money/access', { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
