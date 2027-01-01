@@ -23,13 +23,21 @@ async function sb(env, token, path) {
   return r.ok ? r.json() : [];
 }
 // Who has the switch on: their own setting wins, otherwise their group's. The super admin always has it.
-async function roster(env, me) {
+export async function roster(env, me) {
   const [people, groups] = await Promise.all([sb(env, me.token, 'team_profiles?select=*&order=name'), sb(env, me.token, 'team_groups?select=id,perms')]);
   const gp = Object.fromEntries(groups.map(g => [g.id, g.perms || {}]));
   return people.map(p => {
     const own = (p.perms || {})[PERM], grp = (gp[p.group_id] || {})[PERM];
     return { id: p.id, name: p.name || p.email, email: p.email, super: !!p.is_super, access: !!p.is_super || own === true || (own == null && grp === true) };
   });
+}
+
+// A seller's own sales. Only money their customer actually paid counts; nobody can type it in.
+// "Waiting" is what's still due on their open invoices (shown, but not counted).
+export async function soldBy(env, id) {
+  const r = await first(env, "SELECT COALESCE(SUM(CASE WHEN p.status = 'paid' THEN p.amount_cents END), 0) AS collected, COALESCE(SUM(CASE WHEN p.status != 'paid' AND i.status = 'open' THEN p.amount_cents END), 0) AS waiting, COUNT(DISTINCT CASE WHEN p.status = 'paid' THEN i.id END) AS deals FROM biz_invoices i JOIN biz_invoice_payments p ON p.invoice_id = i.id WHERE i.sold_by = ? AND i.status != 'void'", id).catch(() => null);
+  const recent = await all(env, "SELECT i.number, i.title, a.name AS business, p.amount_cents, p.paid_at FROM biz_invoice_payments p JOIN biz_invoices i ON i.id = p.invoice_id LEFT JOIN biz_accounts a ON a.id = i.account_id WHERE i.sold_by = ? AND p.status = 'paid' AND i.status != 'void' ORDER BY p.paid_at DESC LIMIT 5", id).catch(() => []);
+  return { collected: r ? r.collected : 0, waiting: r ? r.waiting : 0, deals: r ? r.deals : 0, recent };
 }
 
 export async function route(ctx, path) {
@@ -48,7 +56,7 @@ export async function route(ctx, path) {
   try {
     if (path === 'boot') {
       const f = await first(env, "SELECT uploaded_at, uploaded_by FROM sales_files WHERE name = 'pricing'");
-      return json({ me: { id: me.id, name: me.name, boss, can_assign: boss || !!me.admin }, sellers: (boss || me.admin) ? sellers : sellers.filter(x => x.id === me.id), statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
+      return json({ my_sales: await soldBy(env, me.id), me: { id: me.id, name: me.name, boss, can_assign: boss || !!me.admin }, sellers: (boss || me.admin) ? sellers : sellers.filter(x => x.id === me.id), statuses: STATUSES, kinds: KINDS, pricing: f ? { updated: f.uploaded_at, by: f.uploaded_by } : { updated: null } });
     }
     // Team members only see the leads an admin gave them (or ones they added themselves). Admins see everything.
     const seesAll = boss || !!me.admin;
@@ -158,7 +166,8 @@ export async function route(ctx, path) {
       const week = new Date(Date.now() - 7 * 864e5).toISOString();
       const act = await all(env, "SELECT user_id, COUNT(*) AS n, MAX(at) AS last FROM sales_activity WHERE kind != 'change' AND at > ? GROUP BY user_id", week);
       const last = await all(env, "SELECT user_id, MAX(at) AS last FROM sales_activity WHERE kind != 'change' GROUP BY user_id");
-      return json({ by, week: act, last });
+      const sold = await all(env, "SELECT i.sold_by AS id, SUM(CASE WHEN p.status = 'paid' THEN p.amount_cents ELSE 0 END) AS collected, COUNT(DISTINCT CASE WHEN p.status = 'paid' THEN i.id END) AS deals FROM biz_invoices i JOIN biz_invoice_payments p ON p.invoice_id = i.id WHERE i.sold_by IS NOT NULL AND i.status != 'void' GROUP BY i.sold_by");
+      return json({ by, week: act, last, sold });
     }
     if (path === 'archive' && method === 'POST') {
       const l = await first(env, 'SELECT id, owner_id FROM sales_leads WHERE id = ?', str(body.id, 60));

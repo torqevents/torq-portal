@@ -28,7 +28,7 @@ export async function requireTeam(request, env) {
   if (!p.ok) return null;
   const rows = await p.json();
   const r = rows && rows[0];
-  return r ? { id: user.id, name: r.name || user.email, email: r.email || user.email, role: r.role, admin: r.role === 'admin' || !!r.is_super, token } : null;
+  return r ? { id: user.id, name: r.name || user.email, email: r.email || user.email, role: r.role, admin: r.role === 'admin' || !!r.is_super, super: !!r.is_super, token } : null;
 }
 
 async function hmac(secret, msg) {
@@ -158,6 +158,14 @@ export async function hasPerm(env, me, key) {
   if (me.admin) return true;
   const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/torq_can`, { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ p: key }) }).then(r => r.ok ? r.json() : false).catch(() => false);
   return r === true;
+}
+// Company money (total revenue): only the super admin, plus anyone the super admin switched it on for.
+// The switch lives in D1 (money_access), not in Supabase perms, so other admins can't turn it on for themselves.
+export async function moneyAccess(env, me) {
+  if (!me) return false;
+  if (me.super) return true;
+  const r = await env.DB.prepare('SELECT user_id FROM money_access WHERE user_id = ?').bind(me.id).first().catch(() => null);
+  return !!r;
 }
 export async function emailScope(env, me) {
   if (!me) return null;

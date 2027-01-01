@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Company money · TORQ Team</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--dim2:#6f6962;--red:#e2222c;--red2:#ff4d55;--redbg:rgba(226,34,44,.14);--ok:#4ade80;--okbg:rgba(74,222,128,.12);--amber:#ffb547;--amberbg:rgba(255,181,71,.12);--sans:'Manrope',system-ui,sans-serif;--display:'Sora','Manrope',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root{--tix:#ff4d55;--spon:#4ade80}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--red2)}button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}.top img{height:22px}.top .sp{flex:1}
+.tag{display:inline-flex;align-items:center;height:21px;font:800 10px/1 var(--mono);letter-spacing:.2em;color:#fff;background:var(--red);border-radius:6px;padding:0 7px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:700 13px var(--sans);cursor:pointer;text-decoration:none;color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 90px}
+h1{font:700 30px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 6px}h2{font:700 17px var(--display);margin:0 0 12px}
+.lede{color:var(--dim);margin:0 0 20px;max-width:640px}
+.yrs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.yrs button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:700 13px var(--sans);color:var(--dim);cursor:pointer}
+.yrs button.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.total .k{color:var(--dim);font-weight:700;font-size:14px}
+.total .v{font:800 56px/1 var(--display);letter-spacing:-.03em;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--panel2)}.split i{display:block}
+.legend{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap}.legend div{display:flex;flex-direction:column}
+.legend span{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px}.legend span::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.legend b{font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.owed .v{font:800 32px/1.1 var(--display);margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.owed .late{color:var(--red2);font-weight:700}
+.note{color:var(--dim2);font-size:12.5px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.months{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px;overflow-x:auto}
+.mo{flex:1;min-width:46px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.mo .bars{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;background:var(--panel2)}
+.mo .bars i{display:block}.mo small{color:var(--dim);font-size:11.5px;white-space:nowrap}.mo b{font-size:12px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--dim);font-weight:700;font-size:12.5px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}
+.empty{color:var(--dim);font-size:14px;margin:0}
+@media(max-width:820px){.hero,.grid2{grid-template-columns:1fr}.total .v{font-size:44px}}
+</style>
+</head>
+<body>
+<header class="top"><img src="/email/logo.png" alt="TORQ"><span class="tag">MONEY</span><span class="sp"></span><a class="btn" href="/">← Team Portal</a></header>
+<div class="wrap" id="app"><p class="empty">Loading…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/email/mfa-gate.js"></script>
+<script>
+const sb = window.supabase.createClient("https://btsvcxenxtuvrvbgxdpe.supabase.co", "sb_publishable_H7mmlWixY34b7TX9DQ6hZQ_RDaoSHc-");
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+const usd = c => '$' + (Math.round(c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const short = c => { const d = (c || 0) / 100; return d >= 10000 ? '$' + (d / 1000).toFixed(d >= 100000 ? 0 : 1) + 'k' : usd(c); };
+const monthName = m => new Date(m + '-15T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+let YEAR = String(new Date().getFullYear()), TOKEN = '';
+async function api(path) { const r = await fetch('/api/money/' + path, { headers: { authorization: 'Bearer ' + TOKEN } }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+
+async function boot() {
+  window.torqMfaGate && window.torqMfaGate(sb);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="card"><h1>Sign in first</h1><p class="lede">Sign in to the TORQ Team Portal, then open Company money again.</p><a class="btn" href="/">Open the Team Portal</a></div>`; return; }
+  TOKEN = session.access_token; draw();
+}
+async function draw() {
+  let d; try { d = await api('summary' + (YEAR ? '?year=' + YEAR : '')); }
+  catch (e) { app.innerHTML = `<div class="card"><h1>Company money</h1><p class="lede">${esc(e.message)}</p></div>`; return; }
+  const years = [...new Set([String(new Date().getFullYear()), ...d.years])].sort().reverse();
+  const tix = d.tickets.cents, sp = d.sponsors_in.cents, tot = d.total_cents || 0, pct = x => tot ? (100 * x / tot).toFixed(1) : 0;
+  const maxM = Math.max(1, ...d.months.map(m => m.tickets + m.sponsors));
+  app.innerHTML = `<h1>Company money</h1><p class="lede">Everything TorqEvents has brought in. ${d.super ? 'Only you can see this page, unless you switch it on for someone in their profile.' : 'Wali gave you access to this page. Keep it private.'}</p>
+  <div class="yrs">${years.map(y => `<button data-y="${y}" class="${YEAR === y ? 'on' : ''}">${y}</button>`).join('')}<button data-y="" class="${!YEAR ? 'on' : ''}">All time</button></div>
+  <div class="hero">
+    <div class="card total"><div class="k">${YEAR ? 'Brought in during ' + YEAR : 'Brought in, all time'}</div><div class="v">${usd(tot)}</div>
+      <div class="split"><i style="width:${pct(tix)}%;background:var(--tix)"></i><i style="width:${pct(sp)}%;background:var(--spon)"></i></div>
+      <div class="legend"><div><span style="--c:var(--tix)">Ticket sales</span><b>${usd(tix)}</b><small class="note" style="margin:0">${d.tickets.tickets} ticket${d.tickets.tickets === 1 ? '' : 's'} · ${d.tickets.orders} order${d.tickets.orders === 1 ? '' : 's'}</small></div>
+        <div><span style="--c:var(--spon)">Sponsor payments</span><b>${usd(sp)}</b><small class="note" style="margin:0">${d.sponsors_in.payments} payment${d.sponsors_in.payments === 1 ? '' : 's'} from ${d.sponsors_in.sponsors} sponsor${d.sponsors_in.sponsors === 1 ? '' : 's'}</small></div></div>
+      <p class="note">Before Stripe’s fees.${d.refunds.n ? ` ${d.refunds.n} refunded order${d.refunds.n === 1 ? '' : 's'} (${usd(d.refunds.cents)}) already taken out.` : ''} Payments from before the invoice system, like Square, aren’t in here.</p></div>
+    <div class="card owed"><div class="k" style="color:var(--dim);font-weight:700;font-size:14px">Still owed by sponsors</div><div class="v">${usd(d.owed.cents)}</div>
+      <div>${d.owed.invoices ? `on ${d.owed.invoices} open invoice${d.owed.invoices === 1 ? '' : 's'}` : 'Nothing open right now'}</div>
+      ${d.owed.late ? `<div class="late" style="margin-top:6px">${usd(d.owed.late)} is past due</div>` : ''}
+      <p class="note">Counts as brought in once they pay.</p></div>
+  </div>
+  <div class="card"><h2>By month</h2>${d.months.length ? `<div class="months">${d.months.map(m => { const t = m.tickets + m.sponsors, h = Math.max(4, 150 * t / maxM); return `<div class="mo" title="${monthName(m.m)}: tickets ${usd(m.tickets)}, sponsors ${usd(m.sponsors)}"><b>${short(t)}</b><div class="bars" style="height:${h}px"><i style="height:${100 * m.tickets / t}%;background:var(--tix)"></i><i style="height:${100 * m.sponsors / t}%;background:var(--spon)"></i></div><small>${monthName(m.m)}</small></div>`; }).join('')}</div>` : '<p class="empty">No money in yet for this period.</p>'}</div>
+  <div class="grid2">
+    <div class="card"><h2>Sponsor sales by person</h2>${d.sellers.length ? `<table><tr><th>Person</th><th class="r">Sponsors</th><th class="r">Paid</th></tr>${d.sellers.map(s => `<tr><td>${esc(s.name)}</td><td class="r">${s.deals}</td><td class="r"><b>${usd(s.cents)}</b></td></tr>`).join('')}</table>` : '<p class="empty">No sponsor payments yet.</p>'}<p class="note">Only money the sponsor actually paid counts toward a person.</p></div>
+    <div class="card"><h2>Top sponsors</h2>${d.top_sponsors.length ? `<table><tr><th>Sponsor</th><th class="r">Paid</th></tr>${d.top_sponsors.map(s => `<tr><td>${esc(s.name || 'Sponsor')}</td><td class="r"><b>${usd(s.cents)}</b></td></tr>`).join('')}</table>` : '<p class="empty">No sponsor payments yet.</p>'}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Tickets by show</h2>${d.events.length ? `<table><tr><th>Show</th><th class="r">Tickets</th><th class="r">Brought in</th></tr>${d.events.map(e => `<tr><td>${esc(e.name || 'Show')}</td><td class="r">${e.tickets}</td><td class="r"><b>${usd(e.cents)}</b></td></tr>`).join('')}</table>` : '<p class="empty">No ticket sales yet for this period.</p>'}</div>`;
+  $$('[data-y]').forEach(b => b.onclick = () => { YEAR = b.dataset.y; draw(); });
+}
+boot();
+</script>
+</body>
+</html>

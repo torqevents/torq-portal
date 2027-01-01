@@ -7,10 +7,13 @@
 //
 // Routes
 //   team (signed in, /api/inv/...):   list, create, remind, link, mark, void, view
+//     See invoices (invoices.view): list, view.  Send invoices (invoices.send): create, remind, link.
+//     Admins only: mark paid another way, cancel, and pick who sold it (it counts toward that seller once the customer pays).
 //   sponsor (Business Manager):       mine, mine/open
 //   public (private pay link):        public/view, public/pay
 //   Stripe webhook:                   stripePaid() is called from tickets.js when metadata.kind = 'invoice'
 import { json, requireTeam, buildMessage, sendBatch, logResults } from './lib/server.js';
+import { roster } from './sales.js';
 import { bizUser } from './business.js';
 import { stripe, payMode } from './tickets.js';
 
@@ -52,7 +55,9 @@ async function load(env, id) {
   const next = pays.find(p => p.status !== 'paid') || null;
   return { ...inv, business: acc ? acc.name : '', payments: pays, paid_cents: paid, left_cents: inv.total_cents - paid, next };
 }
-const out = v => ({ id: v.id, number: v.number, title: v.title, note: v.note, business: v.business, to_name: v.to_name, to_email: v.to_email, total_cents: v.total_cents, paid_cents: v.paid_cents, left_cents: v.left_cents, status: v.status, created_at: v.created_at, sent_at: v.sent_at, paid_at: v.paid_at, voided_at: v.voided_at,
+// Sponsors never see who on the team sold it.
+const pub = o => { const { sold_by_name, ...rest } = o; return rest; };
+const out = v => ({ id: v.id, number: v.number, title: v.title, note: v.note, business: v.business, to_name: v.to_name, to_email: v.to_email, sold_by_name: v.sold_by_name || null, total_cents: v.total_cents, paid_cents: v.paid_cents, left_cents: v.left_cents, status: v.status, created_at: v.created_at, sent_at: v.sent_at, paid_at: v.paid_at, voided_at: v.voided_at,
   payments: v.payments.map(p => ({ id: p.id, seq: p.seq, amount_cents: p.amount_cents, due: p.due, status: p.status, paid_at: p.paid_at, method: p.method })), next: v.next ? { id: v.next.id, seq: v.next.seq, amount_cents: v.next.amount_cents, due: v.next.due } : null });
 
 async function newToken(env, invoiceId) {
@@ -127,14 +132,36 @@ export async function stripePaid(env, o) {
   await settle(env, inv, md.payment, { method: 'stripe', session: o.id, pi: o.payment_intent });
 }
 
+/* ---------------- who can see and send invoices ----------------
+   Like Sponsor sales: only Wali (super admin) has it automatically. Everyone else, admins included,
+   needs the switch on: their own setting wins, otherwise their group's. So a Block on someone always holds. */
+async function invPerms(env, me) {
+  if (me.super) return { view: true, send: true };
+  if (env.TEST_MODE) { const t = me.tp || []; return { view: t.includes('invoices.view'), send: t.includes('invoices.send') }; }
+  const h = { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}` };
+  const get = path => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []);
+  const [prof] = await get(`team_profiles?id=eq.${encodeURIComponent(me.id)}&select=perms,group_id`);
+  if (!prof) return { view: false, send: false };
+  const [grp] = prof.group_id ? await get(`team_groups?id=eq.${encodeURIComponent(prof.group_id)}&select=perms`) : [];
+  const on = k => { const own = (prof.perms || {})[k]; if (typeof own === 'boolean') return own; return !!(grp && (grp.perms || {})[k] === true); };
+  return { view: on('invoices.view'), send: on('invoices.send') };
+}
+
 /* ---------------- team routes: /api/inv/... ---------------- */
 export async function route(ctx, path) {
   const { request, env } = ctx;
   if (path.startsWith('public/')) return publicRoute(ctx, path.slice(7));
   if (path.startsWith('mine')) return mine(ctx, path);
-  const me = await requireTeam(request, env);
+  let me = await requireTeam(request, env);
   if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
-  if (!me.admin) return json({ error: 'Only admins can send and manage invoices.' }, 403);
+  const P = await invPerms(env, me);
+  const canSend = P.send, canView = P.send || P.view;
+  me = { ...me, admin: !!me.super || (!!me.admin && canSend) }; // "manage" (paid another way, cancel, who sold it): Wali, or an admin who can send
+  if (path === 'me') return json({ view: canView, send: canSend, manage: !!me.admin });
+  if (!canView) return json({ error: 'You don’t have access to invoices. Ask an admin to switch on “See invoices” for you.' }, 403);
+  const sendOnly = ['create', 'remind', 'link'], adminOnly = ['mark', 'void'];
+  if (sendOnly.includes(path) && !canSend) return json({ error: 'You can see invoices but not send them. Ask an admin to switch on “Send invoices”.' }, 403);
+  if (adminOnly.includes(path) && !me.admin) return json({ error: path === 'mark' ? 'Only admins can mark a payment as paid another way.' : 'Only admins can cancel an invoice.' }, 403);
   const url = new URL(request.url), method = request.method;
   const body = method === 'GET' ? {} : await request.json().catch(() => ({}));
   try {
@@ -146,7 +173,35 @@ export async function route(ctx, path) {
       const ag = await first(env, "SELECT * FROM biz_agreements WHERE account_id = ? AND status IN ('signed','sent') ORDER BY created_at DESC LIMIT 1", acct);
       const f = ag ? J(ag.fields, {}) : {};
       const total = Number(f.total || f.price || 0);
-      return json({ invoices, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
+      // Who sold it: admins pick from the sales team; it defaults to whoever has this sponsor's lead.
+      let sellers = [], sold_by = null;
+      if (me.admin) {
+        sellers = (await roster(env, me)).filter(p => p.access).map(p => ({ id: p.id, name: p.name }));
+        const acc = await first(env, 'SELECT name FROM biz_accounts WHERE id = ?', acct);
+        const lead = acc ? await first(env, "SELECT owner_id FROM sales_leads WHERE owner_id IS NOT NULL AND lower(trim(business)) = lower(trim(?)) ORDER BY updated_at DESC LIMIT 1", acc.name).catch(() => null) : null;
+        sold_by = lead && sellers.find(x => x.id === lead.owner_id) ? lead.owner_id : null;
+      }
+      return json({ invoices, can: { send: canSend, manage: !!me.admin }, sellers, sold_by, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
+    }
+    // Every invoice for the Team Hub's Invoices page (newest first), loaded in a few queries.
+    if (path === 'all') {
+      const invs = await all(env, 'SELECT i.*, a.name AS business FROM biz_invoices i LEFT JOIN biz_accounts a ON a.id = i.account_id ORDER BY i.created_at DESC LIMIT 500');
+      const pays = await all(env, 'SELECT p.* FROM biz_invoice_payments p JOIN (SELECT id FROM biz_invoices ORDER BY created_at DESC LIMIT 500) x ON x.id = p.invoice_id ORDER BY p.seq');
+      const by = {}; pays.forEach(p => (by[p.invoice_id] = by[p.invoice_id] || []).push(p));
+      const invoices = invs.map(inv => {
+        const ps = by[inv.id] || [], paid = ps.filter(p => p.status === 'paid').reduce((a, p) => a + p.amount_cents, 0);
+        const o = out({ ...inv, business: inv.business || '', payments: ps, paid_cents: paid, left_cents: inv.total_cents - paid, next: ps.find(p => p.status !== 'paid') || null });
+        o.account_id = inv.account_id;
+        if (!me.admin) delete o.sold_by_name;
+        return o;
+      });
+      return json({ invoices, can: { send: canSend, manage: !!me.admin }, mode: payMode(env, request) });
+    }
+    // Sponsors to pick from when making a new invoice.
+    if (path === 'accounts') {
+      if (!canSend) return json({ error: 'You can see invoices but not send them.' }, 403);
+      const rows = await all(env, "SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a ORDER BY (a.status = 'active') DESC, a.name");
+      return json({ accounts: rows });
     }
     if (path === 'create' && method === 'POST') {
       const acc = await first(env, 'SELECT * FROM biz_accounts WHERE id = ?', str(body.account_id, 80));
@@ -162,8 +217,12 @@ export async function route(ctx, path) {
       const cnt = await first(env, "SELECT COUNT(*) AS n FROM biz_invoices WHERE number LIKE ?", `INV-${yr}-%`);
       const number = `INV-${yr}-${String((cnt ? cnt.n : 0) + 1).padStart(4, '0')}`;
       const id = uid(), T = now();
-      const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, number, acc.id, str(body.agreement_id, 80) || null, title, str(body.note, 600) || null, total, name || null, email, 'open', me.id, me.name, T)];
+      // Admins choose who sold it. Anyone else sending an invoice is credited themselves.
+      let seller = null;
+      if (me.admin) { if (body.sold_by) { seller = (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)); if (!seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400); } }
+      else seller = { id: me.id, name: me.name };
+      const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at, sold_by, sold_by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, number, acc.id, str(body.agreement_id, 80) || null, title, str(body.note, 600) || null, total, name || null, email, 'open', me.id, me.name, T, seller ? seller.id : null, seller ? seller.name : null)];
       pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), id, i + 1, p.amount_cents, p.due, 'due')));
       await env.DB.batch(st);
       const t = await newToken(env, id);
@@ -220,7 +279,7 @@ async function mine(ctx, path) {
   if (!s) return json({ error: 'Please sign in again.' }, 401);
   if (path === 'mine') {
     const ids = await all(env, "SELECT id FROM biz_invoices WHERE account_id = ? AND status != 'void' ORDER BY created_at DESC", s.acct.id);
-    const invoices = []; for (const r of ids) invoices.push(out(await load(env, r.id)));
+    const invoices = []; for (const r of ids) invoices.push(pub(out(await load(env, r.id))));
     return json({ invoices });
   }
   if (path === 'mine/open' && request.method === 'POST') {
@@ -248,7 +307,7 @@ async function publicRoute(ctx, path) {
       if (sid && /^cs_[A-Za-z0-9_]+$/.test(sid) && env.STRIPE_SECRET_KEY) {
         try { const sess = await stripe(env, 'checkout/sessions/' + sid, null, 'GET'); if (sess.metadata && sess.metadata.invoice === v.id) { await stripePaid(env, sess); v = await load(env, v.id); } } catch (e) {}
       }
-      return json({ invoice: out(v), mode: payMode(env, request) });
+      return json({ invoice: pub(out(v)), mode: payMode(env, request) });
     }
     if (path === 'pay' && request.method === 'POST') {
       if (v.status !== 'open' || !v.next) return json({ error: 'This invoice is already paid. Thank you!' }, 400);

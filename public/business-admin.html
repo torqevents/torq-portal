@@ -211,7 +211,7 @@ function edit(a, renew) {
       <div class="form" style="margin-top:14px"><div><input class="in" id="un" placeholder="Their name"></div><div><input class="in" id="ue" type="email" placeholder="Their email"></div></div>
       <div class="bar" style="margin:10px 0 0"><button class="btn" id="ua">Add login and email invite</button><span class="err" id="uer"></span></div></div>
       <div class="card users" style="margin-top:14px"><h3>Agreements</h3><p class="note" style="margin:4px 0 10px">Build the sponsorship agreement, sign it, and email it to them to sign. Signed copies stay here and in their Business Manager.</p><div id="agw"><p class="note">Loading…</p></div></div>
-      <div class="card users" style="margin-top:14px"><h3>Invoices</h3><p class="note" style="margin:4px 0 10px">Send an invoice they can pay online by card, Apple Pay or Google Pay. Paid invoices are marked automatically.</p><div id="ivw"><p class="note">Loading…</p></div></div>
+      <div class="card users" style="margin-top:14px"><h3>Invoices</h3><p class="note" style="margin:4px 0 0">Invoices are in the Team Hub. <a href="/hub#/invoices">Open Invoices</a></p></div>
       <div class="card users" style="margin-top:14px"><h3>Logo</h3><p class="note" style="margin:4px 0 10px">For the website and event flyers: their logo on a transparent background, plus a white version if they have one.</p><div id="lgw"><p class="note">Loading…</p></div></div>
       <div class="card" style="margin-top:14px"><h3>Remove this business</h3><p class="note" style="margin:6px 0 12px">To stop a sponsor’s access, set Status to <b>Ended</b>: everyone is signed out straight away and their history stays. Deleting removes the business, its logins and leads for good.</p><button class="btn danger" id="del">Delete business</button></div>`}
   </div>`;
@@ -252,7 +252,7 @@ function edit(a, renew) {
   $$('[data-u]', bg).forEach(row => row.onclick = async e => { const act = e.target.dataset.a; if (!act) return;
     if (act === 'remove' && !confirm('Remove this login? They will be signed out and the login deleted.')) return;
     try { const r = await api('user', { action: act, user_id: row.dataset.u }); refresh({ resend: r.sent ? 'Email sent.' : 'The email did not send. Try again.', disable: 'Login turned off and signed out.', enable: 'Login turned on.', remove: 'Login removed.', reset_mfa: '2-step reset. They’ll scan a new QR code at their next sign-in.' }[act]); } catch (er) { toast(er.message); } });
-  agreementsCard(a, bg); invoicesCard(a, bg); logoCard(a, bg);
+  agreementsCard(a, bg); logoCard(a, bg);
   $('#del', bg).onclick = async () => { if (!confirm(`Delete ${a.name}? This removes the business, every login and every lead sent to them. This can’t be undone.`)) return; try { await api('account/delete', { id: a.id }); await load(); close(); render(); toast('Business deleted.'); } catch (e) { toast(e.message); } };
 }
 
@@ -335,15 +335,15 @@ function ivLine(v) {
 }
 async function invoicesCard(a, bg) {
   const box = $('#ivw', bg); if (!box) return;
-  let R; try { R = await iapi('list?account=' + encodeURIComponent(a.id)); } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
-  const L = R.invoices;
+  let R; try { R = await iapi('list?account=' + encodeURIComponent(a.id)); } catch (e) { if (/access/i.test(e.message)) { box.closest('.card').style.display = 'none'; return; } box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const L = R.invoices, C = R.can || {};
   box.innerHTML = (R.mode === 'off' ? '<p class="note" style="color:var(--amber)">Online payments are off: Stripe isn’t connected, so the Pay button won’t work yet.</p>' : R.mode === 'test' ? '<p class="note" style="color:var(--amber)">Stripe is in test mode: no real money is charged.</p>' : '') +
     (L.length ? L.map(v => `<div class="ivrow" data-v="${v.id}"><div class="ivtop"><b>${esc(v.title)}</b><code>${esc(v.number)}</code><span class="pill ${IV_ST[v.status][1]}">${IV_ST[v.status][0]}</span><span class="sp"></span><span class="amt">${usd(v.total_cents)}</span></div>
-      <div class="ivline">${ivLine(v)}${v.to_email ? ' · to ' + esc(v.to_email) : ''}</div>
+      <div class="ivline">${ivLine(v)}${v.to_email ? ' · to ' + esc(v.to_email) : ''}${C.manage ? ' · ' + (v.sold_by_name ? 'sold by ' + esc(v.sold_by_name) : 'no seller') : ''}</div>
       ${v.status !== 'void' && (v.payments.length > 1 || v.paid_cents) ? `<div class="ivbar"><i style="width:${Math.round(100 * v.paid_cents / v.total_cents)}%"></i></div>` : ''}
-      <div class="ivacts"><button class="btn sm" data-ia="view">View</button>${v.status === 'open' ? '<button class="btn sm" data-ia="remind">Send reminder</button><button class="btn sm" data-ia="link">Copy pay link</button><button class="btn sm" data-ia="mark">Paid another way</button><button class="btn sm ghost danger" data-ia="void">Cancel</button>' : ''}</div></div>`).join('')
-    : '<p class="note" style="margin:0 0 6px">No invoices yet.</p>') + `<div class="bar" style="margin:12px 0 0"><button class="btn red" id="ivn">+ New invoice</button></div>`;
-  $('#ivn', bg).onclick = () => invoiceEditor(a, R.prefill, () => invoicesCard(a, bg));
+      <div class="ivacts"><button class="btn sm" data-ia="view">View</button>${v.status === 'open' ? (C.send ? '<button class="btn sm" data-ia="remind">Send reminder</button><button class="btn sm" data-ia="link">Copy pay link</button>' : '') + (C.manage ? '<button class="btn sm" data-ia="mark">Paid another way</button><button class="btn sm ghost danger" data-ia="void">Cancel</button>' : '') : ''}</div></div>`).join('')
+    : '<p class="note" style="margin:0 0 6px">No invoices yet.</p>') + (C.send ? `<div class="bar" style="margin:12px 0 0"><button class="btn red" id="ivn">+ New invoice</button></div>` : '<p class="note" style="margin:12px 0 0">You can see invoices. An admin can let you send them.</p>');
+  if (C.send) $('#ivn', bg).onclick = () => invoiceEditor(a, R.prefill, () => invoicesCard(a, bg), R);
   $$('[data-v]', box).forEach(row => row.onclick = async e => {
     const act = e.target.dataset.ia; if (!act) return; const v = L.find(x => x.id === row.dataset.v);
     try {
@@ -358,11 +358,11 @@ async function invoicesCard(a, bg) {
     } catch (er) { toast(er.message); }
   });
 }
-function invoiceEditor(a, pre, done) {
+function invoiceEditor(a, pre, done, R = {}) {
   const u0 = (a.users || [])[0] || {};
   const iso = d => d.toLocaleDateString('en-CA');
   const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const S = { title: (pre && pre.title) || 'Sponsorship', total: pre && pre.total ? String(pre.total) : (a.price_cents ? String(a.price_cents / 100) : ''), split: 1, pays: [], name: (pre && pre.to_name) || u0.name || '', email: (pre && pre.to_email) || u0.email || '', note: '', send: true };
+  const S = { title: (pre && pre.title) || 'Sponsorship', total: pre && pre.total ? String(pre.total) : (a.price_cents ? String(a.price_cents / 100) : ''), split: 1, pays: [], name: (pre && pre.to_name) || u0.name || '', email: (pre && pre.to_email) || u0.email || '', note: '', send: true, sold_by: R.sold_by || '' };
   const even = () => { const t = Math.round(Number(S.total || 0) * 100), n = S.split, base = Math.floor(t / n / 100) * 100; S.pays = Array.from({ length: n }, (_, i) => ({ amount: ((i === 0 ? t - base * (n - 1) : base) / 100).toString(), due: (S.pays[i] && S.pays[i].due) || plus(7 + 30 * i) })); };
   even();
   const ov = document.createElement('div'); ov.className = 'agov';
@@ -374,6 +374,7 @@ function invoiceEditor(a, pre, done) {
     <div id="ipl" style="margin-top:12px"></div>
     <h3>3. Who gets it</h3><div class="form"><div><label class="l">Name</label><input class="in" id="inm"></div><div><label class="l">Email</label><input class="in" type="email" id="iem"></div>
       <div class="full"><label class="l">Note on the invoice (optional)</label><input class="in" id="ino" maxlength="600" placeholder="Thanks for sponsoring the Spring show!"></div></div>
+    <h3>4. Who sold it</h3>${(R.can || {}).manage ? `<select class="in" id="isb"><option value="">Nobody: don’t count it toward anyone’s sales</option>${(R.sellers || []).map(p => `<option value="${esc(p.id)}" ${p.id === R.sold_by ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">${R.sold_by ? 'Picked from whoever has this sponsor’s lead. ' : ''}It only adds to their sales when the sponsor actually pays. They can’t change it.</p>` : '<p class="note" style="margin:0">This counts toward your sales once the sponsor pays.</p>'}
     <label class="chk" style="display:flex;gap:8px;align-items:center;margin:14px 0 0;font-size:14px"><input type="checkbox" id="isd" checked style="accent-color:var(--red)"> Email it to them now</label>
     <div class="sticky"><button class="btn red" id="igo">Send invoice</button><span class="err" id="ier"></span></div>
   </div><div class="agprev"><p class="note" style="margin:0 0 10px">What they’ll get</p><div class="ivprev"><div class="ivmail" id="ipv"></div></div></div></div>`;
@@ -412,6 +413,7 @@ function invoiceEditor(a, pre, done) {
   $('#iem', ov).oninput = e => { S.email = e.target.value; };
   $('#ino', ov).oninput = e => { S.note = e.target.value; prev(); };
   $('#isd', ov).onchange = e => { S.send = e.target.checked; prev(); };
+  const isb = $('#isb', ov); if (isb) isb.onchange = () => { S.sold_by = isb.value; };
   $('#isp', ov).onclick = e => { const n = e.target.dataset.n; if (!n) return; S.split = +n; even(); plan(); prev(); };
   $('#igo', ov).onclick = async () => {
     const b = $('#igo', ov), er = $('#ier', ov); er.textContent = '';
@@ -420,7 +422,7 @@ function invoiceEditor(a, pre, done) {
     if (sum !== tot) return er.textContent = `The payments add up to ${usd(sum)}, not ${usd(tot)}.`;
     b.disabled = true;
     try {
-      const r = await iapi('create', { account_id: a.id, agreement_id: pre && pre.agreement_id, title: S.title, to_name: S.name, to_email: S.email, note: S.note, send: S.send, payments: S.pays.map(p => ({ amount: Number(p.amount), due: p.due })) });
+      const r = await iapi('create', { account_id: a.id, agreement_id: pre && pre.agreement_id, title: S.title, to_name: S.name, to_email: S.email, note: S.note, send: S.send, sold_by: S.sold_by || null, payments: S.pays.map(p => ({ amount: Number(p.amount), due: p.due })) });
       ov.remove(); done && done();
       if (!S.send) { try { await navigator.clipboard.writeText(r.link); toast(`${r.invoice.number} created. Pay link copied.`); } catch (e) { prompt('Invoice created. Copy the pay link:', r.link); } }
       else toast(r.sent ? `${r.invoice.number} sent to ${S.email}` : `${r.invoice.number} created, but the email didn’t send. Use Send reminder or Copy pay link.`);

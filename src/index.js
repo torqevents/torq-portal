@@ -19,6 +19,7 @@ import * as qr from './qr.js';
 import * as media from './media.js';
 import * as live from './live.js';
 import * as invoices from './invoices.js';
+import * as money from './money.js';
 export { ChatLive } from './live.js';
 import * as audience from './audience.js';
 import { runDueJobs } from './jobs.js';
@@ -89,6 +90,7 @@ export default {
     if (p === '/api/meet-ics') return chat.ics(c);
     // Sponsorship agreements (made in Business Manager, signed online by both sides)
     if (p.startsWith('/api/inv/')) return invoices.route(c, p.slice(9).replace(/\/$/, ''));
+    if (p.startsWith('/api/money/')) return money.route(c, p.slice(11).replace(/\/$/, ''));
     if (p.startsWith('/api/agree/')) return agree.route(c, p.slice(11).replace(/\/$/, ''));
     // Team Hub Sponsor sales tracker (access by the "sales.leads" permission)
     if (p.startsWith('/api/sales/')) return sales.route(c, p.slice(11).replace(/\/$/, ''));

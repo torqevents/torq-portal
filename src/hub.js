@@ -53,7 +53,7 @@ export async function onRequest(ctx) {
       const cf = request.cf || {};
       const roster = await team(env, me);
       // The team directory is for admins. Everyone else only finds teammates by searching in Messages.
-      return json({ me: { id: me.id, name: me.name, email: me.email, role: me.role, admin: me.admin }, team: me.admin ? roster : roster.filter(p => p.id === me.id), open, here: { country: cf.country || null, city: cf.city || null, timezone: cf.timezone || null } });
+      return json({ me: { id: me.id, name: me.name, email: me.email, role: me.role, admin: me.admin, super: !!me.super }, team: me.admin ? roster : roster.filter(p => p.id === me.id), open, here: { country: cf.country || null, city: cf.city || null, timezone: cf.timezone || null } });
     }
 
     // ── Everything shown on screen for a date range ──

@@ -143,6 +143,36 @@ main{padding:22px 16px 80px}.big{font-size:30px}.grid2,.grid3,.fgrid{grid-templa
 @media(max-width:960px){.msgw{grid-template-columns:1fr}.mside{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;max-height:none;padding:8px}.mlbl{display:none}.ch small{display:none}.ch{flex:none;overflow:visible}.room{grid-template-columns:1fr}.mlist{max-height:55vh}}
 @media(max-width:600px){.tiles{padding:6px;gap:6px}.tiles.n5,.tiles.n6{grid-template-columns:1fr 1fr}.tile .av{width:44px;height:44px;font-size:15px}.tile .lt{display:none}}
 /* sponsor sales */
+.ivstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.ivstats .card{margin:0}.ivstats span,.ivstats b{display:block}.ivstats b{font:800 26px var(--display);margin:4px 0 2px}.ivstats .hot b{color:var(--red2)}
+.ivbar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ivbar2 .in{flex:1;min-width:220px}
+.ivrow{padding:16px 0;border-bottom:1px solid var(--line)}.ivrow:last-child{border-bottom:0}
+.ivtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ivtop b{font-size:15.5px}.ivtop code{font:700 12px var(--mono);color:var(--dim2)}.ivtop .sp{flex:1}.ivtop .amt{font:800 17px var(--display)}
+.ivline{color:var(--dim);font-size:13px;margin:4px 0 9px}.ivprog{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 10px}.ivprog i{display:block;height:100%;background:var(--ok)}
+.ivacts{display:flex;gap:6px;flex-wrap:wrap}
+.pslist{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}.psrow{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--text)}.psrow:hover{border-color:var(--red)}
+.ivov .err{color:var(--red2);font-size:13px}
+.ivov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.ivov .agbar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}.ivov .agbar .sp{flex:1}
+.ivov .agbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,520px) 1fr}
+.ivov .agform{overflow:auto;padding:20px;border-right:1px solid var(--line)}.ivov .agform h3{margin:22px 0 10px;font:700 16px var(--display)}.ivov .agform h3:first-child{margin-top:0}
+.ivov .agprev{display:flex;flex-direction:column;padding:16px;background:#1a1816;min-height:0}
+.ivform{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ivform .full{grid-column:1/-1}
+.ivsticky{position:sticky;bottom:14px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1b1816ee;backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin-top:14px}
+.ivprev{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:28px 16px;background:#e9e5e0;border-radius:10px}
+.ivmail{width:100%;max-width:460px;background:#fff;color:#151312;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;font:15px/1.6 -apple-system,'Helvetica Neue',Arial,sans-serif}
+.ivmail .mh{background:#0a0908;padding:18px;text-align:center}.ivmail .mh img{height:22px}.ivmail .mb{padding:22px 24px}
+.ivc{border:1px solid #e6e1db;border-radius:14px;overflow:hidden;margin:6px 0 18px}
+.ivc .h{background:#0a0908;color:#fff;padding:14px 18px 18px}.ivc .k{font:700 10px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a39d95}
+.ivc .h .r{display:flex;justify-content:space-between;margin-bottom:12px}.ivc .h code{font:700 12px ui-monospace,monospace;color:#f3efe9}
+.ivc .big{font:800 34px/1.05 Manrope,sans-serif;letter-spacing:-.02em;margin-top:4px}.ivc .due{color:#ff4d55;font-weight:700;font-size:13.5px;margin-top:6px}
+.ivc .b{padding:14px 18px}.ivc table td{padding:8px 0;border-bottom:1px solid #e6e1db;font-size:14px;color:#151312}.ivc table td:last-child{text-align:right;white-space:nowrap}
+.ivc tr.sub td{color:#6b6460;font-size:13px;padding-left:12px}.ivc tr.tot td{border-bottom:0;border-top:2px solid #151312;font-weight:800;padding-top:10px}
+.ivmail .pb{display:inline-block;background:#d81f29;color:#fff;font-weight:700;border-radius:8px;padding:12px 20px}
+.ivpay{display:grid;grid-template-columns:28px 1fr 1fr 30px;gap:8px;align-items:center;margin-bottom:8px}.ivpay span{font:800 12px var(--mono);color:var(--dim)}
+.ivsum{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;margin-top:4px}.ivsum.bad{border-color:var(--red);color:var(--red2)}
+@media(max-width:900px){.ivov .agbody{grid-template-columns:1fr;overflow:auto}.ivov .agform{border-right:0;overflow:visible}.ivov .agprev{min-height:80vh}}
+@media(max-width:760px){.ivstats{grid-template-columns:1fr}.ivform{grid-template-columns:1fr}}
+.mysales{display:grid;grid-template-columns:auto auto 1fr;gap:26px;align-items:center;margin-bottom:14px}.mysales>div>span,.mysales>div>b{display:block}.mysales .msn b{font:800 30px var(--display,inherit);color:#2ee59d;line-height:1.1}.mysales .msw b{font:800 20px var(--display,inherit)}.mysales .msr{display:grid;gap:6px;border-left:1px solid var(--line);padding-left:20px}.mysales .msr div{display:flex;gap:10px;align-items:baseline}.mysales .msr div span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mysales .msr b{color:#2ee59d}@media(max-width:760px){.mysales{grid-template-columns:1fr 1fr}.mysales .msr{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}}
 .slstats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .slst{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--text)}.slst b{display:block;font-size:22px;line-height:1.1}.slst span{font-size:12px;color:var(--dim)}
 .slst.on{border-color:var(--red);background:var(--redbg)}.slst.hot b{color:var(--red2)}
@@ -231,6 +261,7 @@ const I = {
   bars: sv('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   people: sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.4 4.6 4"/>'),
   car: sv('<path d="M5 17h14M6 17l-1.5-4.5L6.5 7h11l2 5.5L18 17M7 17v2M17 17v2"/><circle cx="8" cy="13.5" r="1"/><circle cx="16" cy="13.5" r="1"/>'),
+  receipt: sv('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
   hand: sv('<path d="M7 11l3-3 4 1 3-3 4 4-6 6-3-1-2 2-5-5z"/><path d="M3 14l4 4"/>'),
   star: sv('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
   brief: sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>'),
@@ -291,7 +322,7 @@ async function boot() {
     Object.assign(S, { me: b.me, team: b.team, open: b.open, here: b.here || {} });
   } catch (e) { $('#main').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   await load();
-  await Promise.all([chatBoot(), salesBoot(), hiringBoot()]);
+  await Promise.all([chatBoot(), salesBoot(), hiringBoot(), invBoot()]);
   window.addEventListener('hashchange', route);
   $('#menu').onclick = () => $('#side').classList.toggle('open');
   setInterval(tick, 1000);
@@ -310,7 +341,7 @@ async function refresh() { await load(); route(); }
 /* ---------- nav ---------- */
 const PAGES = [
   ['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['tasks', 'Tasks', 'check'], ['schedule', 'My schedule', 'clock'],
-  ['trainings', 'Trainings', 'train'], ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people', true], ['sales', 'Sponsor sales', 'hand', 'sales'], ['hiring', 'Hiring', 'brief', 'hiring'],
+  ['trainings', 'Trainings', 'train'], ['messages', 'Messages', 'chat'], ['meetings', 'Meetings', 'video'], ['maker', 'Schedule maker', 'grid', true], ['timeoff', 'Time off & travel', 'plane'], ['timesheets', 'Timesheets', 'bars'], ['people', 'People', 'people', true], ['sales', 'Sponsor sales', 'hand', 'sales'], ['invoices', 'Invoices', 'receipt', 'invoices'], ['hiring', 'Hiring', 'brief', 'hiring'],
 ];
 const TOOLS = [
   ['/submissions#admin', 'Vehicle submissions', 'car'], ['/sponsors#admin', 'Sponsors & partners', 'hand'], ['/ambassadors#admin', 'Brand ambassadors', 'star'],
@@ -320,7 +351,7 @@ function side(cur) {
   const pend = S.me.admin ? S.data.timeoff.filter(t => t.status === 'pending').length : 0;
   const mine = S.data.tasks.filter(t => t.assignee_id === S.me.id && t.status !== 'done').length;
   $('#side').innerHTML = `<div class="brand"><img src="/email/logo.png" alt="TORQ"><span>TEAM HUB</span></div>
-    ${PAGES.filter(p => p[3] === 'sales' ? SL.access : p[3] === 'hiring' ? HR.access : (!p[3] || S.me.admin)).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
+    ${PAGES.filter(p => p[3] === 'sales' ? SL.access : p[3] === 'invoices' ? IV.access : p[3] === 'hiring' ? HR.access : (!p[3] || S.me.admin)).map(([id, n, ic]) => `<a class="nav ${cur === id ? 'on' : ''}" href="#/${id}">${I[ic]}${n}${id === 'timeoff' && pend ? `<span class="badge">${pend}</span>` : ''}${id === 'tasks' && mine ? `<span class="badge">${mine}</span>` : ''}${id === 'messages' ? `<span class="badge" style="${unreadTotal() ? '' : 'display:none'}">${unreadTotal()}</span>` : ''}${id === 'meetings' && C.st && C.st.live_meetings.length ? '<span class="badge">Live</span>' : ''}</a>`).join('')}
     <div class="grp">Team tools</div>
     ${TOOLS.map(([h, n, ic]) => `<a class="nav" href="${h}">${I[ic]}${n}</a>`).join('')}
     <div class="me"><b>${esc(S.me.name)}</b><span>${S.me.admin ? 'Admin' : 'Team member'}</span><br><button id="so">Sign out</button></div>`;
@@ -329,7 +360,7 @@ function side(cur) {
 }
 function route() {
   const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
-  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, hiring, trainings }[id] || home;
+  const pg = { home, calendar, tasks, schedule, maker, timeoff, timesheets, people, messages, meetings, sales, invoices, hiring, trainings }[id] || home;
   if (id !== 'messages') clearInterval(C.pollT);
   // A meeting keeps running while you look at other pages; a bar at the bottom takes you back.
   if (id === 'maker' && !S.me.admin) return (location.hash = '#/schedule');
@@ -702,7 +733,7 @@ async function permSheet(p) {
   const groups = gr.data || []; const isAdm = u.role === 'admin' || u.is_super;
   const perms = { ...(u.perms || {}) };
   const groupVal = (gid, k) => { const g = groups.find(x => x.id === gid); const v = g && g.perms ? g.perms[k] : undefined; return typeof v === 'boolean' ? v : undefined; };
-  const baseFor = (gid, k) => { const gv = groupVal(gid, k); return gv !== undefined ? gv : isAdm || MEMBER_DEFAULT_PERMS.includes(k); };
+  const baseFor = (gid, k) => { const gv = groupVal(gid, k); return gv !== undefined ? gv : u.is_super || (isAdm && !/^(invoices|sales)\./.test(k)) || MEMBER_DEFAULT_PERMS.includes(k); };
   const draw = m => {
     const gid = $('#pgp', m).value || null;
     $('#plist', m).innerHTML = HR_PERMS.map(([grp, items]) => `<div class="pgrp"><p class="note" style="margin:10px 0 4px;font-weight:700">${esc(grp)}</p>${items.map(([k, n]) => { const v = perms[k]; const b = baseFor(gid, k);
@@ -711,14 +742,16 @@ async function permSheet(p) {
   const canEdit = !u.is_super || u.id === S.me.id; // the server also checks who can edit whom
   modal(`<h2>${esc(u.name || p.name)}</h2><p class="muted small" style="margin:-4px 0 12px">${u.is_super ? 'Super admin' : isAdm ? 'Admin (has everything)' : 'Team member'}</p>
     ${canEdit ? `<div class="fgrid" style="margin-bottom:10px"><div><label class="lbl">Name</label><input class="in" id="pnm" value="${esc(u.name || '')}"></div><div><label class="lbl">Job title</label><input class="in" id="pti" value="${esc(u.title || u.job_title || p.title || '')}" placeholder="Sponsorship Account Manager"></div><div class="full"><label class="lbl">Sign-in email</label><input class="in" type="email" id="pem" value="${esc(u.email || '')}"><p class="note" id="pemn" style="margin:4px 0 0;display:none">They’ll sign in with the new email from now on. Their password and two-step sign-in stay the same.</p></div></div>` : `<p class="muted small">${esc(u.email || '')}</p>`}
-    ${profileInfo(p, ex || {})}
-    <details class="psec"><summary>Access & permissions</summary>
+    <div class="psec open"><h3 style="margin:4px 0 10px;font-size:15px">Access & permissions</h3>
     <label class="lbl">Group</label><select class="in" id="pgp"><option value="">No group</option>${groups.map(g => `<option value="${g.id}" ${g.id === u.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
     <p class="note" style="margin:8px 0 0">Default follows their group, or the standard team access. Allow or Block overrides it just for them.</p>
-    <div id="plist"></div></details>
+    <div id="plist"></div>
+    ${S.me.super && !u.is_super ? `<div class="prow2" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span><b>Company money</b><br><span class="muted small">See everything TorqEvents has brought in. Only you can switch this on.</span></span><button type="button" class="btn sm" id="pmon" disabled>Checking…</button></div>` : ''}</div>
+    ${profileInfo(p, ex || {})}
     <div class="mfoot"><span class="err" id="per"></span><button class="btn ghost" id="pcl">Copy setup link</button><span class="sp"></span>${u.is_super ? '' : `<button class="btn ghost" id="prm" style="color:var(--red)">Remove from team</button>`}<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="psv">Save</button></div>`, m => {
     m.querySelector('.modal').style.maxWidth = '640px';
     draw(m); tick(); $('#pgp', m).onchange = () => draw(m);
+    const mon = $('#pmon', m); if (mon) moneySwitch(mon, u);
     $('#plist', m).onclick = e => { const b = e.target.closest('.seg3 button'); if (!b) return; const k = b.parentNode.dataset.k; if (b.dataset.v === '') delete perms[k]; else perms[k] = b.dataset.v === '1'; draw(m); };
     const em = $('#pem', m); if (em) em.oninput = () => { $('#pemn', m).style.display = em.value.trim().toLowerCase() !== String(u.email || '').toLowerCase() ? 'block' : 'none'; };
     $('#psv', m).onclick = async () => {
@@ -1336,7 +1369,7 @@ function drawSales() {
     `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="slpdf">${I.doc || ''} Pricing PDF</button>${SL.boot.me.can_assign ? '<button class="btn" id="slup">Upload prospects</button>' : ''}<button class="btn red" id="sladd">${I.plus} Add a lead</button></div>`);
   if (SL.tab === 'playbook') { $('#main').innerHTML = head + tabs + playbook(); bindSalesTop(); return; }
   if (SL.tab === 'team') { $('#main').innerHTML = head + tabs + '<div id="slprog"><div class="card"><span class="spin"></span></div></div>'; bindSalesTop(); teamProgress(); return; }
-  $('#main').innerHTML = head + tabs + `
+  $('#main').innerHTML = head + tabs + mySales() + `
   <div class="slstats">${[['due', 'Follow-ups due', due]].concat(Object.keys(SL_ST).map(k => [k, SL_ST[k][0], count(k)])).map(([k, n, c]) => `<button class="slst ${SL.st === k ? 'on' : ''} ${k === 'due' && c ? 'hot' : ''}" data-st="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
   <div class="slbar">${me.can_assign ? `<div class="seg sm"><button class="${SL.scope === 'mine' ? 'on' : ''}" data-scope="mine">My leads</button><button class="${SL.scope === 'all' ? 'on' : ''}" data-scope="all">Everyone’s</button></div>` : ''}${SL.scope === 'all' && me.can_assign ? `<select class="in" id="slwho" style="width:auto"><option value="">Everyone</option><option value="-" ${SL.who === '-' ? 'selected' : ''}>Unassigned</option>${SL.boot.sellers.map(p => `<option value="${p.id}" ${SL.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : ''}<input class="in" id="slq" placeholder="Search businesses, cities, people" value="${esc(SL.q)}" style="flex:1;min-width:180px">${SL.st ? `<button class="btn sm ghost" id="slclr">Clear filter</button>` : ''}${me.can_assign ? `<button class="btn sm ${SL.pick ? 'red' : ''}" id="slpick">${SL.pick ? 'Done selecting' : 'Select leads'}</button>` : ''}</div>
   ${SL.pick ? `<div class="slpickbar"><b>${SL.pick.size} selected</b>${(() => { const free = list.filter(l => !l.owner_id && l.status === 'new' && !SL.pick.has(l.id)).length; return free ? `<span class="muted small">Pick the next unworked leads:</span>${[25, 50, 100].map(n => `<button class="btn sm" data-next="${n}">+${Math.min(n, free)}</button>`).join('')}` : '<span class="muted small">No unworked, unassigned leads left in this view.</span>'; })()}<button class="btn sm ghost" id="slall">${list.length && list.every(l => SL.pick.has(l.id)) ? 'Unselect all' : `Select all ${list.length} shown`}</button><span class="sp"></span><button class="btn sm red" id="slassign" ${SL.pick.size ? '' : 'disabled'}>Assign ${SL.pick.size || ''} to…</button></div>` : ''}
@@ -1363,6 +1396,161 @@ function drawSales() {
   $$('[data-l]').forEach(b => b.onclick = () => { SL.sel = b.dataset.l; $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); leadDetail(); if (innerWidth < 960) $('#sldet').scrollIntoView({ behavior: 'smooth' }); });
   if (SL.sel) leadDetail();
 }
+/* ---------- Invoices: every sponsor invoice in one place ----------
+   See invoices (invoices.view) shows this page. Send invoices (invoices.send) adds "New invoice", reminders and pay links.
+   Admins can also mark a payment paid another way, cancel, and pick who sold it. */
+const IV = { access: false, can: {}, list: null, f: 'open', q: '' };
+const IV_ST = { open: ['Open', 'waiting'], paid: ['Paid', 'approved'], void: ['Cancelled', 'denied'] };
+const ivUsd = c => '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const ivDay = d => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const ivToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const ivLate = v => v.status === 'open' && v.next && v.next.due && v.next.due < ivToday();
+async function iapi(path, body) { const r = await fetch('/api/inv/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
+async function invBoot() { try { const r = await iapi('me'); IV.access = !!r.view; IV.can = r; } catch (e) { IV.access = false; } }
+function ivLine(v) {
+  if (v.status === 'void') return 'Cancelled ' + ivDay(v.voided_at);
+  if (v.status === 'paid') return 'Paid in full ' + ivDay(v.paid_at);
+  const n = v.next;
+  return `${v.paid_cents ? ivUsd(v.paid_cents) + ' of ' + ivUsd(v.total_cents) + ' paid · ' : (v.sent_at ? 'Sent ' + ivDay(v.sent_at) : 'Created ' + ivDay(v.created_at) + ', not emailed') + ' · '}${n ? `${v.paid_cents ? 'next ' : ''}${ivUsd(n.amount_cents)} ${ivLate(v) ? '<b style="color:var(--red2)">overdue since ' + ivDay(n.due) + '</b>' : n.due ? 'due ' + ivDay(n.due) : 'due now'}` : ''}`;
+}
+async function invoices() {
+  if (!IV.access) { $('#main').innerHTML = header('Sponsors', 'Invoices', 'You don’t have access to invoices. Ask an admin to switch on “See invoices” for you.'); return; }
+  $('#main').innerHTML = header('Sponsors', 'Invoices', 'Send sponsors an invoice they pay online by card, Apple Pay or Google Pay. Paid invoices are marked automatically.') + '<div class="card"><span class="spin"></span></div>';
+  try { const r = await iapi('all'); IV.list = r.invoices; IV.can = { ...IV.can, ...r.can }; IV.mode = r.mode; } catch (e) { $('#main').innerHTML = header('Sponsors', 'Invoices', esc(e.message)); return; }
+  drawInvoices();
+}
+function drawInvoices() {
+  const L = IV.list, C = IV.can;
+  const open = L.filter(v => v.status === 'open'), late = open.filter(ivLate);
+  const sum = a => a.reduce((t, v) => t + v.left_cents, 0);
+  const paidMonth = L.reduce((t, v) => t + v.payments.filter(p => p.status === 'paid' && p.paid_at && p.paid_at.slice(0, 7) === ivToday().slice(0, 7)).reduce((x, p) => x + p.amount_cents, 0), 0);
+  const F = { open: ['Open', open], late: ['Overdue', late], paid: ['Paid', L.filter(v => v.status === 'paid')], void: ['Cancelled', L.filter(v => v.status === 'void')], all: ['All', L] };
+  const q = IV.q.toLowerCase(), list = F[IV.f][1].filter(v => !q || [v.business, v.title, v.number, v.to_name, v.to_email].join(' ').toLowerCase().includes(q));
+  $('#main').innerHTML = header('Sponsors', 'Invoices', 'Send sponsors an invoice they pay online by card, Apple Pay or Google Pay. Paid invoices are marked automatically.', C.send ? `<button class="btn red" id="ivnew">${I.plus} New invoice</button>` : '')
+  + (IV.mode === 'off' ? '<p class="note" style="color:var(--warn)">Online payments are off: Stripe isn’t connected, so the Pay button won’t work yet.</p>' : IV.mode === 'test' ? '<p class="note" style="color:var(--warn)">Stripe is in test mode: no real money is charged.</p>' : '')
+  + `<div class="ivstats"><div class="card"><span class="muted small">Waiting to be paid</span><b>${ivUsd(sum(open))}</b><span class="small muted">${open.length} open invoice${open.length === 1 ? '' : 's'}</span></div>
+     <div class="card ${late.length ? 'hot' : ''}"><span class="muted small">Overdue</span><b>${ivUsd(sum(late))}</b><span class="small muted">${late.length ? late.length + ' past the due date' : 'Nothing late'}</span></div>
+     <div class="card"><span class="muted small">Paid this month</span><b style="color:var(--ok)">${ivUsd(paidMonth)}</b><span class="small muted">Card, Apple Pay, Google Pay and other ways</span></div></div>
+  <div class="ivbar2"><div class="seg sm" style="margin:0">${Object.entries(F).map(([k, [n, a]]) => `<button class="${IV.f === k ? 'on' : ''}" data-if="${k}">${n} <span class="muted">${a.length}</span></button>`).join('')}</div><input class="in" id="ivq" placeholder="Search sponsor, invoice number or email" value="${esc(IV.q)}"></div>
+  <div class="card" style="padding:4px 20px">${list.length ? list.map(v => `<div class="ivrow" data-v="${v.id}"><div class="ivtop"><b>${esc(v.business || 'Sponsor')}</b><span class="muted">${esc(v.title)}</span><code>${esc(v.number)}</code><span class="pill ${IV_ST[v.status][1]}">${ivLate(v) ? 'Overdue' : IV_ST[v.status][0]}</span><span class="sp"></span><span class="amt">${ivUsd(v.total_cents)}</span></div>
+      <div class="ivline">${ivLine(v)}${v.to_email ? ' · to ' + esc(v.to_email) : ''}${C.manage ? ' · ' + (v.sold_by_name ? 'sold by ' + esc(v.sold_by_name) : 'no seller') : ''}</div>
+      ${v.status !== 'void' && (v.payments.length > 1 || v.paid_cents) ? `<div class="ivprog"><i style="width:${Math.round(100 * v.paid_cents / v.total_cents)}%"></i></div>` : ''}
+      <div class="ivacts"><button class="btn sm" data-ia="view">View</button>${v.status === 'open' ? (C.send ? '<button class="btn sm" data-ia="remind">Send reminder</button><button class="btn sm" data-ia="link">Copy pay link</button>' : '') + (C.manage ? '<button class="btn sm" data-ia="mark">Paid another way</button><button class="btn sm ghost" data-ia="void" style="color:var(--red2)">Cancel</button>' : '') : ''}</div></div>`).join('')
+    : `<p class="empty" style="padding:26px 0">${L.length ? 'No invoices here.' : C.send ? 'No invoices yet. Tap “New invoice” to send your first one.' : 'No invoices yet.'}</p>`}</div>
+  ${C.send ? '' : '<p class="note">You can see invoices. An admin can let you send them.</p>'}`;
+  $$('[data-if]').forEach(b => b.onclick = () => { IV.f = b.dataset.if; drawInvoices(); });
+  const qi = $('#ivq'); qi.oninput = () => { IV.q = qi.value; clearTimeout(IV.qt); IV.qt = setTimeout(() => { drawInvoices(); const n = $('#ivq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  const nb = $('#ivnew'); if (nb) nb.onclick = () => pickSponsor();
+  $$('[data-v]').forEach(row => row.onclick = async e => {
+    const act = e.target.dataset.ia; if (!act) return; const v = L.find(x => x.id === row.dataset.v);
+    try {
+      if (act === 'view') { const r = await iapi('view?id=' + encodeURIComponent(v.id)); window.open(r.link, '_blank', 'noopener'); }
+      if (act === 'remind') { const r = await iapi('remind', { id: v.id }); toast(r.ok ? `Reminder sent to ${v.to_email}` : r.error, !r.ok); }
+      if (act === 'link') { const r = await iapi('link', { id: v.id }); try { await navigator.clipboard.writeText(r.link); toast('Pay link copied. Text or DM it to them.'); } catch (er) { prompt('Copy this pay link:', r.link); } }
+      if (act === 'mark') markPaid(v);
+      if (act === 'void') { if (!confirm(`Cancel invoice ${v.number} for ${v.business}? The pay link stops working.`)) return; await iapi('void', { id: v.id }); toast('Invoice cancelled'); invoices(); }
+    } catch (er) { toast(er.message, true); }
+  });
+}
+function markPaid(v) {
+  modal(`<h2>Paid another way</h2><p class="muted">Mark <b>${ivUsd(v.next.amount_cents)}</b> from ${esc(v.business)} (${esc(v.number)}) as paid. They get a receipt by email.</p>
+    <div class="seg" id="mpm">${[['zelle', 'Zelle'], ['cash', 'Cash'], ['check', 'Check'], ['other', 'Other']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-m="${k}">${n}</button>`).join('')}</div>
+    <div class="mfoot"><span class="sp"></span><button class="btn ghost" data-close>Cancel</button><button class="btn red" id="mpgo">Mark ${ivUsd(v.next.amount_cents)} paid</button></div>`, m => {
+    let meth = 'zelle';
+    $$('[data-m]', m).forEach(b => b.onclick = () => { meth = b.dataset.m; $$('[data-m]', m).forEach(x => x.classList.toggle('on', x === b)); });
+    $('#mpgo', m).onclick = async () => { $('#mpgo', m).disabled = true; try { await iapi('mark', { id: v.id, method: meth }); close(m); toast(`Marked ${ivUsd(v.next.amount_cents)} as paid. They got a receipt.`); invoices(); } catch (e) { toast(e.message, true); $('#mpgo', m).disabled = false; } };
+  });
+}
+async function pickSponsor() {
+  let A; try { A = (await iapi('accounts')).accounts; } catch (e) { return toast(e.message, true); }
+  if (!A.length) return toast('Add the sponsor in Business Manager first, then send their invoice here.', true);
+  modal(`<h2>New invoice</h2><p class="muted small" style="margin-top:-4px">Who is it for?</p><input class="in" id="psq" placeholder="Search sponsors"><div class="pslist" id="psl"></div>`, m => {
+    const draw = q => { $('#psl', m).innerHTML = A.filter(a => !q || a.name.toLowerCase().includes(q.toLowerCase())).map(a => `<button class="psrow" data-a="${a.id}"><b>${esc(a.name)}</b><span class="muted small">${esc([a.package && a.package[0].toUpperCase() + a.package.slice(1), a.price_cents ? ivUsd(a.price_cents) : '', a.status !== 'active' ? a.status : ''].filter(Boolean).join(' · '))}</span></button>`).join('') || '<p class="empty">No sponsor matches.</p>';
+      $$('[data-a]', m).forEach(b => b.onclick = async () => { const a = A.find(x => x.id === b.dataset.a); b.disabled = true; try { const R = await iapi('list?account=' + encodeURIComponent(a.id)); close(m); invoiceEditor({ id: a.id, name: a.name, price_cents: a.price_cents, users: a.user_email ? [{ name: a.user_name, email: a.user_email }] : [] }, R.prefill, () => invoices(), R); } catch (e) { toast(e.message, true); b.disabled = false; } }); };
+    draw(''); $('#psq', m).oninput = e => draw(e.target.value); $('#psq', m).focus();
+  });
+}
+
+function invoiceEditor(a, pre, done, R = {}) {
+  const u0 = (a.users || [])[0] || {};
+  const iso = d => d.toLocaleDateString('en-CA');
+  const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  const S = { title: (pre && pre.title) || 'Sponsorship', total: pre && pre.total ? String(pre.total) : (a.price_cents ? String(a.price_cents / 100) : ''), split: 1, pays: [], name: (pre && pre.to_name) || u0.name || '', email: (pre && pre.to_email) || u0.email || '', note: '', send: true, sold_by: R.sold_by || '' };
+  const even = () => { const t = Math.round(Number(S.total || 0) * 100), n = S.split, base = Math.floor(t / n / 100) * 100; S.pays = Array.from({ length: n }, (_, i) => ({ amount: ((i === 0 ? t - base * (n - 1) : base) / 100).toString(), due: (S.pays[i] && S.pays[i].due) || plus(7 + 30 * i) })); };
+  even();
+  const ov = document.createElement('div'); ov.className = 'ivov';
+  ov.innerHTML = `<div class="agbar"><div><div class="eyebrow" style="margin:0">${esc(a.name)}</div><b>New invoice</b></div><span class="sp"></span><button class="btn sm ghost" data-x>Close</button></div>
+  <div class="agbody"><div class="agform">
+    <h3>1. What it’s for</h3><input class="in" id="it" maxlength="140" placeholder="Turbo sponsorship — Spring 2027">${pre ? '<p class="note" style="margin:6px 0 0">Filled in from their agreement. Change anything you need.</p>' : ''}
+    <h3>2. How much</h3><div class="ivform"><div><label class="lbl">Total</label><input class="in" id="itot" inputmode="decimal" placeholder="1200"></div>
+      <div><label class="lbl">How they pay</label><div class="seg" id="isp" style="margin:0"><button data-n="1">One payment</button><button data-n="2">Split it</button></div></div></div>
+    <div id="ipl" style="margin-top:12px"></div>
+    <h3>3. Who gets it</h3><div class="ivform"><div><label class="lbl">Name</label><input class="in" id="inm"></div><div><label class="lbl">Email</label><input class="in" type="email" id="iem"></div>
+      <div class="full"><label class="lbl">Note on the invoice (optional)</label><input class="in" id="ino" maxlength="600" placeholder="Thanks for sponsoring the Spring show!"></div></div>
+    <h3>4. Who sold it</h3>${(R.can || {}).manage ? `<select class="in" id="isb"><option value="">Nobody: don’t count it toward anyone’s sales</option>${(R.sellers || []).map(p => `<option value="${esc(p.id)}" ${p.id === R.sold_by ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><p class="note" style="margin:6px 0 0">${R.sold_by ? 'Picked from whoever has this sponsor’s lead. ' : ''}It only adds to their sales when the sponsor actually pays. They can’t change it.</p>` : '<p class="note" style="margin:0">This counts toward your sales once the sponsor pays.</p>'}
+    <label class="chk" style="display:flex;gap:8px;align-items:center;margin:14px 0 0;font-size:14px"><input type="checkbox" id="isd" checked style="accent-color:var(--red)"> Email it to them now</label>
+    <div class="ivsticky"><button class="btn red" id="igo">Send invoice</button><span class="err" id="ier"></span></div>
+  </div><div class="agprev"><p class="note" style="margin:0 0 10px">What they’ll get</p><div class="ivprev"><div class="ivmail" id="ipv"></div></div></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target.dataset.x !== undefined) ov.remove(); });
+  const cents = x => Math.round(Number(String(x).replace(/[$,]/g, '')) * 100) || 0;
+  const plan = () => {
+    $$('#isp button', ov).forEach(b => b.classList.toggle('on', S.split === 1 ? b.dataset.n === '1' : b.dataset.n === '2'));
+    const sum = S.pays.reduce((t, p) => t + cents(p.amount), 0), tot = cents(S.total);
+    $('#ipl', ov).innerHTML = S.pays.map((p, i) => `<div class="ivpay"><span>${S.split > 1 ? '#' + (i + 1) : ''}</span><input class="in" data-pa="${i}" inputmode="decimal" value="${esc(p.amount)}" aria-label="Amount"><input class="in" type="date" data-pd="${i}" value="${esc(p.due)}" aria-label="Due date"><span>${S.split > 2 ? `<button class="btn sm ghost" data-rm="${i}" title="Remove">×</button>` : ''}</span></div>`).join('')
+      + `<div style="display:flex;margin:6px 0 0;gap:8px">${S.split > 1 && S.split < 4 ? '<button class="btn sm" id="iadd">+ Add a payment</button>' : ''}${S.split > 1 ? '<button class="btn sm ghost" id="ieven">Split evenly</button>' : ''}</div>`
+      + (tot ? `<div class="ivsum ${sum !== tot ? 'bad' : ''}"><span>${S.split > 1 ? `${S.split} payments` : 'One payment'}${sum !== tot ? ` add up to ${ivUsd(sum)}, not ${ivUsd(tot)}` : ''}</span><b>${ivUsd(sum)}</b></div>` : '');
+    $$('[data-pa]', ov).forEach(x => x.oninput = () => { S.pays[+x.dataset.pa].amount = x.value; prev(); sumOnly(); });
+    $$('[data-pd]', ov).forEach(x => x.onchange = () => { S.pays[+x.dataset.pd].due = x.value; prev(); });
+    $$('[data-rm]', ov).forEach(x => x.onclick = () => { S.pays.splice(+x.dataset.rm, 1); S.split = S.pays.length; plan(); prev(); });
+    const ad = $('#iadd', ov); if (ad) ad.onclick = () => { S.split++; even(); plan(); prev(); };
+    const ev = $('#ieven', ov); if (ev) ev.onclick = () => { even(); plan(); prev(); };
+  };
+  const sumOnly = () => { const sum = S.pays.reduce((t, p) => t + cents(p.amount), 0), tot = cents(S.total), el = $('.ivsum', ov); if (!el || !tot) return; el.className = 'ivsum' + (sum !== tot ? ' bad' : ''); el.innerHTML = `<span>${S.split > 1 ? `${S.split} payments` : 'One payment'}${sum !== tot ? ` add up to ${ivUsd(sum)}, not ${ivUsd(tot)}` : ''}</span><b>${ivUsd(sum)}</b>`; };
+  const prev = () => {
+    const tot = cents(S.total), first = S.pays[0] || { amount: 0 }, n = S.pays.length, fn = (S.name || '').split(' ')[0];
+    $('#ipv', ov).innerHTML = `<div class="mh"><img src="/email/logo.png" alt="TORQ"></div><div class="mb">
+      <p style="margin:0 0 12px">Hi ${esc(fn || 'there')},</p><p style="margin:0 0 12px">Here’s your invoice from TorqEvents for <b>${esc(S.title || '…')}</b>.</p>
+      <div class="ivc"><div class="h"><div class="r"><span class="k">Invoice</span><code>INV-${new Date().getFullYear()}-····</code></div><div class="k">Amount due</div><div class="big">${ivUsd(cents(first.amount))}</div><div class="due">${first.due ? 'Due ' + new Date(first.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Due now'}</div></div>
+        <div class="b"><table style="width:100%;border-collapse:collapse"><tr><td><b>${esc(S.title || '…')}</b></td><td><b>${ivUsd(tot)}</b></td></tr>
+        ${n > 1 ? S.pays.map((p, i) => `<tr class="sub"><td>Payment ${i + 1} of ${n}${p.due ? ' · due ' + new Date(p.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</td><td>${ivUsd(cents(p.amount))}</td></tr>`).join('') : ''}
+        <tr class="tot"><td>Total</td><td>${ivUsd(tot)}</td></tr></table></div></div>
+      <span class="pb">Pay ${ivUsd(cents(first.amount))} securely</span>
+      <p style="margin:14px 0 0;font-size:13.5px;color:#6b6460">Card, Apple Pay or Google Pay through Stripe. Shows as TORQEVENTS on their statement.</p>${S.note ? `<p style="margin:12px 0 0">${esc(S.note)}</p>` : ''}</div>`;
+    $('#igo', ov).textContent = S.send ? `Send invoice · ${ivUsd(tot)}` : `Create invoice · ${ivUsd(tot)}`;
+  };
+  $('#it', ov).value = S.title; $('#itot', ov).value = S.total; $('#inm', ov).value = S.name; $('#iem', ov).value = S.email;
+  $('#it', ov).oninput = e => { S.title = e.target.value; prev(); };
+  $('#itot', ov).oninput = e => { S.total = e.target.value.replace(/[$,]/g, ''); even(); plan(); prev(); };
+  $('#inm', ov).oninput = e => { S.name = e.target.value; prev(); };
+  $('#iem', ov).oninput = e => { S.email = e.target.value; };
+  $('#ino', ov).oninput = e => { S.note = e.target.value; prev(); };
+  $('#isd', ov).onchange = e => { S.send = e.target.checked; prev(); };
+  const isb = $('#isb', ov); if (isb) isb.onchange = () => { S.sold_by = isb.value; };
+  $('#isp', ov).onclick = e => { const n = e.target.dataset.n; if (!n) return; S.split = +n; even(); plan(); prev(); };
+  $('#igo', ov).onclick = async () => {
+    const b = $('#igo', ov), er = $('#ier', ov); er.textContent = '';
+    const tot = cents(S.total), sum = S.pays.reduce((t, p) => t + cents(p.amount), 0);
+    if (!tot) return er.textContent = 'Add the total.';
+    if (sum !== tot) return er.textContent = `The payments add up to ${ivUsd(sum)}, not ${ivUsd(tot)}.`;
+    b.disabled = true;
+    try {
+      const r = await iapi('create', { account_id: a.id, agreement_id: pre && pre.agreement_id, title: S.title, to_name: S.name, to_email: S.email, note: S.note, send: S.send, sold_by: S.sold_by || null, payments: S.pays.map(p => ({ amount: Number(p.amount), due: p.due })) });
+      ov.remove(); done && done();
+      if (!S.send) { try { await navigator.clipboard.writeText(r.link); toast(`${r.invoice.number} created. Pay link copied.`); } catch (e) { prompt('Invoice created. Copy the pay link:', r.link); } }
+      else toast(r.sent ? `${r.invoice.number} sent to ${S.email}` : `${r.invoice.number} created, but the email didn’t send. Use Send reminder or Copy pay link.`);
+    } catch (e) { er.textContent = e.message; b.disabled = false; }
+  };
+  plan(); prev();
+}
+// "Your sales": money your customers actually paid on invoices credited to you. It fills in by itself when they pay; nobody can type it in.
+const usd0 = c => '$' + (Math.round(c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });
+function mySales() {
+  const m = SL.boot.my_sales; if (!m) return '';
+  return `<div class="card mysales"><div class="msn"><span class="muted small">Your sales</span><b>${usd0(m.collected)}</b><span class="small">${m.deals ? `paid by ${m.deals} sponsor${m.deals === 1 ? '' : 's'}` : 'Nothing paid yet'}</span></div>
+    <div class="msw"><span class="muted small">Waiting to be paid</span><b>${usd0(m.waiting)}</b><span class="small muted">Adds to your sales when they pay</span></div>
+    <div class="msr">${m.recent && m.recent.length ? m.recent.map(r => `<div><span>${esc(r.business || r.title)}</span><b>+${usd0(r.amount_cents)}</b><span class="muted small">${new Date(r.paid_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span></div>`).join('') : `<p class="muted small" style="margin:0">When a sponsor you sold pays their invoice, it shows up here automatically.</p>`}</div></div>`;
+}
 // Team progress: who has how many leads, what's moving, what's going stale.
 async function teamProgress() {
   let d; try { d = await sapi('progress'); } catch (e) { $('#slprog').innerHTML = `<div class="card"><p class="empty">${esc(e.message)}</p></div>`; return; }
@@ -1373,11 +1561,12 @@ async function teamProgress() {
     const wk = (d.week.find(x => x.user_id === p.id) || {}).n || 0, last = (d.last.find(x => x.user_id === p.id) || {}).last;
     const worked = total ? Math.round(100 * (total - untouched) / total) : 0;
     const stale = p.id && total && (!last || Date.now() - new Date(last) > 3 * 864e5);
-    return { ...p, total, untouched, contacted: n('contacted') + n('follow_up'), interested: n('interested'), onboarded: n('onboarded'), lost: n('not_interested'), due, wk, last, worked, stale };
+    const sold = (d.sold || []).find(x => x.id === p.id) || {};
+    return { ...p, total, untouched, contacted: n('contacted') + n('follow_up'), interested: n('interested'), onboarded: n('onboarded'), lost: n('not_interested'), due, wk, last, worked, stale, collected: sold.collected || 0 };
   }).filter(r => r.total || r.id);
-  $('#slprog').innerHTML = `<div class="card" style="padding:0;overflow:auto"><table class="sltab"><thead><tr><th>Person</th><th>Leads</th><th>Worked on</th><th>Not contacted</th><th>Contacted / follow up</th><th>Interested</th><th>Onboarded</th><th>Follow-ups overdue</th><th>Calls & texts (7 days)</th><th>Last worked a lead</th></tr></thead><tbody>
-    ${rows.map(r => `<tr data-who="${r.id || '-'}" title="See ${esc(r.name)}'s leads"><td><b>${esc(r.name)}</b>${r.stale ? ' <span class="pill warn">Quiet 3+ days</span>' : ''}</td><td>${r.total}</td><td><div class="slbarw"><i style="width:${r.worked}%"></i></div><span class="small muted">${r.worked}%</span></td><td>${r.untouched}</td><td>${r.contacted}</td><td>${r.interested}</td><td>${r.onboarded}</td><td class="${r.due ? 'hot' : ''}">${r.due}</td><td>${r.id ? r.wk : '—'}</td><td>${r.id ? (r.last ? `${dShort(r.last)} ${tShort(r.last)}` : 'Never') : '—'}</td></tr>`).join('')}
-    </tbody></table></div><p class="note">“Worked on” = leads they’ve called, texted or visited at least once. Tap a person to see their leads.</p>`;
+  $('#slprog').innerHTML = `<div class="card" style="padding:0;overflow:auto"><table class="sltab"><thead><tr><th>Person</th><th>Leads</th><th>Worked on</th><th>Not contacted</th><th>Contacted / follow up</th><th>Interested</th><th>Onboarded</th><th>Paid sales</th><th>Follow-ups overdue</th><th>Calls & texts (7 days)</th><th>Last worked a lead</th></tr></thead><tbody>
+    ${rows.map(r => `<tr data-who="${r.id || '-'}" title="See ${esc(r.name)}'s leads"><td><b>${esc(r.name)}</b>${r.stale ? ' <span class="pill warn">Quiet 3+ days</span>' : ''}</td><td>${r.total}</td><td><div class="slbarw"><i style="width:${r.worked}%"></i></div><span class="small muted">${r.worked}%</span></td><td>${r.untouched}</td><td>${r.contacted}</td><td>${r.interested}</td><td>${r.onboarded}</td><td>${r.id ? `<b>${usd0(r.collected)}</b>` : '—'}</td><td class="${r.due ? 'hot' : ''}">${r.due}</td><td>${r.id ? r.wk : '—'}</td><td>${r.id ? (r.last ? `${dShort(r.last)} ${tShort(r.last)}` : 'Never') : '—'}</td></tr>`).join('')}
+    </tbody></table></div><p class="note">“Worked on” = leads they’ve called, texted or visited at least once. “Paid sales” only counts money their sponsors actually paid. Tap a person to see their leads.</p>`;
   $$('[data-who]').forEach(tr => tr.onclick = () => { SL.tab = 'leads'; SL.scope = 'all'; SL.who = tr.dataset.who; SL.st = ''; drawSales(); });
 }
 function assignLeads() {
@@ -1539,7 +1728,19 @@ const HR = { boot: null, access: false, apps: [], sel: null, tab: 'applicants', 
 const HR_STAGE = { new: 'New', review: 'Reviewing', interview: 'Interview', accepted: 'Accepted', declined: 'Declined' };
 const HR_PAY = [['unpaid', 'Not paid (volunteer)', '', ''], ['hourly', 'Hourly', '$', 'per hour'], ['show', 'Flat rate per show', '$', 'per show'], ['stipend', 'Flat stipend', '$', 'per month'], ['commission', 'Commission on each lead they convert to a sponsor', '', '%'], ['lead', 'Per qualified lead they bring in', '$', 'per lead'], ['bonus', 'Bonus per sponsor signed', '$', 'per sponsor']];
 const HR_SCHED = ['every two weeks', 'weekly', 'monthly', 'after each show', 'after each sponsor pays'];
-const HR_PERMS = [['Email Center', [['email.send', 'Send any email from the Email Center'], ['email.sponsors', 'Send sponsorship emails only']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Media Passes', [['media.view', 'See media pass requests'], ['media.review', 'Approve & decline media passes']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]]];
+const HR_PERMS = [['Email Center', [['email.send', 'Send any email from the Email Center'], ['email.sponsors', 'Send sponsorship emails only']]], ['Vehicle Submissions', [['submissions.view', 'See car submissions'], ['submissions.review', 'Approve & deny cars'], ['submissions.events', 'Create & edit show events']]], ['Sponsors & Partners', [['sponsors.view', 'See sponsor inquiries'], ['sponsors.review', 'Approve & deny inquiries']]], ['Sponsor Sales', [['sales.leads', 'Use the Sponsor sales tracker']]], ['Invoices', [['invoices.view', 'See sponsor invoices'], ['invoices.send', 'Send invoices & reminders']]], ['Media Passes', [['media.view', 'See media pass requests'], ['media.review', 'Approve & decline media passes']]], ['Brand Ambassadors', [['ambassadors.view', 'See ambassador applications'], ['ambassadors.review', 'Approve & deny applications']]], ['TORQ VOTE', [['vote.view', 'See vote results'], ['vote.manage', 'Run votes']]], ['Check-In', [['checkin.scan', 'Scan & check in cars']]], ['Careers', [['careers.view', 'See job applications'], ['careers.review', 'Move & decide on applications'], ['careers.manage', 'Create & edit job listings']]]];
+// Wali's switch for who can see the company's money (kept on the server, separate from the normal permissions).
+async function moneySwitch(btn, u) {
+  const call = body => fetch('/api/money/access', { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
+  const first = (u.name || '').split(' ')[0];
+  const paint = on => { btn.disabled = false; btn.dataset.on = on ? '1' : ''; btn.textContent = on ? 'On · turn off' : 'Off · turn on'; btn.classList.toggle('red', !!on); };
+  try { paint((await call()).people.some(x => x.user_id === u.id)); } catch (e) { btn.textContent = 'Couldn’t check'; }
+  btn.onclick = async () => {
+    const on = !btn.dataset.on; btn.disabled = true;
+    try { const j = await call({ user_id: u.id, on }); if (j.error) throw new Error(j.error); paint(j.people.some(x => x.user_id === u.id)); toast(on ? `${first} can now see the company’s money.` : `${first} can’t see the company’s money anymore.`); }
+    catch (e) { btn.disabled = false; toast(e.message || 'Couldn’t change it. Try again.', true); }
+  };
+}
 async function oapi(path, body) { const r = await fetch('/api/onboard/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (token() || '') }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }
 async function hiringBoot() { try { HR.boot = await oapi('boot'); HR.access = true; } catch (e) { HR.access = false; } }
 const hrPacket = id => HR.boot.packets.find(p => p.app_id === id);
