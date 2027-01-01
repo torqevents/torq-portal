@@ -74,6 +74,30 @@ const fmtIn = (iso, tz, o) => new Date(iso).toLocaleString('en-US', { timeZone: 
 
 /* ---------------- channels ---------------- */
 const dmId = (a, b) => 'dm:' + [a, b].sort().join(':');
+// Where a meeting gets posted when nobody picked a chat: the one-on-one chat for a 1:1 meeting,
+// a group chat with exactly the same people, otherwise each person's one-on-one chat with the organizer.
+async function meetingChats(env, me, invitees) {
+  const others = invitees.filter(x => x !== me.id);
+  if (!others.length) return [];
+  if (others.length > 1) {
+    const want = [...invitees].sort().join(',');
+    const groups = await all(env, "SELECT id, members FROM hub_channels WHERE kind = 'group'");
+    const g = groups.find(x => { try { return JSON.parse(x.members || '[]').slice().sort().join(',') === want; } catch (e) { return false; } });
+    if (g) return [g.id];
+  }
+  const ids = [];
+  for (const o of others) { const cid = dmId(me.id, o); await run(env, "INSERT OR IGNORE INTO hub_channels (id, kind, members, created_by) VALUES (?, 'dm', ?, ?)", cid, JSON.stringify([me.id, o].sort()), me.id); ids.push(cid); }
+  return ids;
+}
+async function postMeeting(env, ctx, me, chats, text, meetingId) {
+  const T = new Date().toISOString();
+  for (const cid of chats) {
+    await run(env, 'INSERT INTO hub_msgs (id, channel_id, user_id, user_name, body, meeting_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', uid(), cid, me.id, me.name, await seal(env, text), meetingId, T);
+    const c = await first(env, 'SELECT * FROM hub_channels WHERE id = ?', cid);
+    if (c && ctx.ctx) ctx.ctx.waitUntil(membersOf(env, c).then(to => live.notify(env, to.filter(x => x !== me.id), { t: 'msg', c: cid, from: me.id })));
+  }
+}
+
 function canSee(c, me) {
   if (!c || c.archived) return false;
   const m = J(c.members, []);
@@ -354,8 +378,10 @@ export async function route(ctx, path) {
       // The meeting's own chat thread (encrypted like every other message)
       await run(env, "INSERT OR IGNORE INTO hub_channels (id, kind, name, members, created_by) VALUES (?, 'meet', ?, ?, ?)", 'meet:' + id, title, JSON.stringify(invitees), me.id);
       const m = await first(env, 'SELECT * FROM hub_meetings WHERE id = ?', id);
-      if (channel && body.post !== false) {
-        await run(env, 'INSERT INTO hub_msgs (id, channel_id, user_id, user_name, body, meeting_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', uid(), channel.id, me.id, me.name, await seal(env, body.now ? `Started a meeting: ${title}` : `Scheduled a meeting: ${title}`), id, T);
+      // Post it in chat so people see it where they talk: the chat you picked, or their chats with you automatically.
+      if (body.post !== false) {
+        const chats = channel ? [channel.id] : await meetingChats(env, me, invitees);
+        await postMeeting(env, ctx, me, chats, body.now ? `Started a meeting: ${title}` : `Scheduled a meeting: ${title}`, id);
       }
       if (body.email !== false) {
         const ppl = await all(env, `SELECT id, name, email FROM hub_people WHERE id IN (${invitees.map(() => '?').join(',')}) AND id != ?`, ...invitees, me.id);
@@ -386,6 +412,11 @@ export async function route(ctx, path) {
         ...[title, starts, mins, JSON.stringify(invitees)], ...(agenda ? [await seal(env, JSON.stringify(agenda))] : []), m.id);
       await run(env, 'UPDATE hub_channels SET name = ?, members = ? WHERE id = ?', title, JSON.stringify(invitees), 'meet:' + m.id);
       const nm = await first(env, 'SELECT * FROM hub_meetings WHERE id = ?', m.id);
+      if (moved || title !== m.title || mins !== m.mins || invitees.join() !== oldInv.join()) {
+        const when = new Date(starts).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+        const chats = m.channel_id ? [m.channel_id] : await meetingChats(env, me, invitees);
+        await postMeeting(env, ctx, me, chats, moved ? `Moved the meeting “${title}” to ${when}` : `Updated the meeting: ${title}`, m.id);
+      }
       if (body.email !== false && new Date(starts) > new Date()) {
         const added = invitees.filter(x => !oldInv.includes(x) && x !== me.id), gone = oldInv.filter(x => !invitees.includes(x) && x !== me.id);
         const kept = invitees.filter(x => oldInv.includes(x) && x !== me.id);
