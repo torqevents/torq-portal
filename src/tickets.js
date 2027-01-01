@@ -6,6 +6,7 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_… from the Stripe webhook pointing at https://tickets.torqevents.com/api/tix/stripe
 // Without a Stripe key, preview addresses (not *.torqevents.com) run a test checkout so the flow can be tried.
 import { json, requireTeam, EMAIL_RE, clean } from './lib/server.js';
+import * as invoices from './invoices.js';
 import { sendOrderEmail, sendRefundEmail, sendCodeEmail, ticketUrl } from './tickets-mail.js';
 
 const now = () => new Date().toISOString();
@@ -16,7 +17,7 @@ export const shortCode = token => String(token || '').slice(-6).toUpperCase();
 const HOLD_MIN = 31; // unpaid checkouts hold their tickets this long (Stripe sessions expire after 30 min)
 
 const isDemoHost = request => !/(^|\.)torqevents\.com$/i.test(new URL(request.url).hostname);
-const payMode = (env, request) => env.STRIPE_SECRET_KEY ? (env.STRIPE_SECRET_KEY.startsWith('sk_live') ? 'live' : 'test') : (isDemoHost(request) ? 'demo' : 'off');
+export const payMode = (env, request) => env.STRIPE_SECRET_KEY ? (env.STRIPE_SECRET_KEY.startsWith('sk_live') ? 'live' : 'test') : (isDemoHost(request) ? 'demo' : 'off');
 
 /* ---------------- Stripe ---------------- */
 function form(obj, prefix, out = []) {
@@ -27,7 +28,7 @@ function form(obj, prefix, out = []) {
   }
   return out.join('&');
 }
-async function stripe(env, path, params, method = 'POST') {
+export async function stripe(env, path, params, method = 'POST') {
   const r = await fetch(`https://api.stripe.com/v1/${path}`, {
     method, headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' },
     body: method === 'GET' ? undefined : form(params || {}),
@@ -183,6 +184,11 @@ export async function stripeHook({ request, env, ctx }) {
   const body = await request.text();
   if (!(await verifyStripe(env, body, request.headers.get('stripe-signature')))) return json({ error: 'Bad signature' }, 400);
   const ev = JSON.parse(body), o = ev.data && ev.data.object || {};
+  // Sponsor invoices (TORQ Business) use the same Stripe account; they're marked with metadata.kind = 'invoice'.
+  if (o.metadata && o.metadata.kind === 'invoice') {
+    if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') await invoices.stripePaid(env, o);
+    return json({ received: true });
+  }
   const orderId = o.client_reference_id || (o.metadata && o.metadata.order_id);
   if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
     if (orderId && o.payment_status === 'paid') await fulfill(env, orderId, { pi: o.payment_intent, ctx });

@@ -8,6 +8,8 @@
 //   {{name}}          -> filled from the recipient's data
 //   ::feature | 01 | Title | text      -> feature cards, two across (one per row on phones)
 //   ::buttons | Label | url | Label | url  -> a red button and an outline button side by side
+//   ::invoice | number | amount due | due line | billed to | issued   -> invoice card (followed by the lines below)
+//   ::iline | what it's for | amount     ::ipay | Payment 1 of 2 · due Jan 5 | amount | paid/next     ::itotal | label | amount
 //
 // Two styles:
 //   branded  - TORQ header, red accents, buttons. Light by default; switches to TORQ black in dark mode.
@@ -62,13 +64,16 @@ function bodyHtml(body, style) {
       list = null;
     }
   };
-  let products = [], features = [];
-  const flushProducts = () => { if (products.length) { out.push(productGrid(products)); products = []; } if (features.length) { out.push(featureGrid(features)); features = []; } };
+  let products = [], features = [], inv = null;
+  const flushInv = () => { if (inv) { out.push(invoiceCard(inv)); inv = null; } };
+  const flushProducts = () => { flushInv(); if (products.length) { out.push(productGrid(products)); products = []; } if (features.length) { out.push(featureGrid(features)); features = []; } };
   for (const raw of lines) {
     const line = raw.trim();
     let m;
     if (line.startsWith('::product')) { flushPara(); flushList(); products.push(pipes(line)); continue; }
     if (line.startsWith('::feature')) { flushPara(); flushList(); features.push(pipes(line)); continue; }
+    if (line.startsWith('::invoice')) { flushPara(); flushList(); flushInv(); inv = { head: pipes(line), rows: [] }; continue; }
+    if (inv && /^::(iline|ipay|itotal)\b/.test(line)) { inv.rows.push([line.match(/^::(\w+)/)[1], ...pipes(line)]); continue; }
     flushProducts();
     if (!line) { flushPara(); flushList(); continue; }
     if (line.startsWith('::image')) {
@@ -134,6 +139,39 @@ function bodyHtml(body, style) {
   return out.join('\n');
 }
 
+// ::invoice card: a small paper invoice inside the email. Amount due is the hero; lines and the plan sit below it.
+function invoiceCard({ head, rows }) {
+  const [number, due, dueLine, billed, issued] = head;
+  const mono = `font:700 10px ${FONT};letter-spacing:.16em;text-transform:uppercase`;
+  const line = r => {
+    const [kind, label, amount, flag] = r;
+    if (kind === 'itotal') return `<tr><td class="tx" style="padding:14px 0 0;border-top:2px solid ${L.text};font:800 14px ${FONT};color:${L.text}">${esc(label)}</td><td class="tx" align="right" style="padding:14px 0 0;border-top:2px solid ${L.text};font:800 16px ${FONT};color:${L.text};white-space:nowrap">${esc(amount)}</td></tr>`;
+    const sub = kind === 'ipay';
+    const tag = flag === 'paid' ? `<span style="display:inline-block;margin-left:8px;padding:2px 7px;border-radius:99px;background:#e7f6ec;color:#16803c;font:800 10px ${FONT};letter-spacing:.08em;text-transform:uppercase">Paid</span>`
+      : flag === 'next' ? `<span class="rd" style="display:inline-block;margin-left:8px;padding:2px 7px;border-radius:99px;background:#fde8e9;color:${L.red};font:800 10px ${FONT};letter-spacing:.08em;text-transform:uppercase">Due next</span>` : '';
+    return `<tr><td class="${sub ? 'dm' : 'tx'}" style="padding:${sub ? '7px 0 7px 14px' : '10px 0'};border-bottom:1px solid ${L.line};font:${sub ? '500 13.5px' : '700 15px'}/1.4 ${FONT};color:${sub ? L.dim : L.text}">${esc(label)}${tag}</td><td class="${sub ? 'dm' : 'tx'}" align="right" style="padding:${sub ? '7px 0' : '10px 0'};border-bottom:1px solid ${L.line};font:${sub ? '600 13.5px' : '700 15px'} ${FONT};color:${sub ? L.dim : L.text};white-space:nowrap">${esc(amount)}</td></tr>`;
+  };
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="ln" style="margin:4px 0 22px;border:1px solid ${L.line};border-radius:14px;border-collapse:separate;overflow:hidden">
+<tr><td style="padding:0;background:#0a0908;border-radius:13px 13px 0 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="padding:16px 22px;${mono};color:#a39d95">Invoice</td>
+    <td align="right" style="padding:16px 22px;font:700 13px ui-monospace,Menlo,monospace;color:#f3efe9;letter-spacing:.04em">${esc(number)}</td>
+  </tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:2px 22px 22px">
+    <p style="margin:0 0 4px;${mono};color:#a39d95">Amount due</p>
+    <p style="margin:0;font:800 40px/1.05 ${FONT};letter-spacing:-.02em;color:#ffffff">${esc(due)}</p>
+    <p style="margin:8px 0 0;font:700 14px ${FONT};color:#ff4d55">${esc(dueLine)}</p>
+  </td></tr></table>
+</td></tr>
+<tr><td class="card" style="padding:18px 22px 20px;background:${L.card}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px"><tr>
+    <td valign="top" style="padding:0 12px 12px 0;width:50%"><p class="dm" style="margin:0 0 3px;${mono};color:${L.dim}">Billed to</p><p class="tx" style="margin:0;font:700 14px/1.4 ${FONT};color:${L.text}">${esc(billed)}</p></td>
+    <td valign="top" style="padding:0 0 12px;width:50%"><p class="dm" style="margin:0 0 3px;${mono};color:${L.dim}">From</p><p class="tx" style="margin:0;font:700 14px/1.4 ${FONT};color:${L.text}">TorqEvents, LLC</p><p class="dm" style="margin:2px 0 0;font:12.5px ${FONT};color:${L.dim}">Issued ${esc(issued)}</p></td>
+  </tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.map(line).join('')}</table>
+</td></tr></table>`;
+}
+
 const pipes = line => line.split('|').slice(1).map(x => x.trim());
 
 // ::product | picture | name | price | link   -> two-across product cards (one per row on phones)
@@ -169,6 +207,8 @@ export function toText(body, { unsubscribeUrl } = {}) {
     .replace(/^::event\s*\|(.*)$/gm, (m, r) => r.split('|').map(x => x.trim()).filter(Boolean).join(' · '))
     .replace(/^::feature\s*\|(.*)$/gm, (m, r) => { const [, title, text] = r.split('|').map(x => x.trim()); return `- ${title}: ${String(text || '').replace(/\*\*/g, '')}`; })
     .replace(/^::buttons\s*\|(.*)$/gm, (m, r) => { const b = r.split('|').map(x => x.trim()); return [b[0] && b[1] ? `${b[0]}: ${b[1]}` : '', b[2] && b[3] ? `${b[2]}: ${b[3]}` : ''].filter(Boolean).join('\n'); })
+    .replace(/^::invoice\s*\|(.*)$/gm, (m, r) => { const [n, due, dl, billed] = r.split('|').map(x => x.trim()); return `INVOICE ${n}\nAmount due: ${due} (${dl})\nBilled to: ${billed}`; })
+    .replace(/^::(iline|ipay|itotal)\s*\|(.*)$/gm, (m, k, r) => { const [label, amount, flag] = r.split('|').map(x => x.trim()); return `${k === 'ipay' ? '  - ' : k === 'itotal' ? '' : '- '}${label}: ${amount}${flag === 'paid' ? ' (paid)' : flag === 'next' ? ' (due next)' : ''}`; })
     .replace(/^::image.*$/gm, '').replace(/^---$/gm, '')
     .replace(/^#\s+(.*)$/gm, (m, h) => h.toUpperCase())
     .replace(/^##\s+(.*)$/gm, (m, h) => `\n${h.toUpperCase()}`)

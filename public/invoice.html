@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Invoice · TorqEvents</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+/* Same look as the agreement page: TORQ black around a white paper document, actions on the side. */
+:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1816;--line:#2a2622;--line2:#3a3530;--text:#f3efe9;--dim:#a39d95;--red:#e2222c;--red2:#ff4d55;--ok:#4ade80;
+  --ink:#151312;--ink2:#6b6460;--rule:#e6e1db;--paper:#ffffff;--tint:#faf8f6}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font:15px/1.5 Manrope,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}a{color:inherit}
+.top{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,9,8,.94);backdrop-filter:blur(8px);z-index:5}
+.top img{height:20px}.top span{font:800 10px/1 ui-monospace,monospace;letter-spacing:.22em;background:var(--red);color:#fff;border-radius:5px;padding:5px 7px}.top .sp{flex:1}.top small{color:var(--dim);font:600 12.5px ui-monospace,Menlo,monospace}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;max-width:1080px;margin:0 auto;padding:28px 22px 80px;align-items:start}
+
+/* the paper invoice */
+.paper{background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:34px 40px 26px;border-bottom:1px solid var(--rule)}
+.ph .brand{display:flex;flex-direction:column;gap:10px}.ph .brand img{height:22px;width:auto;align-self:flex-start;filter:invert(1)}
+.ph .brand small{color:var(--ink2);font-size:12.5px;line-height:1.5}
+.ph .ttl{text-align:right}.ph .ttl h1{margin:0;font:800 30px/1 Manrope,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}
+.ph .ttl code{display:block;margin-top:8px;font:700 13px ui-monospace,Menlo,monospace;color:var(--ink2)}
+.stamp{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:99px;font:800 10.5px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.stamp.open{background:#fde8e9;color:#c41b24}.stamp.paid{background:#e7f6ec;color:#16803c}.stamp.void{background:#eee;color:#777}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px 40px;border-bottom:1px solid var(--rule);background:var(--tint)}
+.meta .k{font:800 10px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.meta .v{font-weight:700;font-size:14.5px;line-height:1.4}.meta .v small{display:block;font-weight:500;color:var(--ink2);font-size:12.5px}
+.items{padding:24px 40px 8px}
+table{width:100%;border-collapse:collapse}
+th{font:800 10px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:0 0 10px;border-bottom:2px solid var(--ink)}
+th:last-child,td:last-child{text-align:right}
+td{padding:14px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-size:14.5px}
+td b{display:block;font-size:15px}td small{color:var(--ink2);font-size:12.5px}
+.plan td{padding:10px 0;color:var(--ink2);font-size:13.5px}.plan td:first-child{padding-left:16px}
+.tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font:800 9.5px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;vertical-align:1px}
+.tag.paid{background:#e7f6ec;color:#16803c}.tag.next{background:#fde8e9;color:#c41b24}
+.sum{display:flex;justify-content:flex-end;padding:8px 40px 28px}
+.sum table{width:auto;min-width:260px}.sum td{padding:8px 0;border:0;font-size:14px}.sum td:first-child{color:var(--ink2);padding-right:28px}
+.sum tr.due td{border-top:2px solid var(--ink);padding-top:12px;font-weight:800;color:var(--ink);font-size:17px}.sum tr.now td{color:#c41b24;font-weight:800;padding-top:4px}
+.note{margin:0 40px 26px;padding:14px 16px;border-left:3px solid var(--red);background:var(--tint);border-radius:0 8px 8px 0;font-size:14px;color:var(--ink)}
+.pf{padding:18px 40px 26px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;line-height:1.6;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* the pay panel */
+.side{position:sticky;top:80px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.due .k{font:800 10px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.due .amt{font:800 44px/1.05 Manrope,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;margin:8px 0 6px}
+.due .when{font-weight:700;color:var(--red2);font-size:14px}
+.due .of{color:var(--dim);font-size:13px;margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:16px 0 4px}.bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.barl{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px}
+.pay{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;border:0;border-radius:12px;background:var(--red);color:#fff;padding:16px;font-weight:800;font-size:16px;cursor:pointer;transition:transform .08s,background .15s}
+.pay:hover{background:#c91c25}.pay:active{transform:scale(.985)}.pay:disabled{opacity:.6;cursor:default}
+.pay svg{flex:none}
+.ways{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ways span{border:1px solid var(--line2);border-radius:6px;padding:4px 8px;font:700 11.5px Manrope,Arial,sans-serif;color:var(--text);background:var(--panel2)}
+.secure{display:flex;gap:8px;align-items:flex-start;color:var(--dim);font-size:12.5px;margin-top:14px;line-height:1.5}.secure svg{flex:none;margin-top:2px}
+.okc{border-color:rgba(74,222,128,.35)}.okc .amt{color:var(--ok)}
+.link{background:none;border:0;color:var(--dim);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.help{color:var(--dim);font-size:13px}.help a{color:var(--text)}
+.err{color:var(--red2);font-size:13.5px;font-weight:700;margin-top:10px}
+.msg{max-width:520px;margin:12vh auto;text-align:center;padding:0 20px}.msg h1{font-size:26px}.msg p{color:var(--dim)}
+.spin{width:22px;height:22px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:s .8s linear infinite;margin:20vh auto}@keyframes s{to{transform:rotate(360deg)}}
+.flash{animation:fl 1.2s ease-out}@keyframes fl{from{box-shadow:0 0 0 0 rgba(74,222,128,.6)}to{box-shadow:0 0 0 18px rgba(74,222,128,0)}}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:18px 14px 60px}.side{position:static;order:-1}}
+@media(max-width:600px){.ph,.meta,.items,.sum,.pf{padding-left:20px;padding-right:20px}.note{margin-left:20px;margin-right:20px}.ph{flex-direction:column}.ph .ttl{text-align:left}.meta{grid-template-columns:1fr 1fr}.due .amt{font-size:40px}.sum table{width:100%}}
+@media print{body{background:#fff}.top,.side{display:none!important}.wrap{display:block;padding:0}.paper{box-shadow:none;border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><img src="/email/logo.png" alt="TORQ"><span>INVOICE</span><div class="sp"></div><small id="num"></small></header>
+<main id="root"><div class="spin"></div></main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const day = (d, o = { month: 'long', day: 'numeric', year: 'numeric' }) => d ? new Date((d.length === 10 ? d + 'T12:00:00Z' : d)).toLocaleDateString('en-US', o) : '';
+const H = new URLSearchParams(location.hash.slice(1));
+const T = H.get('t') || '', SESSION = H.get('session') || '';
+let V = null, MODE = 'off';
+const LOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+async function api(path, body) {
+  const q = body ? '' : '?t=' + encodeURIComponent(T) + (SESSION ? '&session=' + encodeURIComponent(SESSION) : '');
+  const r = await fetch('/api/inv/public/' + path + q, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify({ t: T, ...body }) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+  return j;
+}
+async function start() {
+  try { const r = await api('view'); V = r.invoice; MODE = r.mode; }
+  catch (e) { $('#root').innerHTML = `<div class="msg"><h1>Can’t open this invoice</h1><p>${esc(e.message)}</p><p class="help">Questions? <a href="mailto:support@torqevents.com">support@torqevents.com</a> · +1 470-935-1840</p></div>`; return; }
+  if (SESSION) history.replaceState(null, '', location.pathname + '#t=' + T); // keep the link clean after paying
+  document.title = `Invoice ${V.number} · TorqEvents`;
+  $('#num').textContent = V.number;
+  draw();
+}
+
+function paper() {
+  const n = V.payments.length;
+  const st = V.status === 'paid' ? ['paid', 'Paid in full'] : V.status === 'void' ? ['void', 'Cancelled'] : V.paid_cents ? ['open', 'Partly paid'] : ['open', 'Open'];
+  const plan = n > 1 ? V.payments.map(p => `<tr class="plan"><td>Payment ${p.seq} of ${n}${p.due ? ` · due ${day(p.due, { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}${p.status === 'paid' ? `<span class="tag paid">Paid ${day(p.paid_at, { month: 'short', day: 'numeric' })}</span>` : V.next && p.id === V.next.id ? '<span class="tag next">Due next</span>' : ''}</td><td>${usd(p.amount_cents)}</td></tr>`).join('') : '';
+  return `<article class="paper" aria-label="Invoice ${esc(V.number)}">
+    <div class="ph"><div class="brand"><img src="/email/logo.png" alt="TORQ"><small><b style="color:var(--ink)">TorqEvents, LLC</b><br>Metro Atlanta, GA<br>support@torqevents.com · +1 470-935-1840</small></div>
+      <div class="ttl"><h1>Invoice</h1><code>${esc(V.number)}</code><span class="stamp ${st[0]}">${st[1]}</span></div></div>
+    <div class="meta">
+      <div><div class="k">Billed to</div><div class="v">${esc(V.business)}${V.to_name ? `<small>${esc(V.to_name)}</small>` : ''}${V.to_email ? `<small>${esc(V.to_email)}</small>` : ''}</div></div>
+      <div><div class="k">Issued</div><div class="v">${day(V.sent_at || V.created_at)}</div></div>
+      <div><div class="k">${V.status === 'paid' ? 'Paid' : 'Due'}</div><div class="v">${V.status === 'paid' ? day(V.paid_at) : V.next && V.next.due ? day(V.next.due) : 'On receipt'}</div></div>
+    </div>
+    <div class="items"><table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
+      <tr><td><b>${esc(V.title)}</b><small>Sponsorship with TorqEvents${n > 1 ? ` · paid in ${n} parts` : ''}</small></td><td><b>${usd(V.total_cents)}</b></td></tr>${plan}
+    </tbody></table></div>
+    <div class="sum"><table>
+      <tr><td>Subtotal</td><td>${usd(V.total_cents)}</td></tr>
+      ${V.paid_cents ? `<tr><td>Paid so far</td><td>−${usd(V.paid_cents)}</td></tr>` : ''}
+      <tr class="due"><td>Balance</td><td>${usd(V.left_cents)}</td></tr>
+      ${V.next && V.payments.length > 1 ? `<tr class="now"><td>Due now · payment ${V.next.seq} of ${V.payments.length}</td><td>${usd(V.next.amount_cents)}</td></tr>` : ''}
+    </table></div>
+    ${V.note ? `<p class="note">${esc(V.note)}</p>` : ''}
+    <div class="pf"><span>Payments are processed securely by Stripe and show as TORQEVENTS on your statement.</span><span>Thank you for sponsoring TorqEvents.</span></div>
+  </article>`;
+}
+
+function side() {
+  const pct = Math.round(100 * V.paid_cents / V.total_cents);
+  const progress = V.payments.length > 1 || V.paid_cents ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="barl"><span>${usd(V.paid_cents)} paid</span><span>${usd(V.total_cents)} total</span></div>` : '';
+  const help = `<p class="help" style="margin:0">Questions about this invoice? Reply to the email it came in, or contact <a href="mailto:support@torqevents.com">support@torqevents.com</a> · +1 470-935-1840.</p><p style="margin:10px 0 0"><button class="link" id="prt">Print or save as PDF</button></p>`;
+  if (V.status === 'void') return `<div class="card"><div class="due"><div class="k">Cancelled</div><div class="amt">Nothing due</div><div class="of">TorqEvents cancelled this invoice.</div></div></div><div class="card">${help}</div>`;
+  if (V.status === 'paid') return `<div class="card okc ${SESSION ? 'flash' : ''}"><div class="due"><div class="k">Paid in full</div><div class="amt">${usd(V.total_cents)}</div><div class="of">Thank you! A receipt is on its way to ${esc(V.to_email || 'your email')}.</div></div>${progress}</div><div class="card">${help}</div>`;
+  const p = V.next, n = V.payments.length;
+  const justPaid = SESSION && V.paid_cents;
+  return `${justPaid ? `<div class="card okc flash"><div class="due"><div class="k">Payment received</div><div class="of" style="color:var(--text);margin-top:6px">Thank you! Your receipt is on its way. The next payment is below.</div></div></div>` : ''}
+    <div class="card"><div class="due"><div class="k">${n > 1 ? `Payment ${p.seq} of ${n}` : 'Amount due'}</div><div class="amt">${usd(p.amount_cents)}</div>
+      <div class="when">${p.due ? (p.due < new Date().toLocaleDateString('en-CA') ? 'Was due ' : 'Due ') + day(p.due) : 'Due on receipt'}</div>${n > 1 ? `<div class="of">of ${usd(V.total_cents)} total</div>` : ''}</div>
+      ${progress}
+      <button class="pay" id="pay">${LOCK} Pay ${usd(p.amount_cents)}</button>
+      <div class="ways" aria-label="Ways to pay"><span>Card</span><span> Apple Pay</span><span>Google Pay</span></div>
+      <div class="secure">${LOCK}<span>You’ll finish on Stripe’s secure checkout, then come right back here. The charge shows as <b style="color:var(--text)">TORQEVENTS</b> on your statement.</span></div>
+      ${MODE === 'test' ? '<p class="err">Test mode: no real money is charged.</p>' : ''}<p class="err" id="perr" role="alert"></p></div>
+    <div class="card">${help}</div>`;
+}
+
+function draw() {
+  $('#root').innerHTML = `<div class="wrap">${paper()}<aside class="side">${side()}</aside></div>`;
+  const prt = $('#prt'); if (prt) prt.onclick = () => print();
+  const b = $('#pay'); if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true; b.innerHTML = 'Opening secure checkout…'; $('#perr').textContent = '';
+    try { const r = await api('pay', {}); location.href = r.url; }
+    catch (e) { $('#perr').textContent = e.message; b.disabled = false; b.innerHTML = `${LOCK} Pay ${usd(V.next.amount_cents)}`; }
+  };
+}
+start();
+</script>
+</body>
+</html>
