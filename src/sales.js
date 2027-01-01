@@ -36,7 +36,7 @@ export async function roster(env, me) {
 // "Waiting" is what's still due on their open invoices (shown, but not counted).
 export async function soldBy(env, id) {
   const r = await first(env, "SELECT COALESCE(SUM(CASE WHEN p.status = 'paid' THEN p.amount_cents END), 0) AS collected, COALESCE(SUM(CASE WHEN p.status != 'paid' AND i.status = 'open' THEN p.amount_cents END), 0) AS waiting, COUNT(DISTINCT CASE WHEN p.status = 'paid' THEN i.id END) AS deals FROM biz_invoices i JOIN biz_invoice_payments p ON p.invoice_id = i.id WHERE i.sold_by = ? AND i.status != 'void'", id).catch(() => null);
-  const recent = await all(env, "SELECT i.number, i.title, a.name AS business, p.amount_cents, p.paid_at FROM biz_invoice_payments p JOIN biz_invoices i ON i.id = p.invoice_id LEFT JOIN biz_accounts a ON a.id = i.account_id WHERE i.sold_by = ? AND p.status = 'paid' AND i.status != 'void' ORDER BY p.paid_at DESC LIMIT 5", id).catch(() => []);
+  const recent = await all(env, "SELECT i.number, i.title, COALESCE(a.name, i.business) AS business, p.amount_cents, p.paid_at FROM biz_invoice_payments p JOIN biz_invoices i ON i.id = p.invoice_id LEFT JOIN biz_accounts a ON a.id = i.account_id WHERE i.sold_by = ? AND p.status = 'paid' AND i.status != 'void' ORDER BY p.paid_at DESC LIMIT 5", id).catch(() => []);
   return { collected: r ? r.collected : 0, waiting: r ? r.waiting : 0, deals: r ? r.deals : 0, recent };
 }
 

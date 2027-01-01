@@ -35,6 +35,36 @@ const all = async (env, sql, ...b) => (await env.DB.prepare(sql).bind(...b).all(
 const first = (env, sql, ...b) => env.DB.prepare(sql).bind(...b).first();
 const run = (env, sql, ...b) => env.DB.prepare(sql).bind(...b).run();
 const METHODS = { cash: 'Cash', check: 'Check', zelle: 'Zelle', other: 'Other' };
+// What we sell. Invoices are always for one of these. 5% tax and a 3% processing fee are added by default (each can be turned off).
+export const PKGS = { ignition: { name: 'Ignition', cents: 63500 }, turbo: { name: 'Turbo', cents: 120000 }, redline: { name: 'Redline', cents: 520000 } };
+const TAX = 0.05, FEE = 0.03;
+const clean = (v, n) => str(v, n).replace(/\|/g, '/');
+// Who it's billed to: everything an invoice needs.
+function readContact(body) {
+  const a = body.to_address || {};
+  const address = { line1: clean(a.line1, 120), line2: clean(a.line2, 120), city: clean(a.city, 80), state: clean(a.state, 40), zip: clean(a.zip, 20) };
+  const c = { note: str(body.note, 600) || null, to_name: clean(body.to_name, 100), to_email: str(body.to_email, 160).toLowerCase(), to_phone: clean(body.to_phone, 40), address };
+  if (!c.to_name) return { error: 'Add the contact’s name.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.to_email)) return { error: 'Add the email the invoice goes to.' };
+  if (!c.to_phone) return { error: 'Add their phone number.' };
+  if (!address.line1 || !address.city || !address.state || !address.zip) return { error: 'Add their billing address: street, city, state and ZIP.' };
+  return c;
+}
+// Reads the invoice form. Returns the fields to save, or { error }.
+function readForm(body, me) {
+  const pk = PKGS[body.package]; if (!pk) return { error: 'Pick the package: Ignition, Turbo or Redline.' };
+  const season = clean(body.season, 40);
+  const sub = me.admin && body.price != null && body.price !== '' ? Math.round(Number(String(body.price).replace(/[$,]/g, '')) * 100) : pk.cents;
+  if (!Number.isFinite(sub) || sub < 100) return { error: 'The price needs to be at least $1.' };
+  const tax = body.tax === false ? 0 : Math.round(sub * TAX), fee = body.fee === false ? 0 : Math.round(sub * FEE);
+  const total = sub + tax + fee;
+  const c = readContact(body); if (c.error) return c;
+  const f = { package: body.package, title: `${pk.name} sponsorship${season ? ' — ' + season : ''}`, sub, tax, fee, total, ...c };
+  f.pays = (Array.isArray(body.payments) ? body.payments : []).slice(0, 4).map(p => ({ amount_cents: Math.round(Number(p.amount) * 100), due: /^\d{4}-\d{2}-\d{2}$/.test(p.due || '') ? p.due : null }));
+  if (!f.pays.length || f.pays.some(p => !Number.isFinite(p.amount_cents) || p.amount_cents < 100)) return { error: 'Each payment needs to be at least $1.' };
+  if (f.pays.reduce((t, p) => t + p.amount_cents, 0) !== total) return { error: `The payments need to add up to ${usd(total)}.` };
+  return f;
+}
 
 async function mail(env, to, name, subject, body, ref, by) {
   try {
@@ -53,11 +83,11 @@ async function load(env, id) {
   const acc = await first(env, 'SELECT id, name FROM biz_accounts WHERE id = ?', inv.account_id);
   const paid = pays.filter(p => p.status === 'paid').reduce((a, p) => a + p.amount_cents, 0);
   const next = pays.find(p => p.status !== 'paid') || null;
-  return { ...inv, business: acc ? acc.name : '', payments: pays, paid_cents: paid, left_cents: inv.total_cents - paid, next };
+  return { ...inv, business: acc ? acc.name : (inv.business || ''), payments: pays, paid_cents: paid, left_cents: inv.total_cents - paid, next };
 }
 // Sponsors never see who on the team sold it.
-const pub = o => { const { sold_by_name, ...rest } = o; return rest; };
-const out = v => ({ id: v.id, number: v.number, title: v.title, note: v.note, business: v.business, to_name: v.to_name, to_email: v.to_email, sold_by_name: v.sold_by_name || null, total_cents: v.total_cents, paid_cents: v.paid_cents, left_cents: v.left_cents, status: v.status, created_at: v.created_at, sent_at: v.sent_at, paid_at: v.paid_at, voided_at: v.voided_at,
+const pub = o => { const { sold_by_name, sold_by, ...rest } = o; return rest; };
+const out = v => ({ id: v.id, number: v.number, title: v.title, note: v.note, business: v.business, to_name: v.to_name, to_email: v.to_email, to_phone: v.to_phone || null, to_address: J(v.to_address, null), package: v.package || null, subtotal_cents: v.subtotal_cents ?? v.total_cents, tax_cents: v.tax_cents || 0, fee_cents: v.fee_cents || 0, sold_by_name: v.sold_by_name || null, sold_by: v.sold_by || null, agreement_id: v.agreement_id || null, total_cents: v.total_cents, paid_cents: v.paid_cents, left_cents: v.left_cents, status: v.status, created_at: v.created_at, sent_at: v.sent_at, paid_at: v.paid_at, voided_at: v.voided_at,
   payments: v.payments.map(p => ({ id: p.id, seq: p.seq, amount_cents: p.amount_cents, due: p.due, status: p.status, paid_at: p.paid_at, method: p.method })), next: v.next ? { id: v.next.id, seq: v.next.seq, amount_cents: v.next.amount_cents, due: v.next.due } : null });
 
 async function newToken(env, invoiceId) {
@@ -75,8 +105,12 @@ async function byToken(env, t) {
 // The invoice email: a real invoice card (number, amount due, due date, what it's for, the payment plan) and one Pay button.
 function invoiceCard(v) {
   const n = v.payments.length;
-  const lines = [`::invoice | ${v.number} | ${v.next ? usd(v.next.amount_cents) : usd(0)} | ${v.next && v.next.due ? 'Due ' + day(v.next.due) : v.status === 'paid' ? 'Paid in full' : 'Due now'} | ${v.business || v.to_name || ''} | ${day(String(v.sent_at || v.created_at || now()).slice(0, 10))}`];
-  lines.push(`::iline | ${v.title} | ${usd(v.total_cents)}`);
+  const lines = [`::invoice | ${v.number} | ${v.next ? usd(v.next.amount_cents) : usd(0)} | ${v.next && v.next.due ? 'Due ' + day(v.next.due) : v.status === 'paid' ? 'Paid in full' : 'Due now'} | ${String(v.business || v.to_name || '').replace(/\|/g, '/')} | ${day(String(v.sent_at || v.created_at || now()).slice(0, 10))}`];
+  const sub = v.subtotal_cents ?? v.total_cents;
+  lines.push(`::iline | ${v.title} | ${usd(sub)}`);
+  if (v.tax_cents) lines.push(`::ipay | Sales tax (5%) | ${usd(v.tax_cents)}`);
+  if (v.fee_cents) lines.push(`::ipay | Processing fee (3%) | ${usd(v.fee_cents)}`);
+  if (n > 1 && (v.tax_cents || v.fee_cents)) lines.push(`::iline | Total, paid in ${n} payments | ${usd(v.total_cents)}`);
   if (n > 1) v.payments.forEach(p => lines.push(`::ipay | Payment ${p.seq} of ${n}${p.due ? ' · due ' + dayShort(p.due) : ''} | ${usd(p.amount_cents)} | ${p.status === 'paid' ? 'paid' : v.next && p.id === v.next.id ? 'next' : ''}`));
   lines.push(`::itotal | ${v.paid_cents ? 'Left to pay' : 'Total'} | ${usd(v.left_cents)}`);
   return lines.join('\n');
@@ -95,6 +129,16 @@ Questions? Just reply to this email.
 
 Thank you,
 The TorqEvents Team`;
+
+async function cancelMail(env, inv, by) {
+  return mail(env, inv.to_email, inv.to_name || inv.business, `Invoice ${inv.number} from TorqEvents was cancelled`, `Hi {{first_name}},
+
+We cancelled invoice **${inv.number}** for **${inv.title}**${inv.left_cents < inv.total_cents ? '' : ` (${usd(inv.total_cents)})`}. Nothing more is due on it, and its pay link no longer works.${inv.paid_cents ? `\n\nThe ${usd(inv.paid_cents)} you already paid is not affected. We’ll reach out if anything needs to change.` : ''}
+
+Questions? Just reply to this email.
+
+The TorqEvents Team`, 'invoice:' + inv.id, by);
+}
 
 /* ---------------- marking a payment paid ---------------- */
 // Marks one payment paid (only once), closes the invoice when everything is paid, and sends the receipt + team note.
@@ -159,9 +203,9 @@ export async function route(ctx, path) {
   me = { ...me, admin: !!me.super || (!!me.admin && canSend) }; // "manage" (paid another way, cancel, who sold it): Wali, or an admin who can send
   if (path === 'me') return json({ view: canView, send: canSend, manage: !!me.admin });
   if (!canView) return json({ error: 'You don’t have access to invoices. Ask an admin to switch on “See invoices” for you.' }, 403);
-  const sendOnly = ['create', 'remind', 'link'], adminOnly = ['mark', 'void'];
+  const sendOnly = ['create', 'remind', 'link', 'update'], adminOnly = ['mark', 'void', 'delete'];
   if (sendOnly.includes(path) && !canSend) return json({ error: 'You can see invoices but not send them. Ask an admin to switch on “Send invoices”.' }, 403);
-  if (adminOnly.includes(path) && !me.admin) return json({ error: path === 'mark' ? 'Only admins can mark a payment as paid another way.' : 'Only admins can cancel an invoice.' }, 403);
+  if (adminOnly.includes(path) && !me.admin) return json({ error: path === 'mark' ? 'Only admins can mark a payment as paid another way.' : path === 'delete' ? 'Only admins can delete an invoice.' : 'Only admins can cancel an invoice.' }, 403);
   const url = new URL(request.url), method = request.method;
   const body = method === 'GET' ? {} : await request.json().catch(() => ({}));
   try {
@@ -181,11 +225,11 @@ export async function route(ctx, path) {
         const lead = acc ? await first(env, "SELECT owner_id FROM sales_leads WHERE owner_id IS NOT NULL AND lower(trim(business)) = lower(trim(?)) ORDER BY updated_at DESC LIMIT 1", acc.name).catch(() => null) : null;
         sold_by = lead && sellers.find(x => x.id === lead.owner_id) ? lead.owner_id : null;
       }
-      return json({ invoices, can: { send: canSend, manage: !!me.admin }, sellers, sold_by, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
+      return json({ invoices, can: { send: canSend, manage: !!me.admin }, sellers, sold_by, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, package: PKGS[f.package] ? f.package : null, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
     }
     // Every invoice for the Team Hub's Invoices page (newest first), loaded in a few queries.
     if (path === 'all') {
-      const invs = await all(env, 'SELECT i.*, a.name AS business FROM biz_invoices i LEFT JOIN biz_accounts a ON a.id = i.account_id ORDER BY i.created_at DESC LIMIT 500');
+      const invs = await all(env, 'SELECT i.*, COALESCE(a.name, i.business) AS business FROM biz_invoices i LEFT JOIN biz_accounts a ON a.id = i.account_id ORDER BY i.created_at DESC LIMIT 500');
       const pays = await all(env, 'SELECT p.* FROM biz_invoice_payments p JOIN (SELECT id FROM biz_invoices ORDER BY created_at DESC LIMIT 500) x ON x.id = p.invoice_id ORDER BY p.seq');
       const by = {}; pays.forEach(p => (by[p.invoice_id] = by[p.invoice_id] || []).push(p));
       const invoices = invs.map(inv => {
@@ -201,40 +245,39 @@ export async function route(ctx, path) {
     if (path === 'accounts') {
       if (!canSend) return json({ error: 'You can see invoices but not send them.' }, 403);
       const rows = await all(env, "SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a ORDER BY (a.status = 'active') DESC, a.name");
-      return json({ accounts: rows });
+      const leads = await all(env, `SELECT id, business, contact_name, email, package, status, owner_id, owner_name FROM sales_leads WHERE archived = 0 AND status IN ('interested','onboarded') ${me.admin ? '' : 'AND owner_id = ?'} ORDER BY status = 'onboarded' DESC, updated_at DESC LIMIT 200`, ...(me.admin ? [] : [me.id])).catch(() => []);
+      const have = new Set(rows.map(a => a.name.trim().toLowerCase()));
+      return json({ accounts: rows, leads: leads.filter(l => !have.has(String(l.business).trim().toLowerCase())) });
     }
     if (path === 'create' && method === 'POST') {
-      const acc = await first(env, 'SELECT * FROM biz_accounts WHERE id = ?', str(body.account_id, 80));
-      if (!acc) return json({ error: 'That sponsor account wasn’t found.' }, 404);
-      const title = str(body.title, 140), email = str(body.to_email, 160).toLowerCase(), name = str(body.to_name, 100);
-      const pays = (Array.isArray(body.payments) ? body.payments : []).slice(0, 4).map(p => ({ amount_cents: Math.round(Number(p.amount) * 100), due: /^\d{4}-\d{2}-\d{2}$/.test(p.due || '') ? p.due : null }));
-      if (!title) return json({ error: 'Say what the invoice is for.' }, 400);
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Add the email the invoice goes to.' }, 400);
-      if (!pays.length || pays.some(p => !Number.isFinite(p.amount_cents) || p.amount_cents < 100)) return json({ error: 'Each payment needs to be at least $1.' }, 400);
-      const total = pays.reduce((a, p) => a + p.amount_cents, 0);
-      if (total > 10000000) return json({ error: 'That total is too high for one invoice.' }, 400);
+      // A sponsor with a Business Manager account, or anyone typed in (no account yet: account_id is left empty).
+      let acc;
+      if (body.account_id) { acc = await first(env, 'SELECT * FROM biz_accounts WHERE id = ?', str(body.account_id, 80)); if (!acc) return json({ error: 'That sponsor account wasn’t found.' }, 404); }
+      else { const bn = clean(body.business, 120); if (!bn) return json({ error: 'Add the business name.' }, 400); acc = { id: '', name: bn }; }
+      const f = readForm(body, me); if (f.error) return json({ error: f.error }, 400);
       const yr = new Date().getFullYear();
-      const cnt = await first(env, "SELECT COUNT(*) AS n FROM biz_invoices WHERE number LIKE ?", `INV-${yr}-%`);
-      const number = `INV-${yr}-${String((cnt ? cnt.n : 0) + 1).padStart(4, '0')}`;
+      // Next number for the year (never reused, even after a delete).
+      const mx = await first(env, "INSERT INTO biz_invoice_seq (year, n) VALUES (?, (SELECT COALESCE(MAX(CAST(substr(number, 10) AS INTEGER)), 0) + 1 FROM biz_invoices WHERE number LIKE ?)) ON CONFLICT(year) DO UPDATE SET n = n + 1 RETURNING n", yr, `INV-${yr}-%`);
+      const number = `INV-${yr}-${String(mx.n).padStart(4, '0')}`;
       const id = uid(), T = now();
       // Admins choose who sold it. Anyone else sending an invoice is credited themselves.
       let seller = null;
       if (me.admin) { if (body.sold_by) { seller = (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)); if (!seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400); } }
       else seller = { id: me.id, name: me.name };
-      const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at, sold_by, sold_by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, number, acc.id, str(body.agreement_id, 80) || null, title, str(body.note, 600) || null, total, name || null, email, 'open', me.id, me.name, T, seller ? seller.id : null, seller ? seller.name : null)];
-      pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), id, i + 1, p.amount_cents, p.due, 'due')));
+      const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at, sold_by, sold_by_name, business, package, subtotal_cents, tax_cents, fee_cents, to_phone, to_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, number, acc.id, str(body.agreement_id, 80) || null, f.title, f.note, f.total, f.to_name, f.to_email, 'open', me.id, me.name, T, seller ? seller.id : null, seller ? seller.name : null, acc.name, f.package, f.sub, f.tax, f.fee, f.to_phone || null, JSON.stringify(f.address))];
+      f.pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), id, i + 1, p.amount_cents, p.due, 'due')));
       await env.DB.batch(st);
       const t = await newToken(env, id);
       let v = await load(env, id), sent = false;
       if (body.send !== false) {
         await run(env, 'UPDATE biz_invoices SET sent_at = ? WHERE id = ?', now(), id); v = await load(env, id);
-        sent = (await mail(env, email, name || acc.name, `Invoice ${number} from TorqEvents · ${usd(v.next.amount_cents)} due${v.next.due ? ' ' + dayShort(v.next.due) : ''}`, inviteBody(v, payLink(env, t)), 'invoice:' + id, me)).ok;
+        sent = (await mail(env, f.to_email, f.to_name || acc.name, `Invoice ${number} from TorqEvents · ${usd(v.next.amount_cents)} due${v.next.due ? ' ' + dayShort(v.next.due) : ''}`, inviteBody(v, payLink(env, t)), 'invoice:' + id, me)).ok;
       }
       return json({ ok: true, invoice: out(v), link: payLink(env, t), sent });
     }
     const inv = body.id ? await load(env, str(body.id, 80)) : null;
-    if (['remind', 'link', 'mark', 'void'].includes(path) && !inv) return json({ error: 'That invoice wasn’t found.' }, 404);
+    if (['remind', 'link', 'mark', 'void', 'update', 'delete'].includes(path) && !inv) return json({ error: 'That invoice wasn’t found.' }, 404);
     if (path === 'remind' && method === 'POST') {
       if (inv.status !== 'open' || !inv.next) return json({ error: 'Nothing is due on this invoice.' }, 400);
       const t = await newToken(env, inv.id);
@@ -260,8 +303,59 @@ The TorqEvents Team`, 'invoice:' + inv.id, me);
     }
     if (path === 'void' && method === 'POST') {
       if (inv.status === 'paid') return json({ error: 'A paid invoice can’t be cancelled. Refund it in Stripe instead.' }, 400);
+      if (inv.status === 'void') return json({ ok: true });
       await run(env, "UPDATE biz_invoices SET status = 'void', voided_at = ? WHERE id = ?", now(), inv.id);
-      return json({ ok: true });
+      const emailed = body.notify !== false && inv.to_email ? (await cancelMail(env, inv, me)).ok : false;
+      return json({ ok: true, emailed });
+    }
+    // Delete: gone for good. Only when nothing was paid on it (paid money keeps its record; cancel those instead).
+    if (path === 'delete' && method === 'POST') {
+      if (inv.paid_cents > 0) return json({ error: 'Money was paid on this invoice, so it can’t be deleted. Cancel it instead, or refund it in Stripe.' }, 400);
+      const emailed = body.notify !== false && inv.status === 'open' && inv.sent_at && inv.to_email ? (await cancelMail(env, inv, me)).ok : false;
+      await env.DB.batch([env.DB.prepare('DELETE FROM biz_invoice_tokens WHERE invoice_id = ?').bind(inv.id), env.DB.prepare('DELETE FROM biz_invoice_payments WHERE invoice_id = ?').bind(inv.id), env.DB.prepare('DELETE FROM biz_invoices WHERE id = ?').bind(inv.id)]);
+      return json({ ok: true, emailed });
+    }
+    // Edit. Nothing paid yet: change anything. Part paid: only the contact, billing details, note and the due dates of what's left.
+    if (path === 'update' && method === 'POST') {
+      if (inv.status !== 'open') return json({ error: inv.status === 'paid' ? 'This invoice is paid, so it can’t be changed.' : 'This invoice was cancelled.' }, 400);
+      const st = [];
+      if (inv.paid_cents > 0) {
+        const f = readContact(body); if (f.error) return json({ error: f.error }, 400);
+        st.push(env.DB.prepare('UPDATE biz_invoices SET to_name = ?, to_email = ?, to_phone = ?, to_address = ?, note = ? WHERE id = ?').bind(f.to_name, f.to_email, f.to_phone || null, JSON.stringify(f.address), f.note, inv.id));
+        const dues = Array.isArray(body.dues) ? body.dues : [];
+        inv.payments.filter(p => p.status !== 'paid').forEach(p => { const d = dues.find(x => x.id === p.id); if (d && (d.due === null || /^\d{4}-\d{2}-\d{2}$/.test(d.due || ''))) st.push(env.DB.prepare('UPDATE biz_invoice_payments SET due = ? WHERE id = ? AND status != \'paid\'').bind(d.due || null, p.id)); });
+      } else {
+        const f = readForm(body, me); if (f.error) return json({ error: f.error }, 400);
+        const bn = inv.account_id ? null : clean(body.business, 120) || inv.business;
+        st.push(env.DB.prepare('UPDATE biz_invoices SET title = ?, note = ?, total_cents = ?, to_name = ?, to_email = ?, to_phone = ?, to_address = ?, package = ?, subtotal_cents = ?, tax_cents = ?, fee_cents = ?, business = COALESCE(?, business) WHERE id = ?')
+          .bind(f.title, f.note, f.total, f.to_name, f.to_email, f.to_phone || null, JSON.stringify(f.address), f.package, f.sub, f.tax, f.fee, bn, inv.id));
+        st.push(env.DB.prepare('DELETE FROM biz_invoice_payments WHERE invoice_id = ?').bind(inv.id));
+        f.pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), inv.id, i + 1, p.amount_cents, p.due, 'due')));
+        if (me.admin && 'sold_by' in body) {
+          const seller = body.sold_by ? (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)) : null;
+          if (body.sold_by && !seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400);
+          st.push(env.DB.prepare('UPDATE biz_invoices SET sold_by = ?, sold_by_name = ? WHERE id = ?').bind(seller ? seller.id : null, seller ? seller.name : null, inv.id));
+        }
+      }
+      await env.DB.batch(st);
+      let v = await load(env, inv.id), emailed = false;
+      if (body.notify !== false) {
+        const t = await newToken(env, v.id);
+        if (!v.sent_at) await run(env, 'UPDATE biz_invoices SET sent_at = ? WHERE id = ?', now(), v.id);
+        v = await load(env, v.id);
+        emailed = (await mail(env, v.to_email, v.to_name || v.business, `Updated invoice ${v.number} from TorqEvents · ${usd(v.next.amount_cents)} due${v.next.due ? ' ' + dayShort(v.next.due) : ''}`, `Hi {{first_name}},
+
+We updated your invoice from TorqEvents for **${v.title}**. This one replaces the one we sent before.
+
+${invoiceCard(v)}
+
+[Pay ${usd(v.next.amount_cents)} securely](${payLink(env, t)})
+
+Questions? Just reply to this email.
+
+The TorqEvents Team`, 'invoice:' + v.id, me)).ok;
+      }
+      return json({ ok: true, invoice: out(v), emailed });
     }
     if (path === 'view') {
       const v = await load(env, str(url.searchParams.get('id'), 80));

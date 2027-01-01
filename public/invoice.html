@@ -109,15 +109,15 @@ function paper() {
     <div class="ph"><div class="brand"><img src="/email/logo.png" alt="TORQ"><small><b style="color:var(--ink)">TorqEvents, LLC</b><br>Metro Atlanta, GA<br>support@torqevents.com · +1 470-935-1840</small></div>
       <div class="ttl"><h1>Invoice</h1><code>${esc(V.number)}</code><span class="stamp ${st[0]}">${st[1]}</span></div></div>
     <div class="meta">
-      <div><div class="k">Billed to</div><div class="v">${esc(V.business)}${V.to_name ? `<small>${esc(V.to_name)}</small>` : ''}${V.to_email ? `<small>${esc(V.to_email)}</small>` : ''}</div></div>
+      <div><div class="k">Billed to</div><div class="v">${esc(V.business)}${V.to_name ? `<small>${esc(V.to_name)}</small>` : ''}${(() => { const a = V.to_address || {}; return [a.line1, a.line2, [a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).map(x => `<small>${esc(x)}</small>`).join(''); })()}${V.to_email ? `<small>${esc(V.to_email)}</small>` : ''}${V.to_phone ? `<small>${esc(V.to_phone)}</small>` : ''}</div></div>
       <div><div class="k">Issued</div><div class="v">${day(V.sent_at || V.created_at)}</div></div>
       <div><div class="k">${V.status === 'paid' ? 'Paid' : 'Due'}</div><div class="v">${V.status === 'paid' ? day(V.paid_at) : V.next && V.next.due ? day(V.next.due) : 'On receipt'}</div></div>
     </div>
     <div class="items"><table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
-      <tr><td><b>${esc(V.title)}</b><small>Sponsorship with TorqEvents${n > 1 ? ` · paid in ${n} parts` : ''}</small></td><td><b>${usd(V.total_cents)}</b></td></tr>${plan}
+      <tr><td><b>${esc(V.title)}</b><small>Sponsorship with TorqEvents${n > 1 ? ` · paid in ${n} parts` : ''}</small></td><td><b>${usd(V.subtotal_cents ?? V.total_cents)}</b></td></tr>${plan}
     </tbody></table></div>
     <div class="sum"><table>
-      <tr><td>Subtotal</td><td>${usd(V.total_cents)}</td></tr>
+      <tr><td>Subtotal</td><td>${usd(V.subtotal_cents ?? V.total_cents)}</td></tr>${V.tax_cents ? `<tr><td>Sales tax (5%)</td><td>${usd(V.tax_cents)}</td></tr>` : ''}${V.fee_cents ? `<tr><td>Processing fee (3%)</td><td>${usd(V.fee_cents)}</td></tr>` : ''}${V.tax_cents || V.fee_cents ? `<tr><td><b>Total</b></td><td><b>${usd(V.total_cents)}</b></td></tr>` : ''}
       ${V.paid_cents ? `<tr><td>Paid so far</td><td>−${usd(V.paid_cents)}</td></tr>` : ''}
       <tr class="due"><td>Balance</td><td>${usd(V.left_cents)}</td></tr>
       ${V.next && V.payments.length > 1 ? `<tr class="now"><td>Due now · payment ${V.next.seq} of ${V.payments.length}</td><td>${usd(V.next.amount_cents)}</td></tr>` : ''}
