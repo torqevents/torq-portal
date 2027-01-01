@@ -54,7 +54,7 @@ function readContact(body) {
 function readForm(body, me) {
   const pk = PKGS[body.package]; if (!pk) return { error: 'Pick the package: Ignition, Turbo or Redline.' };
   const season = clean(body.season, 40);
-  const sub = me.admin && body.price != null && body.price !== '' ? Math.round(Number(String(body.price).replace(/[$,]/g, '')) * 100) : pk.cents;
+  const sub = me.price && body.price != null && body.price !== '' ? Math.round(Number(String(body.price).replace(/[$,]/g, '')) * 100) : pk.cents;
   if (!Number.isFinite(sub) || sub < 100) return { error: 'The price needs to be at least $1.' };
   const tax = body.tax === false ? 0 : Math.round(sub * TAX), fee = body.fee === false ? 0 : Math.round(sub * FEE);
   const total = sub + tax + fee;
@@ -179,16 +179,24 @@ export async function stripePaid(env, o) {
 /* ---------------- who can see and send invoices ----------------
    Like Sponsor sales: only Wali (super admin) has it automatically. Everyone else, admins included,
    needs the switch on: their own setting wins, otherwise their group's. So a Block on someone always holds. */
+// Every invoice switch. Set per person (or per group) in People. Wali has all of them.
+export const INV_KEYS = { view: 'invoices.view', all: 'invoices.all', send: 'invoices.send', edit: 'invoices.edit', remind: 'invoices.remind', mark: 'invoices.mark', cancel: 'invoices.cancel', delete: 'invoices.delete', price: 'invoices.price', seller: 'invoices.seller', booked: 'invoices.booked' };
 async function invPerms(env, me) {
-  if (me.super) return { view: true, send: true };
-  if (env.TEST_MODE) { const t = me.tp || []; return { view: t.includes('invoices.view'), send: t.includes('invoices.send') }; }
-  const h = { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}` };
-  const get = path => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []);
-  const [prof] = await get(`team_profiles?id=eq.${encodeURIComponent(me.id)}&select=perms,group_id`);
-  if (!prof) return { view: false, send: false };
-  const [grp] = prof.group_id ? await get(`team_groups?id=eq.${encodeURIComponent(prof.group_id)}&select=perms`) : [];
-  const on = k => { const own = (prof.perms || {})[k]; if (typeof own === 'boolean') return own; return !!(grp && (grp.perms || {})[k] === true); };
-  return { view: on('invoices.view'), send: on('invoices.send') };
+  const P = {};
+  if (me.super) { Object.keys(INV_KEYS).forEach(k => P[k] = true); return P; }
+  let on;
+  if (env.TEST_MODE) { const t = me.tp || []; on = k => t.includes(k); }
+  else {
+    const h = { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${me.token}` };
+    const get = path => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []);
+    const [prof] = await get(`team_profiles?id=eq.${encodeURIComponent(me.id)}&select=perms,group_id`);
+    const [grp] = prof && prof.group_id ? await get(`team_groups?id=eq.${encodeURIComponent(prof.group_id)}&select=perms`) : [];
+    on = k => { if (!prof) return false; const own = (prof.perms || {})[k]; if (typeof own === 'boolean') return own; return !!(grp && (grp.perms || {})[k] === true); };
+  }
+  Object.entries(INV_KEYS).forEach(([k, key]) => P[k] = on(key));
+  // Any invoice action needs the page, so it turns "See invoices" on too.
+  if (Object.entries(P).some(([k, v]) => v && k !== 'view')) P.view = true;
+  return P;
 }
 
 /* ---------------- team routes: /api/inv/... ---------------- */
@@ -199,70 +207,75 @@ export async function route(ctx, path) {
   let me = await requireTeam(request, env);
   if (!me) return json({ error: 'Please sign in to the TORQ portal again.' }, 401);
   const P = await invPerms(env, me);
-  const canSend = P.send, canView = P.send || P.view;
-  me = { ...me, admin: !!me.super || (!!me.admin && canSend) }; // "manage" (paid another way, cancel, who sold it): Wali, or an admin who can send
-  if (path === 'me') return json({ view: canView, send: canSend, manage: !!me.admin });
-  if (!canView) return json({ error: 'You don’t have access to invoices. Ask an admin to switch on “See invoices” for you.' }, 403);
-  const sendOnly = ['create', 'remind', 'link', 'update'], adminOnly = ['mark', 'void', 'delete'];
-  if (sendOnly.includes(path) && !canSend) return json({ error: 'You can see invoices but not send them. Ask an admin to switch on “Send invoices”.' }, 403);
-  if (adminOnly.includes(path) && !me.admin) return json({ error: path === 'mark' ? 'Only admins can mark a payment as paid another way.' : path === 'delete' ? 'Only admins can delete an invoice.' : 'Only admins can cancel an invoice.' }, 403);
+  const canSend = P.send, canView = P.view;
+  if (path === 'me') return json(P);
+  if (!canView) return json({ error: 'You don’t have access to invoices. Ask Wali to switch on “See invoices” for you in People.' }, 403);
+  // Each action has its own switch.
+  const NEED = { create: ['send', 'Create & send invoices'], list: [null], update: ['edit', 'Edit invoices'], remind: ['remind', 'Send reminders & copy pay links'], link: ['remind', 'Send reminders & copy pay links'], mark: ['mark', 'Mark paid another way'], void: ['cancel', 'Cancel invoices'], delete: ['delete', 'Delete invoices'] };
+  if (NEED[path] && NEED[path][0] && !P[NEED[path][0]]) return json({ error: `You don’t have “${NEED[path][1]}”. Ask Wali to switch it on for you in People.` }, 403);
+  if (path === 'list' && !P.send && !P.edit) return json({ error: 'You can’t make or edit invoices.' }, 403);
+  // Without "See everyone's invoices", people only see and act on invoices they made or that count toward them.
+  const mineOnly = !P.all;
+  const visible = inv => !mineOnly || inv.created_by === me.id || inv.sold_by === me.id;
   const url = new URL(request.url), method = request.method;
   const body = method === 'GET' ? {} : await request.json().catch(() => ({}));
   try {
     if (path === 'list') {
       const acct = str(url.searchParams.get('account'), 80);
-      const ids = await all(env, 'SELECT id FROM biz_invoices WHERE account_id = ? ORDER BY created_at DESC', acct);
-      const invoices = []; for (const r of ids) invoices.push(out(await load(env, r.id)));
+      const invoices = [];
       // Fill the form from their newest agreement, so making an invoice is mostly a tap.
       const ag = await first(env, "SELECT * FROM biz_agreements WHERE account_id = ? AND status IN ('signed','sent') ORDER BY created_at DESC LIMIT 1", acct);
       const f = ag ? J(ag.fields, {}) : {};
       const total = Number(f.total || f.price || 0);
-      // Who sold it: admins pick from the sales team; it defaults to whoever has this sponsor's lead.
+      // Who sold it: people with "Choose who sold it" pick from the sales team; it defaults to whoever has this sponsor's lead.
       let sellers = [], sold_by = null;
-      if (me.admin) {
+      if (P.seller) {
         sellers = (await roster(env, me)).filter(p => p.access).map(p => ({ id: p.id, name: p.name }));
         const acc = await first(env, 'SELECT name FROM biz_accounts WHERE id = ?', acct);
         const lead = acc ? await first(env, "SELECT owner_id FROM sales_leads WHERE owner_id IS NOT NULL AND lower(trim(business)) = lower(trim(?)) ORDER BY updated_at DESC LIMIT 1", acc.name).catch(() => null) : null;
         sold_by = lead && sellers.find(x => x.id === lead.owner_id) ? lead.owner_id : null;
       }
-      return json({ invoices, can: { send: canSend, manage: !!me.admin }, sellers, sold_by, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, package: PKGS[f.package] ? f.package : null, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
+      return json({ invoices, can: P, sellers, sold_by, mode: payMode(env, request), prefill: ag ? { agreement_id: ag.id, package: PKGS[f.package] ? f.package : null, title: ag.title || 'Sponsorship', total: total || null, to_name: ag.signer_name || f.signer_name || '', to_email: ag.signer_email || f.signer_email || '' } : null });
     }
     // Every invoice for the Team Hub's Invoices page (newest first), loaded in a few queries.
     if (path === 'all') {
-      const invs = await all(env, 'SELECT i.*, COALESCE(a.name, i.business) AS business FROM biz_invoices i LEFT JOIN biz_accounts a ON a.id = i.account_id ORDER BY i.created_at DESC LIMIT 500');
+      const invs = (await all(env, 'SELECT i.*, COALESCE(a.name, i.business) AS business FROM biz_invoices i LEFT JOIN biz_accounts a ON a.id = i.account_id ORDER BY i.created_at DESC LIMIT 500')).filter(visible);
       const pays = await all(env, 'SELECT p.* FROM biz_invoice_payments p JOIN (SELECT id FROM biz_invoices ORDER BY created_at DESC LIMIT 500) x ON x.id = p.invoice_id ORDER BY p.seq');
       const by = {}; pays.forEach(p => (by[p.invoice_id] = by[p.invoice_id] || []).push(p));
       const invoices = invs.map(inv => {
         const ps = by[inv.id] || [], paid = ps.filter(p => p.status === 'paid').reduce((a, p) => a + p.amount_cents, 0);
         const o = out({ ...inv, business: inv.business || '', payments: ps, paid_cents: paid, left_cents: inv.total_cents - paid, next: ps.find(p => p.status !== 'paid') || null });
         o.account_id = inv.account_id;
-        if (!me.admin) delete o.sold_by_name;
+        if (!P.seller && !P.all) delete o.sold_by_name;
         return o;
       });
-      return json({ invoices, can: { send: canSend, manage: !!me.admin }, mode: payMode(env, request) });
+      return json({ invoices, can: P, mode: payMode(env, request) });
     }
-    // Sponsors to pick from when making a new invoice.
+    // Who a new invoice can be for. Booked sponsors (Business Manager) only for Wali.
+    // Leads from Sponsor sales: search as you type. Team members only find their own leads; Wali and admins find all.
     if (path === 'accounts') {
       if (!canSend) return json({ error: 'You can see invoices but not send them.' }, 403);
-      const rows = await all(env, "SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a ORDER BY (a.status = 'active') DESC, a.name");
-      const leads = await all(env, `SELECT id, business, contact_name, email, package, status, owner_id, owner_name FROM sales_leads WHERE archived = 0 AND status IN ('interested','onboarded') ${me.admin ? '' : 'AND owner_id = ?'} ORDER BY status = 'onboarded' DESC, updated_at DESC LIMIT 200`, ...(me.admin ? [] : [me.id])).catch(() => []);
-      const have = new Set(rows.map(a => a.name.trim().toLowerCase()));
-      return json({ accounts: rows, leads: leads.filter(l => !have.has(String(l.business).trim().toLowerCase())) });
+      const rows = P.booked ? await all(env, "SELECT a.id, a.name, a.status, a.package, a.price_cents, (SELECT name FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_name, (SELECT email FROM biz_users u WHERE u.account_id = a.id ORDER BY created_at LIMIT 1) AS user_email FROM biz_accounts a WHERE a.package != 'house' ORDER BY (a.status = 'active') DESC, a.name") : [];
+      const q = str(url.searchParams.get('q'), 80).toLowerCase();
+      const mine = me.super ? '' : 'AND (owner_id = ? OR created_by = ?)';
+      const args = me.super ? [] : [me.id, me.id];
+      const leads = await all(env, `SELECT id, business, contact_name, email, phone, city, package, status, owner_id, owner_name FROM sales_leads WHERE archived = 0 ${mine} ${q ? "AND (lower(business) LIKE ? OR lower(COALESCE(contact_name, '')) LIKE ? OR lower(COALESCE(email, '')) LIKE ?)" : ''} ORDER BY CASE status WHEN 'onboarded' THEN 0 WHEN 'interested' THEN 1 ELSE 2 END, updated_at DESC LIMIT 30`, ...args, ...(q ? [`%${q}%`, `%${q}%`, `%${q}%`] : [])).catch(() => []);
+      return json({ accounts: rows, leads, booked: !!P.booked });
     }
     if (path === 'create' && method === 'POST') {
       // A sponsor with a Business Manager account, or anyone typed in (no account yet: account_id is left empty).
       let acc;
       if (body.account_id) { acc = await first(env, 'SELECT * FROM biz_accounts WHERE id = ?', str(body.account_id, 80)); if (!acc) return json({ error: 'That sponsor account wasn’t found.' }, 404); }
       else { const bn = clean(body.business, 120); if (!bn) return json({ error: 'Add the business name.' }, 400); acc = { id: '', name: bn }; }
-      const f = readForm(body, me); if (f.error) return json({ error: f.error }, 400);
+      const f = readForm(body, P); if (f.error) return json({ error: f.error }, 400);
       const yr = new Date().getFullYear();
       // Next number for the year (never reused, even after a delete).
       const mx = await first(env, "INSERT INTO biz_invoice_seq (year, n) VALUES (?, (SELECT COALESCE(MAX(CAST(substr(number, 10) AS INTEGER)), 0) + 1 FROM biz_invoices WHERE number LIKE ?)) ON CONFLICT(year) DO UPDATE SET n = n + 1 RETURNING n", yr, `INV-${yr}-%`);
       const number = `INV-${yr}-${String(mx.n).padStart(4, '0')}`;
       const id = uid(), T = now();
-      // Admins choose who sold it. Anyone else sending an invoice is credited themselves.
+      // People with "Choose who sold it" pick the seller. Anyone else sending an invoice is credited themselves.
       let seller = null;
-      if (me.admin) { if (body.sold_by) { seller = (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)); if (!seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400); } }
+      if (P.seller) { if (body.sold_by) { seller = (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)); if (!seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400); } }
       else seller = { id: me.id, name: me.name };
       const st = [env.DB.prepare('INSERT INTO biz_invoices (id, number, account_id, agreement_id, title, note, total_cents, to_name, to_email, status, created_by, created_by_name, created_at, sold_by, sold_by_name, business, package, subtotal_cents, tax_cents, fee_cents, to_phone, to_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(id, number, acc.id, str(body.agreement_id, 80) || null, f.title, f.note, f.total, f.to_name, f.to_email, 'open', me.id, me.name, T, seller ? seller.id : null, seller ? seller.name : null, acc.name, f.package, f.sub, f.tax, f.fee, f.to_phone || null, JSON.stringify(f.address))];
@@ -277,7 +290,7 @@ export async function route(ctx, path) {
       return json({ ok: true, invoice: out(v), link: payLink(env, t), sent });
     }
     const inv = body.id ? await load(env, str(body.id, 80)) : null;
-    if (['remind', 'link', 'mark', 'void', 'update', 'delete'].includes(path) && !inv) return json({ error: 'That invoice wasn’t found.' }, 404);
+    if (['remind', 'link', 'mark', 'void', 'update', 'delete'].includes(path) && (!inv || !visible(inv))) return json({ error: 'That invoice wasn’t found.' }, 404);
     if (path === 'remind' && method === 'POST') {
       if (inv.status !== 'open' || !inv.next) return json({ error: 'Nothing is due on this invoice.' }, 400);
       const t = await newToken(env, inv.id);
@@ -325,13 +338,13 @@ The TorqEvents Team`, 'invoice:' + inv.id, me);
         const dues = Array.isArray(body.dues) ? body.dues : [];
         inv.payments.filter(p => p.status !== 'paid').forEach(p => { const d = dues.find(x => x.id === p.id); if (d && (d.due === null || /^\d{4}-\d{2}-\d{2}$/.test(d.due || ''))) st.push(env.DB.prepare('UPDATE biz_invoice_payments SET due = ? WHERE id = ? AND status != \'paid\'').bind(d.due || null, p.id)); });
       } else {
-        const f = readForm(body, me); if (f.error) return json({ error: f.error }, 400);
+        const f = readForm(body, P); if (f.error) return json({ error: f.error }, 400);
         const bn = inv.account_id ? null : clean(body.business, 120) || inv.business;
         st.push(env.DB.prepare('UPDATE biz_invoices SET title = ?, note = ?, total_cents = ?, to_name = ?, to_email = ?, to_phone = ?, to_address = ?, package = ?, subtotal_cents = ?, tax_cents = ?, fee_cents = ?, business = COALESCE(?, business) WHERE id = ?')
           .bind(f.title, f.note, f.total, f.to_name, f.to_email, f.to_phone || null, JSON.stringify(f.address), f.package, f.sub, f.tax, f.fee, bn, inv.id));
         st.push(env.DB.prepare('DELETE FROM biz_invoice_payments WHERE invoice_id = ?').bind(inv.id));
         f.pays.forEach((p, i) => st.push(env.DB.prepare('INSERT INTO biz_invoice_payments (id, invoice_id, seq, amount_cents, due, status) VALUES (?, ?, ?, ?, ?, ?)').bind(uid(), inv.id, i + 1, p.amount_cents, p.due, 'due')));
-        if (me.admin && 'sold_by' in body) {
+        if (P.seller && 'sold_by' in body) {
           const seller = body.sold_by ? (await roster(env, me)).find(p => p.access && p.id === String(body.sold_by)) : null;
           if (body.sold_by && !seller) return json({ error: 'Pick someone from the sales team, or “Nobody”.' }, 400);
           st.push(env.DB.prepare('UPDATE biz_invoices SET sold_by = ?, sold_by_name = ? WHERE id = ?').bind(seller ? seller.id : null, seller ? seller.name : null, inv.id));
@@ -359,7 +372,7 @@ The TorqEvents Team`, 'invoice:' + v.id, me)).ok;
     }
     if (path === 'view') {
       const v = await load(env, str(url.searchParams.get('id'), 80));
-      if (!v) return json({ error: 'That invoice wasn’t found.' }, 404);
+      if (!v || !visible(v)) return json({ error: 'That invoice wasn’t found.' }, 404);
       return json({ invoice: out(v), link: payLink(env, await newToken(env, v.id)) });
     }
     return json({ error: 'Not found' }, 404);
